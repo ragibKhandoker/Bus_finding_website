@@ -26,8 +26,29 @@ const nonBlockingCss = {
   },
 }
 
+// The home page's main photo is its largest element. The browser would only find it after the app's script has run,
+// so index.html asks for it straight away, with the same sizes as the <img> in HomePage.jsx so the same file is used.
+const preloadHeroPhoto = {
+  name: 'smartcommute-preload-hero-photo',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html, ctx) {
+      const files = Object.keys(ctx.bundle || {})
+      const find = (pattern) => files.find((file) => pattern.test(file))
+      const small = find(/women-bus-fleet-480-[\w-]+\.webp$/)
+      const medium = find(/women-bus-fleet-720-[\w-]+\.webp$/)
+      const full = find(/women-bus-fleet-(?!480-|720-)[\w-]+\.webp$/)
+      if (!small || !medium || !full) return html
+      const link = `<link rel="preload" as="image" href="/${full}" fetchpriority="high" ` +
+        `imagesrcset="/${small} 480w, /${medium} 720w, /${full} 857w" imagesizes="(max-width: 700px) 92vw, 520px">`
+      return html.replace('</head>', `    ${link}\n  </head>`)
+    },
+  },
+}
+
 export default defineConfig({
-  plugins: [react(), versionFile, nonBlockingCss],
+  plugins: [react(), versionFile, nonBlockingCss, preloadHeroPhoto],
   define: { __BUILD_ID__: JSON.stringify(buildId) },
   server: {
     // The site calls /__api/… when shared, so the phone only talks to one address; Vite forwards it to the local API.

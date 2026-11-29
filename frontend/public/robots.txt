@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /driver/
+Disallow: /profile
+Disallow: /wallet
+Disallow: /messages
+
+Sitemap: https://smartcommute-dhaka.vercel.app/sitemap.xml

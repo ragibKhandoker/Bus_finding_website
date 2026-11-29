@@ -8,19 +8,14 @@ import { NativeControlsEnhancer } from './views/components/NativeControlsEnhance
 import { CursorTrail } from './views/components/CursorTrail'
 import { getLang, loadBangla } from './models/i18n'
 
-// Fade out the splash screen from index.html once the app has drawn. It stays at least a short moment
-// so it never just flickers, and waits for the web fonts (up to a limit) so the first view looks right.
+// Fade out the splash screen from index.html as soon as the app has drawn. It used to stay for at least 0.9 s and
+// wait for the web fonts, which held back the page people came for; the fonts now swap in on their own
+// (display=swap), and the splash only covers the time the app really needs to load.
 function hideSplash() {
   const splash = document.getElementById('splash')
   if (!splash) return
-  const MIN_VISIBLE_MS = 900
-  const fontsReady = document.fonts?.ready ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve()
-  fontsReady.then(() => {
-    setTimeout(() => {
-      splash.classList.add('splash-hide')
-      setTimeout(() => splash.remove(), 600)
-    }, Math.max(0, MIN_VISIBLE_MS - performance.now()))
-  })
+  splash.classList.add('splash-hide')
+  setTimeout(() => splash.remove(), 300)
 }
 
 // In the built site the stylesheet loads in the background (see vite.config.js) while the splash shows. Resolves
