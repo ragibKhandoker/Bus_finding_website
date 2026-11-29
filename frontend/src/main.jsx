@@ -23,6 +23,17 @@ function hideSplash() {
   })
 }
 
+// In the built site the stylesheet loads in the background (see vite.config.js) while the splash shows. Resolves
+// once it has loaded (or failed), so the app is never drawn unstyled. In development there is no such link.
+function stylesReady() {
+  const link = document.getElementById('app-css')
+  if (!link || link.media === 'all' || link.sheet?.cssRules?.length) return Promise.resolve()
+  return new Promise((resolve) => {
+    link.addEventListener('load', resolve, { once: true })
+    link.addEventListener('error', resolve, { once: true })
+  })
+}
+
 function render() {
   // The outer boundary covers the header and footer too, so nothing can leave a blank white screen.
   createRoot(document.getElementById('root')).render(<React.StrictMode>
@@ -35,9 +46,9 @@ function render() {
 // Bangla readers get the Bangla text before the first render, so the page never flashes in English. Everyone else
 // sees the page first; the Bangla text then loads on their first tap, click or key press, well before they can type
 // a Bangla place name or start a voice search, and without slowing the page while it is still loading.
-if (getLang() === 'bn') loadBangla().catch(() => {}).finally(render)
+if (getLang() === 'bn') Promise.all([loadBangla().catch(() => {}), stylesReady()]).then(render)
 else {
-  render()
+  stylesReady().then(render)
   const events = ['pointerdown', 'keydown', 'touchstart', 'focusin']
   const onFirstUse = () => { events.forEach((name) => window.removeEventListener(name, onFirstUse, true)); loadBangla().catch(() => {}) }
   events.forEach((name) => window.addEventListener(name, onFirstUse, { capture: true, passive: true }))

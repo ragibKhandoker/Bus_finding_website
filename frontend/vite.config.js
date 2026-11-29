@@ -13,8 +13,21 @@ const versionFile = {
   generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ buildId }) }) },
 }
 
+// The built stylesheet loads without holding up the first paint, so the splash screen (styled inline in index.html)
+// shows at once. main.jsx waits for the stylesheet (id="app-css") before drawing the app, so the app never appears
+// unstyled.
+const nonBlockingCss = {
+  name: 'smartcommute-non-blocking-css',
+  apply: 'build',
+  transformIndexHtml(html) {
+    return html.replace(/<link rel="stylesheet" crossorigin href="([^"]+\.css)">/,
+      `<link rel="stylesheet" crossorigin href="$1" id="app-css" media="print" onload="this.media='all'">` +
+      `<noscript><link rel="stylesheet" crossorigin href="$1"></noscript>`)
+  },
+}
+
 export default defineConfig({
-  plugins: [react(), versionFile],
+  plugins: [react(), versionFile, nonBlockingCss],
   define: { __BUILD_ID__: JSON.stringify(buildId) },
   server: {
     // The site calls /__api/… when shared, so the phone only talks to one address; Vite forwards it to the local API.
