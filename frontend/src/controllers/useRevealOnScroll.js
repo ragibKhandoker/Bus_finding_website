@@ -77,7 +77,9 @@ export function useHeaderShadow(headerRef) {
     let frame = 0
     const update = () => { frame = 0; header.classList.toggle('is-scrolled', window.scrollY > 4) }
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update) }
-    update()
+    // The first check waits for the next frame too: reading scrollY while the page is still being drawn would make
+    // the browser lay out the whole page early, inside the first render.
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => { window.cancelAnimationFrame(frame); window.removeEventListener('scroll', onScroll) }
   }, [headerRef])

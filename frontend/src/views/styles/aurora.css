@@ -89,18 +89,18 @@ body::before{
     radial-gradient(42vmax 32vmax at 92% 96%,var(--au-blob-3),transparent 66%),
     radial-gradient(36vmax 28vmax at 4% 98%,var(--au-blob-4),transparent 64%),
     radial-gradient(30vmax 22vmax at 52% 52%,color-mix(in srgb,var(--au-blob-2) 45%,transparent),transparent 70%);
-  filter:blur(8px);
-  /* Still. It used to drift (au-drift, 46 s), which made the browser repaint every blurred glass surface above it on
-     every frame, all the time, and that kept phones and laptops busy for no visible gain. */
+  /* Still, and unfiltered. It used to drift (au-drift, 46 s) under a blur(8px) filter, which made the browser
+     repaint the whole screen and every glass surface above it on every frame. The radial gradients are already soft,
+     so the blur added nothing visible. */
 }
 /* Grain: an SVG noise tile. It breaks up the gradient banding, which is what makes flat CSS gradients look synthetic. */
 body::after{
   inset:0;
   opacity:var(--au-grain-opacity);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode:multiply;
+  /* Plain transparency, not a blend mode: a full-screen mix-blend-mode makes the browser blend every pixel of the
+     page on each paint, and at this low opacity the grain looks the same. */
 }
-html[data-theme="dark"] body::after,html[data-theme="night"] body::after{mix-blend-mode:screen}
 .app-shell{position:relative;z-index:1;background:transparent}
 .app-shell>main,.page-view{background:transparent}
 
@@ -151,6 +151,13 @@ p{text-wrap:pretty}
   -webkit-backdrop-filter:var(--au-blur);backdrop-filter:var(--au-blur);
   border:1px solid var(--au-glass-border)!important;
   box-shadow:var(--au-glass-shadow)!important;
+}
+/* The large surfaces sit on the still, soft backdrop, where a backdrop blur looks the same as none (and in the dark
+   and night themes they are 95% opaque anyway), yet each one costs a blur pass on every paint. They keep their glass
+   colour without the blur; the header (content scrolls under it) and the small tags keep theirs. */
+:is(.panel,.dv-panel,.do-panel,.extra-panel,.adm-kpi,.rs-search-form,.hp-hero-stats,.hp-service,.hp-tool,.hp-route,.hp-stats,.hp-steps-section,
+  .hp-route-search,.suggestion,.do-sidebar){
+  -webkit-backdrop-filter:none;backdrop-filter:none;
 }
 html[data-theme="light"] :is(.panel,.dv-panel,.do-panel,.extra-panel,.hp-hero-stats,.hp-service,.hp-tool,.hp-route,.hp-stats,.suggestion){
   outline:1px solid var(--au-glass-edge);outline-offset:-1px;
