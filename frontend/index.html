@@ -47,14 +47,18 @@
       window.scrollTo(0, 0)
     </script>
     <style>
-      /* Splash screen shown while the app loads. Kept inline so it appears before any script or stylesheet. */
+      /* The page's own background colour from the first moment, in each theme, so it never flashes white. */
+      html{background:#edf2ef}html[data-theme="dark"]{background:#1a1e1c}html[data-theme="night"]{background:#0d111e}
+      /* Splash screen for slow loads. It stays hidden (display:none, so it costs nothing to draw) and only appears
+         when the app is not on screen after 1.2 s (see the script below the splash). On a normal connection the app
+         arrives first and the page draws straight away; a splash shown every time made the page look ready later. */
       #splash{--sp-bg:#edf2ef;--sp-ink:#274038;--sp-muted:#6b7a71;--sp-green:#19865e;--sp-road:#d5e2dc;--sp-glow:#19865e2e;
-        position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--sp-bg);
+        position:fixed;inset:0;z-index:100;display:none;place-items:center;background:var(--sp-bg);
         background-image:radial-gradient(600px 380px at 50% 38%,var(--sp-glow),transparent 70%);
         font-family:"Fraunces","Fraunces","Hind Siliguri",system-ui,sans-serif;transition:opacity .2s ease,visibility .2s}
       html[data-theme="dark"] #splash{--sp-bg:#1a1e1c;--sp-ink:#c6dcd5;--sp-muted:#9fa9a3;--sp-road:#2f3a35;--sp-glow:#19865e33}
       html[data-theme="night"] #splash{--sp-bg:#0d111e;--sp-ink:#d9cdb5;--sp-muted:#a8987a;--sp-road:#252c45;--sp-glow:#21725440}
-      #splash.splash-hide{opacity:0;visibility:hidden}
+      #splash.splash-show{display:grid}
       .sp-inner{display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px;text-align:center}
       .sp-scene{position:relative;width:min(280px,76vw);height:96px;overflow:hidden}
       .sp-bus{position:absolute;left:50%;bottom:18px;width:64px;height:64px;margin-left:-32px;border-radius:17px;
@@ -104,6 +108,8 @@
           document.getElementById('sp-text').textContent = 'আপনার যাত্রা প্রস্তুত হচ্ছে…'
         }
       } catch (e) {}
+      // Show the splash only if the app is still not on screen after 1.2 s (main.jsx removes it when the app appears).
+      setTimeout(function () { var splash = document.getElementById('splash'); if (splash) splash.classList.add('splash-show') }, 1200)
     </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
