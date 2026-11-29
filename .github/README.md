@@ -124,8 +124,8 @@ slow 4G and a 4× slower CPU) and for a desktop.
     <th align="center" width="50%">🖥️ Desktop</th>
   </tr>
   <tr>
-    <td><img src="screenshots/lighthouse-mobile.png" alt="Lighthouse report for the home page on a phone" width="100%"></td>
-    <td><img src="screenshots/lighthouse-desktop.png" alt="Lighthouse report for the home page on a desktop" width="100%"></td>
+    <td><img src="screenshots/lighthouse-mobile-94.png" alt="Lighthouse report for the home page on a phone" width="100%"></td>
+    <td><img src="screenshots/lighthouse-desktop-100.png" alt="Lighthouse report for the home page on a desktop" width="100%"></td>
   </tr>
 </table>
 
