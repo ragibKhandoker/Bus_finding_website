@@ -3,7 +3,7 @@ import { BadgeCheck, Check, Clock, Eye, FileImage, RefreshCw, ShieldCheck, UserR
 import { apiBlob, apiRequest } from '../../models/api'
 import { formatDate, t } from '../../models/i18n'
 import { usePersistentState } from '../../controllers/usePersistentState'
-import { Feedback, Heading, Loading, RequireSignIn } from './MorePages'
+import { Feedback, Heading, Loading, RequireSignIn } from '../components/PageParts'
 
 // Account verification: upload an NID or student pass photo and follow its review; admins review the queue.
 // Document photos are private: they are fetched with the sign-in token and shown from memory, never by public URL.

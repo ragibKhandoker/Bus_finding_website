@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpDown, BusFront, Calculator, Check, History, MapPin, 
 import '../styles/more.css'
 import { apiRequest } from '../../models/api'
 import { SosAlert } from './Notifications'
+import { Feedback, Heading, Loading, RequireSignIn } from '../components/PageParts'
 import { RouteBusPicker } from '../components/RouteBusPicker'
 import { PassengerLookup } from '../components/PassengerLookup'
 import { usePersistentState } from '../../controllers/usePersistentState'
@@ -16,14 +17,7 @@ const json = (value) => JSON.stringify(value)
 const valueOf = (item) => item?._id || item?.id || ''
 // Server messages are in English; the ones with a Bangla entry are shown translated.
 const err = (error) => t(error?.message || 'Request failed')
-export function Heading({ icon: Icon, eyebrow, title, subtitle }) {
-  return <header className="extra-heading"><span><Icon size={20} /></span><div><small>{eyebrow}</small><h1>{title}</h1><p>{subtitle}</p></div></header>
-}
-export function Feedback({ error, success }) {
-  return <>{error && <div className="extra-feedback error">{error}</div>}{success && <div className="extra-feedback success">{success}</div>}</>
-}
-export function Loading({ label = 'Loading…' }) { return <div className="extra-loading"><i />{t(label)}</div> }
-export function RequireSignIn({ openAuth }) { return <div className="extra-panel sign-in-panel"><ShieldCheck size={22} /><div><b>{t('Sign in to continue')}</b><p>{t('This feature uses your SmartCommute account.')}</p></div><button className="extra-button" onClick={openAuth}>{t('Sign in')} <ArrowRight size={14} /></button></div> }
+export { Heading, Feedback, Loading, RequireSignIn }
 
 
 

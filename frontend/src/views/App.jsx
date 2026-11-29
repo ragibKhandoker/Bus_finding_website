@@ -1,55 +1,17 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Radio, ArrowRight, BadgeCheck, Bell, BusFront, ChevronDown, CircleHelp, ClipboardList, CreditCard, Gift, Heart, Lightbulb, House, Languages, LayoutDashboard, LayoutGrid, Map as MapIcon, MessageCircle, Menu, PackageSearch, Route, Search, ShieldCheck, Ticket, UserPlus, Users, Wallet, X } from 'lucide-react'
-import { MapPage } from './pages/MorePages'
-import { GpayPage } from './pages/Gpay'
-import { VerificationPage } from './pages/Verification'
-import { OffersPage } from './pages/Offers'
-import { LostFoundPage } from './pages/LostFound'
-import { ComplaintPage } from './pages/Complaints'
-import { TravelPreferencePage } from './pages/TravelPreferences'
-import { RouteSuggestionPage } from './pages/RouteSuggestions'
-import { BusCrowdReportPage, MyCrowdReportsPage } from './pages/BusCrowdReports'
 import { useUnreadCount } from '../controllers/useUnreadCount'
 import { ADMIN_FOCUS_EVENT, useAdminAlerts } from '../controllers/useAdminAlerts'
 import { AdminAlert } from './components/AdminAlert'
 import { NotificationBell, NotificationsPage } from './pages/Notifications'
-import { FriendsPage } from './pages/Friends'
-import { ChatPage } from './pages/Chat'
-import { RidePage } from './pages/RideShare'
-import { RideDetailsPage } from './pages/RideDetails'
-import { MyRidesPage } from './pages/MyRides'
 import { ForcePasswordModal, RESET_STORAGE_KEY, SupportPage } from './pages/Support'
-import { FavouriteDashboard as FavoritesPage } from './pages/FavouriteDashboard'
 import { UNAUTHORIZED_EVENT, apiRequest as request, isTokenExpired, tokenExpiry } from '../models/api'
-import { formatNumber, getLang, setLang, t } from '../models/i18n'
+import { formatNumber, getLang, loadBangla, setLang, t } from '../models/i18n'
 import { getTheme, setTheme, syncThemeColor } from '../models/theme'
 import { continueLastSession, endSession, forgetLastSession, loadSession, saveSessionUser, startSession } from '../models/session'
 import { ADMIN_FOCUS_KEY, NAVIGATE_EVENT, PAGE_LOADER_MS, PAGE_LOADER_NAMES, PAGE_PATHS, DRIVER_CONSOLE_PAGES, busPath, currentUrl, driverApplicationPath, driverTripPath, historyIndex, pageFromPath, paramFromPath, pushEntry, replaceEntry, ridePath } from '../controllers/router'
 import { THEME_OPTIONS, ThemeMenu } from './components/common'
-import { BusDetailPage, BusRoutesPage } from './pages/BusRoutesPage'
 import { HomePage } from './pages/HomePage'
-import { BusPage } from './pages/BusPage'
-import { TripsPage } from './pages/TripsPage'
-import { WalletPage } from './pages/WalletPage'
-import { ProfilePage } from './pages/ProfilePage'
-import { AdminPage } from './pages/AdminPage'
-import { RegistrationTypeSelectionPage } from './pages/RegistrationTypeSelectionPage'
-import { DriverRegistrationPage } from './pages/DriverRegistrationPage'
-import { DriverVerificationStatusPage } from './pages/DriverVerificationStatusPage'
-import { DriverDashboardPage } from './pages/DriverDashboardPage'
-import { DriverSchedulePage } from './pages/driver/DriverSchedulePage'
-import { DriverTripsPage } from './pages/driver/DriverTripsPage'
-import { DriverTripDetailsPage } from './pages/driver/DriverTripDetailsPage'
-import { DriverTripHistoryPage } from './pages/driver/DriverTripHistoryPage'
-import { DriverUpcomingTripsPage } from './pages/driver/DriverUpcomingTripsPage'
-import { DriverAssignedBusPage } from './pages/driver/DriverAssignedBusPage'
-import { DriverAssignedRoutesPage } from './pages/driver/DriverAssignedRoutesPage'
-import { DriverWorkingStatusPage } from './pages/driver/DriverWorkingStatusPage'
-import { DriverStatisticsPage } from './pages/driver/DriverStatisticsPage'
-import { AdminDriverOperationsPage } from './pages/AdminDriverOperationsPage'
-import { LiveBusTrackingPage } from './pages/LiveBusTrackingPage'
-import { AdminDriverVerificationPage } from './pages/AdminDriverVerificationPage'
-import { AdminDriverApplicationDetailsPage } from './pages/AdminDriverApplicationDetailsPage'
 import { AuthModal } from './components/AuthModal'
 import { PageErrorBoundary } from './components/PageErrorBoundary'
 import { Toaster, useToasts } from './components/Toaster'
@@ -68,6 +30,49 @@ import './styles/aurora.css'
 import './styles/auth-readable.css'
 // Phones: steady backdrop and no rubber-band overscroll, so scrolling feels like an app.
 import './styles/app-feel.css'
+
+// Every page except Home loads on demand, in its own file, so the first visit downloads only what Home needs.
+const lazyPage = (load, name) => lazy(() => load().then((module) => ({ default: module[name] })))
+const MapPage = lazyPage(() => import('./pages/MorePages'), 'MapPage')
+const GpayPage = lazyPage(() => import('./pages/Gpay'), 'GpayPage')
+const VerificationPage = lazyPage(() => import('./pages/Verification'), 'VerificationPage')
+const OffersPage = lazyPage(() => import('./pages/Offers'), 'OffersPage')
+const LostFoundPage = lazyPage(() => import('./pages/LostFound'), 'LostFoundPage')
+const ComplaintPage = lazyPage(() => import('./pages/Complaints'), 'ComplaintPage')
+const TravelPreferencePage = lazyPage(() => import('./pages/TravelPreferences'), 'TravelPreferencePage')
+const RouteSuggestionPage = lazyPage(() => import('./pages/RouteSuggestions'), 'RouteSuggestionPage')
+const BusCrowdReportPage = lazyPage(() => import('./pages/BusCrowdReports'), 'BusCrowdReportPage')
+const MyCrowdReportsPage = lazyPage(() => import('./pages/BusCrowdReports'), 'MyCrowdReportsPage')
+const FriendsPage = lazyPage(() => import('./pages/Friends'), 'FriendsPage')
+const ChatPage = lazyPage(() => import('./pages/Chat'), 'ChatPage')
+const RidePage = lazyPage(() => import('./pages/RideShare'), 'RidePage')
+const RideDetailsPage = lazyPage(() => import('./pages/RideDetails'), 'RideDetailsPage')
+const MyRidesPage = lazyPage(() => import('./pages/MyRides'), 'MyRidesPage')
+const FavoritesPage = lazyPage(() => import('./pages/FavouriteDashboard'), 'FavouriteDashboard')
+const BusDetailPage = lazyPage(() => import('./pages/BusRoutesPage'), 'BusDetailPage')
+const BusRoutesPage = lazyPage(() => import('./pages/BusRoutesPage'), 'BusRoutesPage')
+const BusPage = lazyPage(() => import('./pages/BusPage'), 'BusPage')
+const TripsPage = lazyPage(() => import('./pages/TripsPage'), 'TripsPage')
+const WalletPage = lazyPage(() => import('./pages/WalletPage'), 'WalletPage')
+const ProfilePage = lazyPage(() => import('./pages/ProfilePage'), 'ProfilePage')
+const AdminPage = lazyPage(() => import('./pages/AdminPage'), 'AdminPage')
+const RegistrationTypeSelectionPage = lazyPage(() => import('./pages/RegistrationTypeSelectionPage'), 'RegistrationTypeSelectionPage')
+const DriverRegistrationPage = lazyPage(() => import('./pages/DriverRegistrationPage'), 'DriverRegistrationPage')
+const DriverVerificationStatusPage = lazyPage(() => import('./pages/DriverVerificationStatusPage'), 'DriverVerificationStatusPage')
+const DriverDashboardPage = lazyPage(() => import('./pages/DriverDashboardPage'), 'DriverDashboardPage')
+const DriverSchedulePage = lazyPage(() => import('./pages/driver/DriverSchedulePage'), 'DriverSchedulePage')
+const DriverTripsPage = lazyPage(() => import('./pages/driver/DriverTripsPage'), 'DriverTripsPage')
+const DriverTripDetailsPage = lazyPage(() => import('./pages/driver/DriverTripDetailsPage'), 'DriverTripDetailsPage')
+const DriverTripHistoryPage = lazyPage(() => import('./pages/driver/DriverTripHistoryPage'), 'DriverTripHistoryPage')
+const DriverUpcomingTripsPage = lazyPage(() => import('./pages/driver/DriverUpcomingTripsPage'), 'DriverUpcomingTripsPage')
+const DriverAssignedBusPage = lazyPage(() => import('./pages/driver/DriverAssignedBusPage'), 'DriverAssignedBusPage')
+const DriverAssignedRoutesPage = lazyPage(() => import('./pages/driver/DriverAssignedRoutesPage'), 'DriverAssignedRoutesPage')
+const DriverWorkingStatusPage = lazyPage(() => import('./pages/driver/DriverWorkingStatusPage'), 'DriverWorkingStatusPage')
+const DriverStatisticsPage = lazyPage(() => import('./pages/driver/DriverStatisticsPage'), 'DriverStatisticsPage')
+const AdminDriverOperationsPage = lazyPage(() => import('./pages/AdminDriverOperationsPage'), 'AdminDriverOperationsPage')
+const LiveBusTrackingPage = lazyPage(() => import('./pages/LiveBusTrackingPage'), 'LiveBusTrackingPage')
+const AdminDriverVerificationPage = lazyPage(() => import('./pages/AdminDriverVerificationPage'), 'AdminDriverVerificationPage')
+const AdminDriverApplicationDetailsPage = lazyPage(() => import('./pages/AdminDriverApplicationDetailsPage'), 'AdminDriverApplicationDetailsPage')
 
 export function PageLoader({ page }) {
   return (
@@ -143,7 +148,13 @@ export function App() {
   const [temporaryPassword, setTemporaryPassword] = useState('')
   // Re-renders the whole app in the chosen language; t() reads the language set by setLang.
   const [lang, setLangState] = useState(getLang)
-  const toggleLang = () => { const next = lang === 'bn' ? 'en' : 'bn'; setLang(next); setLangState(next) }
+  // Switching to Bangla waits for the Bangla text (usually already downloaded in the background).
+  const toggleLang = () => {
+    const next = lang === 'bn' ? 'en' : 'bn'
+    const apply = () => { setLang(next); setLangState(next) }
+    if (next === 'bn') loadBangla().then(apply, () => notify(t('Could not load Bangla. Check your connection and try again.')))
+    else apply()
+  }
   const [theme, setThemeState] = useState(getTheme)
   const changeTheme = (next) => { setTheme(next); setThemeState(next) }
   useEffect(() => { syncThemeColor() }, [])
@@ -362,6 +373,7 @@ export function App() {
       {loadingPage && <PageLoader page={loadingPage} />}
       <main key={pageKey} ref={mainRef} className={loadingPage ? 'page-view is-loading' : 'page-view'}>
         <PageErrorBoundary key={pageKey} onHome={() => navigate('Home')}>
+        <Suspense fallback={<PageLoader page={page} />}>
         {page === 'Home' && <HomePage user={user} token={token} signedIn={signedIn} navigate={navigate} openAuth={() => setAuthMode('login')} />}
         {page === 'Find a bus' && <BusPage token={token} signedIn={signedIn} user={user} notify={notify} navigate={navigate} openAuth={() => setAuthMode('login')} />}
         {page === 'Bus routes' && <BusRoutesPage navigate={navigate} />}
@@ -407,6 +419,7 @@ export function App() {
         {page === 'Driver verification' && <AdminDriverVerificationPage token={token} signedIn={signedIn} isAdmin={isAdmin} openAuth={() => setAuthMode('admin')} navigate={navigate} />}
         {page === 'Driver application' && <AdminDriverApplicationDetailsPage key={routeNumber} driverId={routeNumber} token={token} signedIn={signedIn} isAdmin={isAdmin} openAuth={() => setAuthMode('admin')} navigate={navigate} notify={notify} />}
         {page === 'Support' && <SupportPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} navigate={navigate} />}
+        </Suspense>
         </PageErrorBoundary>
       </main>
 

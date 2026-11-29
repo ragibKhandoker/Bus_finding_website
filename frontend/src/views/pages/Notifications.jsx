@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { AlarmClock, AlertTriangle, Armchair, Bell, Check, CheckCheck, ExternalLink, Gift, Heart, MapPin, RefreshCw, Route, Share2, Siren, Trash2, TrendingUp, UserPlus, UserRound, Users } from 'lucide-react'
 import { formatDateTime, formatNumber, getLang, t } from '../../models/i18n'
-import { Feedback, Heading, Loading, RequireSignIn } from './MorePages'
+import { Feedback, Heading, Loading, RequireSignIn } from '../components/PageParts'
 import { errorText } from '../../models/messages'
 import { changed, notificationApi } from '../../models/notifications'
 import { usePersistentState } from '../../controllers/usePersistentState'

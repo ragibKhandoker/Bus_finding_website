@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { ArrowLeft, BadgeCheck, Check, CheckCheck, MessageCircle, RefreshCw, Send, Users } from 'lucide-react'
 import { apiRequest } from '../../models/api'
 import { formatDate, formatNumber, formatTime, t } from '../../models/i18n'
-import { Feedback, Heading, Loading, RequireSignIn } from './MorePages'
+import { Feedback, Heading, Loading, RequireSignIn } from '../components/PageParts'
 import { usePersistentState } from '../../controllers/usePersistentState'
 import { replaceEntry } from '../../controllers/router'
 

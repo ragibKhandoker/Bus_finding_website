@@ -1,8 +1,18 @@
-import uiBn from './i18n.bn'
-import routesBn from './i18n.routes.bn'
-
 // Every Bangla entry: bus and stop names first, so the hand-written interface text wins where both have one.
-const bn = { ...routesBn, ...uiBn }
+// The Bangla text is large (about 350 KB), so it is downloaded on its own: before the first render when Bangla is the
+// saved language, and in the background otherwise (main.jsx), so English visitors see the page sooner.
+let bn = {}
+// The English text for a Bangla entry (built with bn), for searching a place typed in Bangla.
+let english = {}
+let loading = null
+
+export function loadBangla() {
+  loading ??= Promise.all([import('./i18n.bn'), import('./i18n.routes.bn')]).then(([ui, routes]) => {
+    bn = { ...routes.default, ...ui.default }
+    english = Object.fromEntries(Object.entries(bn).map(([en, bangla]) => [bangla, en]))
+  })
+  return loading
+}
 
 // The interface language: 'en' (English, the text written in the code) or 'bn' (Bangla).
 // t() reads the current language when it is called, so changing it needs a re-render (see App).
@@ -37,7 +47,6 @@ export const formatDateTime = (value) => value ? new Date(value).toLocaleString(
 
 // The English text for a Bangla entry, e.g. 'উত্তরা' → 'Uttara', so a place typed in Bangla can be searched
 // in the database, which stores English names. Text with no entry comes back unchanged.
-const english = Object.fromEntries(Object.entries(bn).map(([en, bangla]) => [bangla, en]))
 export const toEnglish = (text) => english[text?.trim()] ?? text
 
 // The Bangla for an English name, whatever the interface language, e.g. 'Uttara' → 'উত্তরা' (voice search).

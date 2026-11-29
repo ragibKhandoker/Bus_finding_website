@@ -10,7 +10,7 @@ import { dhakaInputValue, dhakaParts, favouriteApi } from '../../models/favorite
 import { useFavoriteBuses } from '../../controllers/useFavorites'
 import { useBusRoutes } from '../../controllers/useBusRoutes'
 import { usePersistentState } from '../../controllers/usePersistentState'
-import { Heading, RequireSignIn } from './MorePages'
+import { Heading, RequireSignIn } from '../components/PageParts'
 import { StopSuggestions } from '../components/common'
 import '../styles/favourites.css'
 

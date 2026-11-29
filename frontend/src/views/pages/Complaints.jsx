@@ -12,7 +12,7 @@ import {
 import { readImage } from '../../models/lostFound'
 import { searchKey } from '../components/BusNameSearch'
 import { CpModal, EvidenceGallery, StatusBadge, Timeline } from '../components/ComplaintUI'
-import { RequireSignIn } from './MorePages'
+import { RequireSignIn } from '../components/PageParts'
 
 // F18 Complaint & Feedback: report a problem with a Dhaka bus, then follow it until an admin resolves it.
 

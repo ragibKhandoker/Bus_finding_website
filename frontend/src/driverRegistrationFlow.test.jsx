@@ -34,7 +34,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 it('opens the status page with a please-wait message after registering', async () => {
   const { App } = await import('./views/App')
   render(<App />)
-  await userEvent.click(screen.getByText('Send application'))
+  await userEvent.click(await screen.findByText('Send application', {}, { timeout: 5000 })) // the page loads on demand
   expect(await screen.findByText('Please wait for admin verification', {}, { timeout: 3000 })).toBeTruthy()
   expect(screen.getByText('DRV-1A2B3C4D')).toBeTruthy()
   expect(window.location.pathname).toBe('/driver/status')
@@ -45,7 +45,7 @@ it('does not leave a blank page when the reply has no sign-in', async () => {
   registerReply = () => reply(201, { success: true })
   const { App } = await import('./views/App')
   render(<App />)
-  await userEvent.click(screen.getByText('Send application'))
+  await userEvent.click(await screen.findByText('Send application', {}, { timeout: 5000 })) // the page loads on demand
   expect(await screen.findByText(/Please sign in to follow the review/)).toBeTruthy()
   expect(window.location.pathname).toBe('/')
 })

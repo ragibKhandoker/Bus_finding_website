@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { BadgeCheck, Check, Clock, Copy, Inbox, MessageCircle, RefreshCw, Search, Send, ShieldCheck, UserPlus, Users, X } from 'lucide-react'
 import { apiRequest } from '../../models/api'
 import { formatDate, formatNumber, t } from '../../models/i18n'
-import { Feedback, Heading, Loading, RequireSignIn } from './MorePages'
+import { Feedback, Heading, Loading, RequireSignIn } from '../components/PageParts'
 import { usePersistentState } from '../../controllers/usePersistentState'
 
 // Friends page: your friend code, search by code, incoming and sent requests, and your friends.

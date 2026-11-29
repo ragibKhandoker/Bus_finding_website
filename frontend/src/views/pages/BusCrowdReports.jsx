@@ -9,7 +9,7 @@ import { useBusRoutes } from '../../controllers/useBusRoutes'
 import {
   BusCrowdReportForm, CrModal, CrowdReportCard, CrowdReportDetails, LiveBusTile, errorText, useNow,
 } from '../components/CrowdReportUI'
-import { RequireSignIn } from './MorePages'
+import { RequireSignIn } from '../components/PageParts'
 
 // F19 Bus Crowd & Seat Availability: commuters report how full a Dhaka bus is; everyone can check before boarding.
 

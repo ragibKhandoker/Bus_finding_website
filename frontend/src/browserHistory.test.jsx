@@ -44,7 +44,7 @@ const tab = async (user, name) => user.click(within(navBar()).getByRole('button'
 const back = async (expected) => { window.history.back(); await waitFor(() => expect(here()).toBe(expected)) }
 const forward = async (expected) => { window.history.forward(); await waitFor(() => expect(here()).toBe(expected)) }
 const searchByName = async (user, text) => {
-  await user.click(await screen.findByRole('button', { name: /Search by bus/ }))
+  await user.click(await screen.findByRole('button', { name: /Search by bus/ }, { timeout: 5000 })) // the page loads on demand
   const input = screen.getByPlaceholderText(/BRTC/)
   await user.clear(input)
   await user.type(input, text)

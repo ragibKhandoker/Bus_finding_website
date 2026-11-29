@@ -8,7 +8,7 @@ import {
   CASHBACK_SOURCE_LABELS, REFERRAL_STATUS_LABELS, cleanCode, copyText, countdown, couponCodeProblem, money, pendingReferral, promoApi,
   referralLink, rememberReferral, shortDay, timeLeft,
 } from '../../models/promotions'
-import { RequireSignIn } from './MorePages'
+import { RequireSignIn } from '../components/PageParts'
 import '../styles/offers.css'
 
 // Offers & rewards (F15), made simple: three cards with what the user has, a three-step "how it works", and one

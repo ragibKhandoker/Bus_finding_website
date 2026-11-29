@@ -11,7 +11,7 @@ import {
 } from '../../models/lostFound'
 import { searchKey } from '../components/BusNameSearch'
 import { ChatWindow, ContactByMessage, ConversationList } from '../components/LostFoundChat'
-import { RequireSignIn } from './MorePages'
+import { RequireSignIn } from '../components/PageParts'
 import '../styles/lost-found.css'
 
 // F17 Lost & Found: browse lost and found items reported on Dhaka buses, report one, and manage your own reports.

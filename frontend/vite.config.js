@@ -25,6 +25,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Pages load on demand, so walks through several pages take longer when the whole suite runs at once.
+    testTimeout: 15000,
     // The app reads the API address from this; tests stub fetch, so nothing is really sent there.
     env: { VITE_API_BASE_URL: 'http://api.test' },
     setupFiles: ['./src/testSetup.js'],

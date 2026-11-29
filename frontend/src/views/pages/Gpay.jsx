@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { ArrowDownLeft, ArrowUpRight, Bus, KeyRound, Lock, RefreshCw, Wallet } from 'lucide-react'
 import { apiRequest } from '../../models/api'
 import { formatDate, formatDateTime, formatNumber, t } from '../../models/i18n'
-import { Feedback, Heading, Loading, RequireSignIn } from './MorePages'
+import { Feedback, Heading, Loading, RequireSignIn } from '../components/PageParts'
 import { usePersistentState } from '../../controllers/usePersistentState'
 
 // GPay, the in-app stored-value account. The server keeps the balance and the history; moving money needs the
