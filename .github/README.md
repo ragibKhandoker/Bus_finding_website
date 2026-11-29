@@ -20,7 +20,7 @@ PostgreSQL database, deployed and live.
 <img src="https://img.shields.io/badge/Leaflet-OpenStreetMap-199900?logo=leaflet&logoColor=white" alt="Leaflet and OpenStreetMap">
 <img src="https://img.shields.io/badge/Tests-Vitest_%2B_xUnit-6e9f18?logo=vitest&logoColor=white" alt="Vitest and xUnit">
 
-[Live demo](https://smartcommute-dhaka.vercel.app) · [Screenshots](#screenshots) · [Features](#features) ·
+[Live demo](https://smartcommute-dhaka.vercel.app) · [Screenshots](#screenshots) · [Performance](#performance) · [Features](#features) ·
 [Tech stack](#tech-stack) · [Database](#database-structure) · [Architecture](#architecture-model--view--controller) ·
 [Run it locally](#getting-started)
 
@@ -107,6 +107,50 @@ bar and stacked cards.
     <td align="center"><img src="screenshots/map-mobile.png" alt="Map and fare calculator, dark theme, phone" width="220"></td>
   </tr>
 </table>
+
+## Performance
+
+[Lighthouse](https://developer.chrome.com/docs/lighthouse) 12 results for the live home page, for a phone (simulated
+slow 4G and a 4× slower CPU) and for a desktop.
+
+<table>
+  <tr>
+    <th align="center">📱 Mobile</th>
+    <th align="center">🖥️ Desktop</th>
+  </tr>
+  <tr>
+    <td align="center">
+
+| Performance | Accessibility | Best Practices | SEO |
+| :---: | :---: | :---: | :---: |
+| 🟠 **71** | 🟢 **96** | 🟢 **100** | 🟢 **92** |
+
+</td>
+    <td align="center">
+
+| Performance | Accessibility | Best Practices | SEO |
+| :---: | :---: | :---: | :---: |
+| 🟢 **93** | 🟢 **100** | 🟢 **100** | 🟢 **92** |
+
+</td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/lighthouse-mobile.png" alt="Lighthouse report for the home page on a phone" width="420"></td>
+    <td><img src="screenshots/lighthouse-desktop.png" alt="Lighthouse report for the home page on a desktop" width="420"></td>
+  </tr>
+</table>
+
+**How it got there.** The first Lighthouse run scored 58 on mobile and 82 on desktop. Four changes raised that:
+
+- **Pages load on demand.** Every page except Home is split into its own file (`React.lazy`), so the main
+  JavaScript went from 688 KB to 320 KB (gzip 180 → 97 KB).
+- **Bangla text on demand.** The 350 KB Bangla dictionary loads only for Bangla readers, or on an English visitor's
+  first tap.
+- **Smaller photos.** Home photos are WebP in three sizes (480, 720 and full width) chosen with `srcset`.
+- **Nothing blocks the first paint.** Fonts and the stylesheet load in the background while the splash screen shows,
+  which took mobile First Contentful Paint from 5.8 s to about 2 s.
+
+Lighthouse scores move a few points between runs (mobile performance measured 68–71 across runs of this version).
 
 ## Features
 
