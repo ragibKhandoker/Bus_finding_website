@@ -115,8 +115,8 @@ slow 4G and a 4× slower CPU) and for a desktop.
 
 | | Performance | Accessibility | Best Practices | SEO |
 | --- | :---: | :---: | :---: | :---: |
-| 📱 **Mobile** | 🟠 **71** | 🟢 **96** | 🟢 **100** | 🟢 **92** |
-| 🖥️ **Desktop** | 🟢 **93** | 🟢 **100** | 🟢 **100** | 🟢 **92** |
+| 📱 **Mobile** | 🟠 **69** | 🟢 **96** | 🟢 **100** | 🟢 **100** |
+| 🖥️ **Desktop** | 🟢 **94** | 🟢 **100** | 🟢 **100** | 🟢 **100** |
 
 <table>
   <tr>
@@ -129,7 +129,8 @@ slow 4G and a 4× slower CPU) and for a desktop.
   </tr>
 </table>
 
-**How it got there.** The first Lighthouse run scored 58 on mobile and 82 on desktop. Four changes raised that:
+**How it got there.** The first Lighthouse run scored 58 on mobile and 82 on desktop for performance, and 92 for SEO.
+These changes raised that:
 
 - **Pages load on demand.** Every page except Home is split into its own file (`React.lazy`), so the main
   JavaScript went from 688 KB to 320 KB (gzip 180 → 97 KB).
@@ -137,9 +138,14 @@ slow 4G and a 4× slower CPU) and for a desktop.
   first tap.
 - **Smaller photos.** Home photos are WebP in three sizes (480, 720 and full width) chosen with `srcset`.
 - **Nothing blocks the first paint.** Fonts and the stylesheet load in the background while the splash screen shows,
-  which took mobile First Contentful Paint from 5.8 s to about 2 s.
+  which took mobile First Contentful Paint from 5.8 s to about 2 s. The main photo is preloaded, and the splash
+  leaves as soon as the app is drawn.
+- **No busy work on the main thread.** The blurred backdrop no longer drifts (which forced every glass card to be
+  repainted on every frame), and cards no longer measure themselves while the page is first drawn. Desktop Total
+  Blocking Time went to 0 ms.
+- **SEO 100.** A real `robots.txt` and `sitemap.xml` (the old `/robots.txt` returned the app's HTML).
 
-Lighthouse scores move a few points between runs (mobile performance measured 68–71 across runs of this version).
+Lighthouse scores move a few points between runs (this version measured 87–94 on desktop and 63–69 on mobile).
 
 ## Features
 
