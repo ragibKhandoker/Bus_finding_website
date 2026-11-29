@@ -2,7 +2,7 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { BusReviews, validateReview } from './Reviews'
+import { BusReviews, StarPicker, validateReview } from './Reviews'
 
 const bus = { _id: 'bus1', busName: 'Victor Classic' }
 const me = { id: 'me', name: 'Rafi Ahmed' }
@@ -337,5 +337,24 @@ describe('BusReviews', () => {
     expect(calls).toHaveLength(0)
     await user.click(screen.getByRole('button', { name: /Community reviews/ }))
     expect(await screen.findByText('Comfortable seats.')).toBeTruthy()
+  })
+})
+
+describe('star picker', () => {
+  function Picker() {
+    const [value, setValue] = React.useState(0)
+    return <StarPicker value={value} onChange={setValue} />
+  }
+
+  it('clears the rating when the chosen star is clicked again', async () => {
+    const user = userEvent.setup()
+    render(<Picker />)
+    await user.click(screen.getByRole('radio', { name: '4 stars' }))
+    expect(screen.getByRole('radio', { name: '4 stars' }).getAttribute('aria-checked')).toBe('true')
+    await user.click(screen.getByRole('radio', { name: '4 stars' }))
+    expect(screen.getAllByRole('radio').every((star) => star.getAttribute('aria-checked') === 'false')).toBe(true)
+    expect(screen.getByText('Tap a star')).toBeTruthy()
+    await user.click(screen.getByRole('radio', { name: '2 stars' }))
+    expect(screen.getByRole('radio', { name: '2 stars' }).getAttribute('aria-checked')).toBe('true')
   })
 })

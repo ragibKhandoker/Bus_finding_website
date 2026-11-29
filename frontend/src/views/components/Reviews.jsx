@@ -49,7 +49,7 @@ export function Stars({ value, size = 14, label }) {
   </span>
 }
 
-// Five stars as a radio group: click a star, or use the arrow keys.
+// Five stars as a radio group: click a star, or use the arrow keys. Clicking the chosen star again clears the rating.
 export function StarPicker({ value, onChange, label = t('Your rating'), disabled }) {
   const refs = useRef([])
   const choose = (n) => { onChange(n); refs.current[n - 1]?.focus() }
@@ -60,7 +60,7 @@ export function StarPicker({ value, onChange, label = t('Your rating'), disabled
   return <div className="star-picker" role="radiogroup" aria-label={label}>
     {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" ref={(el) => { refs.current[n - 1] = el }} aria-checked={value === n}
       aria-label={t('{count} stars', { count: n })} tabIndex={value ? (value === n ? 0 : -1) : (n === 1 ? 0 : -1)} disabled={disabled}
-      className={n <= (value || 0) ? 'on' : ''} onClick={() => onChange(n)} onKeyDown={(e) => onKey(e, n)}><Star size={20} aria-hidden="true" /></button>)}
+      className={n <= (value || 0) ? 'on' : ''} onClick={() => onChange(value === n ? 0 : n)} onKeyDown={(e) => onKey(e, n)}><Star size={20} aria-hidden="true" /></button>)}
     <span className="star-picker-label">{value ? `${t('{count} of 5', { count: value })} · ${t(RATING_WORDS[value])}` : t('Tap a star')}</span>
   </div>
 }

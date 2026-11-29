@@ -484,6 +484,11 @@ html[data-theme="dark"] .friends-page .extra-avatar,html[data-theme="night"] .fr
 .review-composer-head{display:grid;gap:2px}.review-composer-head b{font-size:15px;color:var(--fg-34483b)}.review-composer-head small{font-size:12.5px;color:var(--fg-718078)}
 .review-composer textarea{min-height:84px;border-radius:10px;padding:11px 13px;transition:border-color .15s,box-shadow .15s}
 .review-composer textarea:focus{box-shadow:0 0 0 3px #19865e1f}
+/* Dark and night themes: the field is darker than its card, with a light border, so the box stands out. */
+html[data-theme="light"] .review-form textarea{background:#fff;border-color:rgba(19,64,44,.28)}
+html:is([data-theme="dark"],[data-theme="night"]) .review-form textarea{background:rgba(0,0,0,.32);border-color:rgba(214,236,224,.30);color:#e8f1ec}
+html:is([data-theme="dark"],[data-theme="night"]) .review-form textarea::placeholder{color:rgba(232,241,236,.55)}
+html:is([data-theme="dark"],[data-theme="night"]) .review-form textarea:focus{border-color:var(--bd-20875f);box-shadow:0 0 0 3px rgba(63,194,143,.28)}
 .star-picker button{width:38px;height:38px;transition:transform .12s,background .12s}
 .star-picker button:hover:not(:disabled){transform:scale(1.12)}
 .review-signin{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;border:1px solid var(--bd-e4ebe5);background:var(--bg-f7faf7)}
