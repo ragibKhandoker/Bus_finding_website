@@ -113,30 +113,19 @@ bar and stacked cards.
 [Lighthouse](https://developer.chrome.com/docs/lighthouse) 12 results for the live home page, for a phone (simulated
 slow 4G and a 4× slower CPU) and for a desktop.
 
+| | Performance | Accessibility | Best Practices | SEO |
+| --- | :---: | :---: | :---: | :---: |
+| 📱 **Mobile** | 🟠 **71** | 🟢 **96** | 🟢 **100** | 🟢 **92** |
+| 🖥️ **Desktop** | 🟢 **93** | 🟢 **100** | 🟢 **100** | 🟢 **92** |
+
 <table>
   <tr>
-    <th align="center">📱 Mobile</th>
-    <th align="center">🖥️ Desktop</th>
+    <th align="center" width="50%">📱 Mobile</th>
+    <th align="center" width="50%">🖥️ Desktop</th>
   </tr>
   <tr>
-    <td align="center">
-
-| Performance | Accessibility | Best Practices | SEO |
-| :---: | :---: | :---: | :---: |
-| 🟠 **71** | 🟢 **96** | 🟢 **100** | 🟢 **92** |
-
-</td>
-    <td align="center">
-
-| Performance | Accessibility | Best Practices | SEO |
-| :---: | :---: | :---: | :---: |
-| 🟢 **93** | 🟢 **100** | 🟢 **100** | 🟢 **92** |
-
-</td>
-  </tr>
-  <tr>
-    <td><img src="screenshots/lighthouse-mobile.png" alt="Lighthouse report for the home page on a phone" width="420"></td>
-    <td><img src="screenshots/lighthouse-desktop.png" alt="Lighthouse report for the home page on a desktop" width="420"></td>
+    <td><img src="screenshots/lighthouse-mobile.png" alt="Lighthouse report for the home page on a phone" width="100%"></td>
+    <td><img src="screenshots/lighthouse-desktop.png" alt="Lighthouse report for the home page on a desktop" width="100%"></td>
   </tr>
 </table>
 
