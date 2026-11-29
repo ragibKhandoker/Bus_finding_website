@@ -115,7 +115,7 @@ slow 4G and a 4× slower CPU) and for a desktop.
 
 | | Performance | Accessibility | Best Practices | SEO |
 | --- | :---: | :---: | :---: | :---: |
-| 📱 **Mobile** | 🟠 **87** | 🟢 **100** | 🟢 **100** | 🟢 **100** |
+| 📱 **Mobile** | 🟢 **94** | 🟢 **100** | 🟢 **100** | 🟢 **100** |
 | 🖥️ **Desktop** | 🟢 **100** | 🟢 **100** | 🟢 **100** | 🟢 **100** |
 
 <table>
@@ -136,7 +136,8 @@ These changes raised that:
   JavaScript went from 688 KB to 320 KB (gzip 180 → 97 KB).
 - **Bangla text on demand.** The 350 KB Bangla dictionary loads only for Bangla readers, or on an English visitor's
   first tap.
-- **Smaller photos.** Home photos are WebP in three sizes (480, 720 and full width) chosen with `srcset`.
+- **Smaller photos.** Home photos are WebP in three sizes (480, 720 and full width) chosen with `srcset`. On phones,
+  the 2nd and 3rd photos of the swipe row (off screen at first) load after the page is shown.
 - **Nothing blocks the first paint.** Fonts and the stylesheet load in the background while the splash screen shows,
   which took mobile First Contentful Paint from 5.8 s to about 2 s. The main photo is preloaded, and the splash
   leaves as soon as the app is drawn.
@@ -153,7 +154,7 @@ These changes raised that:
   and the home hero no longer slides in.
 
 Lighthouse scores move between runs. On this version, desktop performance measured 93–100 in most runs (median
-about 97; the first run after a deploy, with cold caches, can be lower) and mobile 65–91. The reports above are
+about 97; the first run after a deploy, with cold caches, can be lower) and mobile 62–94. The reports above are
 single runs. Mobile performance swings the most, because a phone's slower processor
 magnifies the browser's one-off graphics work on the first frame.
 
