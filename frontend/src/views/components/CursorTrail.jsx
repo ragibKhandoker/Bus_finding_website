@@ -32,21 +32,27 @@ export function CursorTrail() {
     }
 
     // ---- The snake ----
+    // Its full-screen canvas is only made when the mouse first moves. Making it while the page loads cost the
+    // browser almost half a second of graphics setup right when the page was first being drawn.
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const canvas = document.createElement('canvas')
-    canvas.className = 'sc-cursor-snake'
-    canvas.setAttribute('aria-hidden', 'true')
-    const ctx = canvas.getContext('2d')
-    if (!reduce && ctx) document.body.append(canvas)
+    let canvas = null, ctx = null
     let dpr = 1
     const size = () => {
+      if (!canvas) return
       dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = Math.round(window.innerWidth * dpr)
       canvas.height = Math.round(window.innerHeight * dpr)
       canvas.style.width = `${window.innerWidth}px`
       canvas.style.height = `${window.innerHeight}px`
     }
-    size()
+    const ensureCanvas = () => {
+      if (canvas || reduce) return
+      canvas = document.createElement('canvas')
+      canvas.className = 'sc-cursor-snake'
+      canvas.setAttribute('aria-hidden', 'true')
+      ctx = canvas.getContext('2d')
+      if (ctx) { size(); document.body.append(canvas) }
+    }
 
     const LIFE = 650 // ms a piece of the tail stays
     const points = []
@@ -93,6 +99,7 @@ export function CursorTrail() {
 
     const onMove = (event) => {
       if (event.pointerType && event.pointerType !== 'mouse') return
+      ensureCanvas()
       px = event.clientX; py = event.clientY
       if (!started) { hx = px; hy = py; started = true }
       if (event.target !== lastTarget) {
@@ -102,7 +109,7 @@ export function CursorTrail() {
       }
       kick()
     }
-    const onLeave = () => { points.length = 0; started = false; ctx?.clearRect(0, 0, canvas.width, canvas.height) }
+    const onLeave = () => { points.length = 0; started = false; if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height) }
 
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('resize', size)
@@ -114,7 +121,7 @@ export function CursorTrail() {
       window.removeEventListener('resize', size)
       document.removeEventListener('mouseleave', onLeave)
       window.removeEventListener('blur', onLeave)
-      canvas.remove()
+      canvas?.remove()
       root.classList.remove('sc-cursor-on', 'sc-cursor-hand')
     }
   }, [])
