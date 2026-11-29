@@ -26,7 +26,7 @@ public class FavoriteBus
 // Reviews written before ratings moved onto reviews have no rating (null) and are left out of the average.
 public class Review
 {
-    public const int MaxCommentLength = 500;
+    public const int MaxCommentLength = 250;
 
     public Guid Id { get; set; }
     public Guid BusId { get; set; }

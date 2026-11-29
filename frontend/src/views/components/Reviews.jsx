@@ -9,7 +9,7 @@ import { formatDate, formatNumber, t } from '../../models/i18n'
 // replies and like/dislike buttons. The server takes the author from the sign-in token and decides who may edit
 // or delete; the buttons shown here only follow what it allows. Review text is rendered as plain text.
 
-export const MAX_REVIEW_LENGTH = 500
+export const MAX_REVIEW_LENGTH = 250
 const PAGE_SIZE = 20
 // Reviews shown before "Show all reviews", so a busy bus does not push the rest of the page down.
 export const PREVIEW_COUNT = 3
@@ -37,7 +37,7 @@ export const reviewApi = {
 export function validateReview(rating, comment, { needsRating = true } = {}) {
   if (needsRating && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) return t('Choose a rating from 1 to 5 stars.')
   if (!comment.trim()) return t('Please write a few words.')
-  if (comment.trim().length > MAX_REVIEW_LENGTH) return t('A review can be at most 500 characters.')
+  if (comment.trim().length > MAX_REVIEW_LENGTH) return t('A review can be at most 250 characters.')
   return ''
 }
 

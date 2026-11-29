@@ -160,7 +160,7 @@ public class CreateReviewRequest
     [Range(1, 5, ErrorMessage = "A rating must be from 1 to 5 stars.")]
     public int? Rating { get; set; }
 
-    [StringLength(Review.MaxCommentLength, ErrorMessage = "A review can be at most 500 characters.")]
+    [StringLength(Review.MaxCommentLength, ErrorMessage = "A review can be at most 250 characters.")]
     public string? Comment { get; set; }
 }
 
@@ -170,7 +170,7 @@ public class UpdateReviewRequest
     [Range(1, 5, ErrorMessage = "A rating must be from 1 to 5 stars.")]
     public int? Rating { get; set; }
 
-    [StringLength(Review.MaxCommentLength, ErrorMessage = "A review can be at most 500 characters.")]
+    [StringLength(Review.MaxCommentLength, ErrorMessage = "A review can be at most 250 characters.")]
     public string? Comment { get; set; }
 }
 
@@ -179,7 +179,7 @@ public class ReplyRequest
     // Optional: when sent, it must be the bus the review is about.
     public Guid? BusId { get; set; }
 
-    [StringLength(Review.MaxCommentLength, ErrorMessage = "A reply can be at most 500 characters.")]
+    [StringLength(Review.MaxCommentLength, ErrorMessage = "A reply can be at most 250 characters.")]
     public string? Comment { get; set; }
 }
 
