@@ -5,7 +5,6 @@ import { STATUSES, STATUS_LABELS, adminDriverApi } from '../../models/driver'
 import { DriverApplicationTable } from '../components/driver/DriverApplicationTable'
 import { SignInPrompt } from '../components/common'
 import { ADMIN_ALERT_EVENT } from '../../controllers/useAdminAlerts'
-import '../styles/driver.css'
 
 const PAGE_SIZE = 10
 

@@ -2,7 +2,6 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { BusFront, Search, X } from 'lucide-react'
 import { useBusRoutes } from '../../controllers/useBusRoutes'
 import { formatNumber, t } from '../../models/i18n'
-import '../styles/bus-search.css'
 
 // Letters and digits only, lower case, so "Raida", "raida " and "RAIDA" match, and Bangla names work too.
 export const searchKey = (text) => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')

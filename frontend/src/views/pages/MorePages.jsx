@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpDown, BusFront, Calculator, Check, History, MapPin, Navigation, RefreshCw, Search, ShieldCheck } from 'lucide-react'
-import '../styles/more.css'
 import { apiRequest } from '../../models/api'
 import { SosAlert } from './Notifications'
 import { Feedback, Heading, Loading, RequireSignIn } from '../components/PageParts'

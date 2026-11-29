@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom'
 import { Check, ChevronLeft, ChevronRight, Clock } from 'lucide-react'
 import { getLang, t } from '../../models/i18n'
-import '../styles/controls.css'
 
 // The browser draws <select> lists and date pickers itself, in the operating system's style, and CSS cannot reach
 // them. This component, mounted once for the whole app, opens a designed list, calendar or clock in their place. The

@@ -1,7 +1,9 @@
 import React, { useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-// All stylesheets first, in their fixed order (pages themselves load on demand).
-import './views/styles/index.js'
+// The first screen's stylesheets; the rest follow once it is drawn (views/styles/fullStyles.js).
+import './views/styles/critical.js'
+import { loadFullStyles } from './views/styles/fullStyles'
+import { whenPageShown } from './models/pageShown'
 import { App } from './views/App'
 import { PageErrorBoundary } from './views/components/PageErrorBoundary'
 import { NativeControlsEnhancer } from './views/components/NativeControlsEnhancer'
@@ -40,6 +42,8 @@ function render() {
   </React.StrictMode>)
   // Start at the top once the app has drawn, in case anything moved the page while it loaded.
   requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, 0)))
+  // The other pages' styles, once the first page is on screen.
+  whenPageShown().then(loadFullStyles)
 }
 
 // Bangla readers get the Bangla text before the first render, so the page never flashes in English. Everyone else

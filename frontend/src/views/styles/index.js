@@ -1,6 +1,7 @@
-// Every stylesheet of the app, in the order they used to load when all pages were bundled together. Pages load
-// on demand (see App.jsx), but their styles are all loaded up front from here, so the cascade (and the light, dark
-// and night themes in aurora.css and app-feel.css, which must come after page styles) stays exactly as before.
+// Every stylesheet of the app, in the order they load. Components and pages do not import their own stylesheets:
+// a new stylesheet goes in this list (and in full.css, in the same place), and also in critical.js if the first screen
+// (home page and app shell) needs it. full.css is built from the same list and keeps the cascade, including the light,
+// dark and night themes in aurora.css and app-feel.css, which must come after page styles.
 import './theme.css'
 import './style.css'
 import './home.css'

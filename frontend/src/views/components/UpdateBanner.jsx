@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react'
 import { whenPageShown } from '../../models/pageShown'
 import { RefreshCw, X } from 'lucide-react'
 import { t } from '../../models/i18n'
-import '../styles/update-banner.css'
 
 // The deployed site checks /version.json once a minute and whenever the person comes back to it. When a newer build
 // has been deployed: if they were away (another app or tab), the page simply reloads as they return; if they are on

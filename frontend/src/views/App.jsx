@@ -7,6 +7,7 @@ import { NotificationBell, NotificationsPage } from './pages/Notifications'
 import { ForcePasswordModal, RESET_STORAGE_KEY, SupportPage } from './pages/Support'
 import { UNAUTHORIZED_EVENT, apiRequest as request, isTokenExpired, tokenExpiry } from '../models/api'
 import { formatNumber, getLang, loadBangla, setLang, t } from '../models/i18n'
+import { loadFullStyles } from './styles/fullStyles'
 import { getTheme, setTheme, syncThemeColor } from '../models/theme'
 import { continueLastSession, endSession, forgetLastSession, loadSession, saveSessionUser, startSession } from '../models/session'
 import { ADMIN_FOCUS_KEY, NAVIGATE_EVENT, PAGE_LOADER_MS, PAGE_LOADER_NAMES, PAGE_PATHS, DRIVER_CONSOLE_PAGES, busPath, currentUrl, driverApplicationPath, driverTripPath, historyIndex, pageFromPath, paramFromPath, pushEntry, replaceEntry, ridePath } from '../controllers/router'
@@ -20,19 +21,14 @@ import { clearPersistentState } from '../controllers/usePersistentState'
 import { stopLiveShare } from '../models/liveLocation'
 import { captureReferralFromUrl } from '../models/promotions'
 import { useHeaderShadow, useRevealOnScroll } from '../controllers/useRevealOnScroll'
-import './styles/mobile-polish.css'
-import './styles/navbar.css'
 // Last, so its motion layers on top of every page's own stylesheet.
-import './styles/motion.css'
 // The site-wide look (backdrop, glass surfaces, type, buttons) goes over everything else.
-import './styles/aurora.css'
 // The sign-in dialog's text, kept plain and high-contrast over the glass theme.
-import './styles/auth-readable.css'
 // Phones: steady backdrop and no rubber-band overscroll, so scrolling feels like an app.
-import './styles/app-feel.css'
 
 // Every page except Home loads on demand, in its own file, so the first visit downloads only what Home needs.
-const lazyPage = (load, name) => lazy(() => load().then((module) => ({ default: module[name] })))
+// A page also waits for the full set of stylesheets (the first screen starts with only the ones it needs).
+const lazyPage = (load, name) => lazy(() => Promise.all([load(), loadFullStyles()]).then(([module]) => ({ default: module[name] })))
 const MapPage = lazyPage(() => import('./pages/MorePages'), 'MapPage')
 const GpayPage = lazyPage(() => import('./pages/Gpay'), 'GpayPage')
 const VerificationPage = lazyPage(() => import('./pages/Verification'), 'VerificationPage')

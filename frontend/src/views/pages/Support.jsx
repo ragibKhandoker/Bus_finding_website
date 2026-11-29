@@ -4,7 +4,6 @@ import { apiRequest } from '../../models/api'
 import { formatDate, formatDateTime, formatNumber, formatTime, t } from '../../models/i18n'
 import { usePersistentState } from '../../controllers/usePersistentState'
 import { Heading, RequireSignIn } from '../components/PageParts'
-import '../styles/support.css'
 import { POLL_MS, usePolling } from '../../controllers/usePolling'
 import { ADMIN_ALERT_EVENT } from '../../controllers/useAdminAlerts'
 

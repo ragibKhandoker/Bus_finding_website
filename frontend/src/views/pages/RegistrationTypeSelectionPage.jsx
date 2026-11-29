@@ -3,7 +3,6 @@ import { ArrowRight, BadgeCheck, BusFront, FileCheck2, Map, Route, ShieldCheck, 
 import { t } from '../../models/i18n'
 import commuterPhoto from '../../assets/register/commuter-dhaka-bus-passengers.jpg'
 import driverPhoto from '../../assets/register/bus-driver-at-the-wheel.jpg'
-import '../styles/driver.css'
 
 // Real, freely licensed photos from Wikimedia Commons. Their licences require the credit shown on each photo.
 const CREDITS = {

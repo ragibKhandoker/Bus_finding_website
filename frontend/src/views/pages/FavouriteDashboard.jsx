@@ -12,7 +12,6 @@ import { useBusRoutes } from '../../controllers/useBusRoutes'
 import { usePersistentState } from '../../controllers/usePersistentState'
 import { Heading, RequireSignIn } from '../components/PageParts'
 import { StopSuggestions } from '../components/common'
-import '../styles/favourites.css'
 
 // The Smart Favourite Bus dashboard (Dhaka City buses only): favourites, collections, comparison, fare tracking,
 // departure reminders, availability alerts, recently viewed buses and the module's notifications. Every figure

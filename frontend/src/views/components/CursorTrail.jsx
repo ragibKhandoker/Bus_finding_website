@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import '../styles/cursor.css'
 
 // The website's own cursor. A themed arrow replaces the system arrow, a themed pointing hand appears over anything
 // clickable, and a soft "snake" of colour slithers after the pointer while it moves, fading when it stops.

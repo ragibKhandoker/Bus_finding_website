@@ -9,7 +9,6 @@ import { useBusRoutes } from '../../controllers/useBusRoutes'
 import { VerificationStatusBadge } from '../components/driver/VerificationStatusBadge'
 import { ConfirmDialog, DocumentPreviewModal, RejectApplicationModal, ResubmissionRequestModal, usePrivateImage } from '../components/driver/DriverModals'
 import { SignInPrompt } from '../components/common'
-import '../styles/driver.css'
 
 function Facts({ items }) {
   return <dl className="dv-facts">{items.filter(Boolean).map(([label, value, mono]) => <div key={label}><dt>{t(label)}</dt><dd className={mono ? 'dv-mono' : ''}>{value || '—'}</dd></div>)}</dl>

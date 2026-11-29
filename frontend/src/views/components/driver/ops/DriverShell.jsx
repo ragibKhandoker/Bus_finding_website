@@ -11,8 +11,6 @@ import { subscribeLiveShare } from '../../../../models/liveLocation'
 import { DriverVerificationStatusPage } from '../../../pages/DriverVerificationStatusPage'
 import { SignInPrompt } from '../../common'
 import { LoadingSkeleton, WorkingStatusPill } from './DriverWidgets'
-import '../../../styles/driver.css'
-import '../../../styles/driver-ops.css'
 
 // The driver area's navigation, in the order of the sidebar.
 export const DRIVER_NAV = [

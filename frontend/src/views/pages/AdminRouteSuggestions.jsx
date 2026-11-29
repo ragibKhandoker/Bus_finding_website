@@ -9,7 +9,6 @@ import {
 } from '../../models/routeSuggestions'
 import { CpModal, EvidenceGallery } from '../components/ComplaintUI'
 import { SuggestionStatusBadge, TypeIcon } from './RouteSuggestions'
-import '../styles/route-suggestions.css'
 
 // F20 for admins: every route & stop suggestion, filtered by status and type. Reviewing shows exactly what approving
 // would add to or change in the official bus data, and asks for confirmation before anything is saved.

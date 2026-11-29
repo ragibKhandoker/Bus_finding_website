@@ -8,7 +8,6 @@ import {
   AddressInformationSection, BusEmploymentSection, DrivingInformationSection, IdentityVerificationSection, PersonalInformationSection,
 } from '../components/driver/DriverFormSections'
 import { SignInPrompt } from '../components/common'
-import '../styles/driver.css'
 
 const VIEW = {
   PENDING: { icon: Clock3, tone: 'amber', title: 'Application submitted', message: 'Your driver registration has been submitted successfully. Our administration team is reviewing your documents. Please wait until an administrator verifies your account.' },

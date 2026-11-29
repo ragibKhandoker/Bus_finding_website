@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, BadgePercent, Ban, Check, CircleAlert, Gift, History, Loader2, Megaphone, Pause, Pencil, Play, Plus, RefreshCw, Save, Search, Send, Settings2, ShieldAlert, Square, Trash2, Users, X } from 'lucide-react'
 import { formatDate, formatNumber, t } from '../../models/i18n'
 import { CAMPAIGN_TYPE_LABELS, COUPON_TYPE_LABELS, REFERRAL_STATUS_LABELS, adminPromoApi, money, shortDay } from '../../models/promotions'
-import '../styles/admin-offers.css'
 
 // The admin's Offers & rewards section (F15): statistics and unusual activity, coupons, campaigns, the reward rules
 // and tiers, redemptions, referrals and the audit log. The server checks every value again and records every change.

@@ -5,7 +5,6 @@ import { money } from '../helpers'
 import { errorText, formatDeparture, idOf, rideApi } from '../../models/rides'
 import { ConfirmDialog, RequestBadge, RideFormModal, StatusBadge } from '../components/RideShareUI'
 import { usePersistentState } from '../../controllers/usePersistentState'
-import '../styles/rides.css'
 
 // My Rides: the rides the user hosts and the rides they asked to join, every status, straight from the server.
 

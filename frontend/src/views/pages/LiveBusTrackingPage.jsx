@@ -4,7 +4,6 @@ import { formatNumber, t } from '../../models/i18n'
 import { FRESHNESS, ago, exactTime, freshnessOf, liveApi } from '../../models/liveLocation'
 import { useBusRoutes } from '../../controllers/useBusRoutes'
 import { SignInPrompt } from '../components/common'
-import '../styles/live-tracking.css'
 
 const LiveBusMap = lazy(() => import('../components/LiveBusMap'))
 

@@ -10,7 +10,6 @@ import {
   Avatar, ConfirmDialog, ContactCard, HostProfileModal, JoinRequestModal, ReportModal, RequestBadge, RideFormModal, RideRoute, SeatMeter,
   StarInput, Stars, StatusBadge, VEHICLE_ICONS, WhatsAppButton, WhatsAppNote,
 } from '../components/RideShareUI'
-import '../styles/rides.css'
 
 // How often an open chat asks for new messages.
 const CHAT_POLL_MS = 5000

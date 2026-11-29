@@ -12,7 +12,6 @@ import {
 import { CpModal } from '../components/ComplaintUI'
 import { BusSearch, useDhakaBuses } from './Complaints'
 import { RequireSignIn } from '../components/PageParts'
-import '../styles/travel-preferences.css'
 
 // F19 Travel preferences: a commuter saves the journeys they make often (Home → University, Home → Office, …),
 // each as its own preference that can be viewed, edited and deleted on its own.

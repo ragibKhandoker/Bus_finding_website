@@ -1,0 +1,35 @@
+/* Every stylesheet of the app, in the order they always load (the same list as index.js). Built into one file that
+   fullStyles.js adds once the first page is on screen; the rules the first screen needs are already there from
+   critical.js, and repeating them here in their usual place keeps the cascade exactly as it was. */
+@import './theme.css';
+@import './style.css';
+@import './home.css';
+@import './profile.css';
+@import './admin.css';
+@import './polish.css';
+@import './more.css';
+@import './offers.css';
+@import './bus-search.css';
+@import './lost-found.css';
+@import './complaints.css';
+@import './travel-preferences.css';
+@import './route-suggestions.css';
+@import './crowd.css';
+@import './rides.css';
+@import './support.css';
+@import './favourites.css';
+@import './voice-search.css';
+@import './home-mobile.css';
+@import './admin-offers.css';
+@import './driver.css';
+@import './driver-ops.css';
+@import './live-tracking.css';
+@import './update-banner.css';
+@import './mobile-polish.css';
+@import './navbar.css';
+@import './motion.css';
+@import './aurora.css';
+@import './auth-readable.css';
+@import './app-feel.css';
+@import './controls.css';
+@import './cursor.css';

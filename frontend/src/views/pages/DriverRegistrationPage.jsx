@@ -3,7 +3,6 @@ import { ArrowLeft, BusFront, Clock3, CreditCard, IdCard, Lock, ShieldCheck, Use
 import { t } from '../../models/i18n'
 import { driverApi } from '../../models/driver'
 import { DriverRegistrationForm } from '../components/driver/DriverRegistrationForm'
-import '../styles/driver.css'
 
 // The driver registration page: what is needed and how verification works, beside the six-step form.
 // A successful registration signs the new driver in (onRegistered) and opens their verification status.

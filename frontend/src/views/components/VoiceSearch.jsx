@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom'
 import { Mic, MicOff, X } from 'lucide-react'
 import { useVoiceSearch } from '../../controllers/useVoiceSearch'
 import { t } from '../../models/i18n'
-import '../styles/voice-search.css'
 
 const ERRORS = {
   'mic-blocked': 'Microphone access is blocked. Allow the microphone for this site in your browser settings, then try again.',

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react'
 import { CheckCircle2, CircleDot, Clock3, ImageOff, Loader2, Search, X, XCircle } from 'lucide-react'
 import { t } from '../../models/i18n'
 import { STATUS_LABELS, complaintApi, dayTime } from '../../models/complaints'
-import '../styles/complaints.css'
 
 // F18: pieces shared by the user's complaint page and the admin's complaint management.
 

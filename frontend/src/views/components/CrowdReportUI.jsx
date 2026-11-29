@@ -10,7 +10,6 @@ import {
   editMinutesLeft, emptyCrowdForm, formFromReport, freshnessOf, groupBuses, toCrowdBody,
 } from '../../models/crowdReports'
 import { searchKey } from './BusNameSearch'
-import '../styles/crowd.css'
 
 // F19: the pieces of the crowd report pages: badges, the report card, the dialog and the report form.
 

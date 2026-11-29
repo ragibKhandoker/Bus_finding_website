@@ -13,7 +13,6 @@ import {
 import { CpModal, EvidenceGallery } from '../components/ComplaintUI'
 import { BusSearch } from './Complaints'
 import { RequireSignIn } from '../components/PageParts'
-import '../styles/route-suggestions.css'
 
 // F20 Suggest a Bus Route or Stop: commuters send a missing route, a missing stop or a correction; an admin checks
 // it before anything in the official bus data changes. The user follows each suggestion under My Suggestions.

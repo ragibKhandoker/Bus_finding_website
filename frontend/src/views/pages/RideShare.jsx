@@ -12,7 +12,6 @@ import { EMPTY_FILTERS, GENDERS, GENDER_LABELS, SORTS, VEHICLES, activeFilterCou
 const resultCache = new Map()
 export const forgetRideResults = () => resultCache.clear()
 import { ConfirmDialog, HostProfileModal, JoinRequestModal, PlaceSearchInput, RideCard, RideCardSkeleton, RideFormModal } from '../components/RideShareUI'
-import '../styles/rides.css'
 
 // Ride share discovery (F11): OPEN Dhaka rides that have not left yet, filtered, sorted and paged on the server
 // from the real database. Posting a ride, asking to join and everything after happen through the API; the server

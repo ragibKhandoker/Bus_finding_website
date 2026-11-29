@@ -7,8 +7,6 @@ import { useBusRoutes } from '../../controllers/useBusRoutes'
 import { SignInPrompt } from '../components/common'
 import { ConfirmDialog, DvModal } from '../components/driver/DriverModals'
 import { EmptyState, LoadingSkeleton, Pager, TripStatusBadge, WorkingStatusPill } from '../components/driver/ops/DriverWidgets'
-import '../styles/driver.css'
-import '../styles/driver-ops.css'
 
 // "08:30" in Dhaka time from an ISO time, for the edit form.
 const hhmm = (iso) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso))
