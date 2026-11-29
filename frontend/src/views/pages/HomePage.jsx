@@ -12,6 +12,7 @@ import cityBusMedium from '../../assets/home/dhaka-nagar-paribahan-bus-720.webp'
 import { formatNumber, t } from '../../models/i18n'
 import { BusStatsCard, RoutePreview } from '../components/BusRoutes'
 import { useBusRoutes } from '../../controllers/useBusRoutes'
+import { whenPageShown } from '../../models/pageShown'
 import { useScrollMotion } from '../../controllers/useScrollMotion'
 
 // Secondary tools listed on the home page; each opens its own page, which handles sign-in itself.
@@ -26,6 +27,16 @@ export const HOME_TOOLS = [
 
 export function HomePage({ user, token, signedIn, navigate, openAuth }) {
   const [routes, loadRoutes] = useBusRoutes({ afterFirstView: true })
+  // On phones the 2nd and 3rd photos sit off screen in a swipe row, yet browsers still fetched them at once (lazy
+  // loading counts a row's neighbours as near), competing with the first photo. They now load once the page is shown;
+  // on wider screens all three are visible together and load straight away.
+  const [laterPhotos, setLaterPhotos] = useState(() => !window.matchMedia?.('(max-width: 760px)').matches)
+  useEffect(() => {
+    if (laterPhotos) return undefined
+    let live = true
+    whenPageShown().then(() => { if (live) setLaterPhotos(true) })
+    return () => { live = false }
+  }, [laterPhotos])
   // The hero buttons show a brief loading state, then open their page.
   const [opening, setOpening] = useState('')
   const openTimer = useRef(0)
@@ -97,12 +108,12 @@ export function HomePage({ user, token, signedIn, navigate, openAuth }) {
               <figcaption>{t('Women-only buses')}</figcaption>
             </figure>
             <figure className="hp-photo hp-photo-driver">
-              <img src={womenBusDriver} srcSet={`${womenBusDriverSmall} 480w, ${womenBusDriverMedium} 720w, ${womenBusDriver} 960w`} sizes="(max-width: 700px) 92vw, 250px"
+              <img src={laterPhotos ? womenBusDriver : undefined} srcSet={laterPhotos ? `${womenBusDriverSmall} 480w, ${womenBusDriverMedium} 720w, ${womenBusDriver} 960w` : undefined} sizes="(max-width: 700px) 92vw, 250px"
                 alt={t('A woman driver at the wheel of a pink bus')} width="960" height="540" loading="lazy" decoding="async" draggable={false} />
               <figcaption>{t('Women at the wheel')}</figcaption>
             </figure>
             <figure className="hp-photo hp-photo-city">
-              <img src={cityBus} srcSet={`${cityBusSmall} 480w, ${cityBusMedium} 720w, ${cityBus} 1111w`} sizes="(max-width: 700px) 92vw, 250px"
+              <img src={laterPhotos ? cityBus : undefined} srcSet={laterPhotos ? `${cityBusSmall} 480w, ${cityBusMedium} 720w, ${cityBus} 1111w` : undefined} sizes="(max-width: 700px) 92vw, 250px"
                 alt={t('A green Dhaka Nagar Paribahan city bus on the road')} width="1111" height="630" loading="lazy" decoding="async" draggable={false} />
               <figcaption>{t('Dhaka Nagar Paribahan')}</figcaption>
             </figure>
