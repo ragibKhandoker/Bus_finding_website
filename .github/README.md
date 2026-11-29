@@ -120,103 +120,27 @@ PostgreSQL with **72 tables**, all created and updated by EF Core migrations in
 [`backend/Data/Migrations`](../backend/Data/Migrations). Table and column names are `snake_case`; every table has a
 UUID primary key. The diagram shows the core tables and how they connect.
 
-```mermaid
-erDiagram
-    users ||--o| wallets : "has"
-    wallets ||--o{ wallet_transactions : "records"
-    users ||--o{ trips : "takes"
-    buses ||--o{ bus_stops : "has stops in order"
-    buses ||--o{ individual_buses : "runs vehicles"
-    individual_buses ||--o{ trips : "carries"
-    users ||--o{ reviews : "writes"
-    buses ||--o{ reviews : "receives"
-    reviews ||--o{ review_replies : "has"
-    users ||--o{ ride_posts : "hosts"
-    ride_posts ||--o{ ride_requests : "receives"
-    users ||--o{ ride_requests : "sends"
-    users ||--o| driver_profiles : "registers as driver"
-    users ||--o{ driver_bus_assignments : "is assigned"
-    buses ||--o{ driver_bus_assignments : "assigned to"
-    driver_bus_assignments ||--o{ driver_trips : "schedules"
-    buses ||--o{ driver_trips : "route of"
-    driver_trips ||--o| live_locations : "shares GPS"
+<p align="center">
+  <img src="screenshots/database-diagram.png" alt="Diagram of the core database tables and their foreign keys" width="900">
+</p>
 
-    users {
-        uuid id PK
-        string name
-        string email
-        string password_hash
-        string role
-        string friend_code
-    }
-    buses {
-        uuid id PK
-        string bus_name
-        string route_number
-        string bus_type
-        decimal base_fare
-        decimal per_km_fare
-    }
-    bus_stops {
-        uuid id PK
-        uuid bus_id FK
-        int order
-        string name
-        double lat
-        double lng
-    }
-    individual_buses {
-        uuid id PK
-        uuid bus_id FK
-        string bus_code
-        int total_passenger_capacity
-        string status
-    }
-    trips {
-        uuid id PK
-        uuid user_id FK
-        uuid individual_bus_id FK
-        string source
-        string destination
-        decimal fare
-        string status
-    }
-    wallets {
-        uuid id PK
-        uuid user_id FK
-        decimal balance
-        int gems
-    }
-    reviews {
-        uuid id PK
-        uuid bus_id FK
-        uuid user_id FK
-        int rating
-        string comment
-    }
-    ride_posts {
-        uuid id PK
-        uuid user_id FK
-        string source
-        string destination
-        datetime departure_at
-        string status
-    }
-    driver_trips {
-        uuid id PK
-        uuid driver_id FK
-        uuid bus_id FK
-        uuid assignment_id FK
-        string status
-    }
-    live_locations {
-        uuid id PK
-        uuid trip_id FK
-        double latitude
-        double longitude
-        bool is_sharing
-    }
-```
+<details>
+<summary><b>Key columns of the core tables</b></summary>
+
+| Table | Key columns |
+| --- | --- |
+| `users` | `id` PK, `name`, `email`, `password_hash`, `role`, `friend_code` |
+| `buses` (routes) | `id` PK, `bus_name`, `route_number`, `bus_type`, `base_fare`, `per_km_fare` |
+| `bus_stops` | `id` PK, `bus_id` FK, `order`, `name`, `lat`, `lng` |
+| `individual_buses` (vehicles) | `id` PK, `bus_id` FK, `bus_code`, `total_passenger_capacity`, `status` |
+| `trips` | `id` PK, `user_id` FK, `individual_bus_id` FK, `source`, `destination`, `fare`, `status` |
+| `wallets` | `id` PK, `user_id` FK, `balance`, `gems` |
+| `reviews` | `id` PK, `bus_id` FK, `user_id` FK, `rating`, `comment` |
+| `ride_posts` | `id` PK, `user_id` FK, `source`, `destination`, `departure_at`, `status` |
+| `driver_trips` | `id` PK, `driver_id` FK, `bus_id` FK, `assignment_id` FK, `status` |
+| `live_locations` | `id` PK, `trip_id` FK, `latitude`, `longitude`, `is_sharing` |
+
+</details>
 
 <details>
 <summary><b>All 72 tables, grouped by feature</b></summary>
