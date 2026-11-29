@@ -2,7 +2,7 @@ import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { BusPhoto } from './BusPhoto'
-import { forgetUploadedPhotos, freePhotoFor } from '../../models/busPhotos'
+import { forgetUploadedPhotos } from '../../models/busPhotos'
 
 const json = (body) => Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }))
 const stubPhotos = (data) => vi.stubGlobal('fetch', vi.fn(() => json({ success: true, data })))
@@ -10,11 +10,10 @@ const stubPhotos = (data) => vi.stubGlobal('fetch', vi.fn(() => json({ success: 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); forgetUploadedPhotos() })
 
 describe('bus photos', () => {
-  it('prefers a photo of the very route, then the operator, and leaves other vehicles out', () => {
-    expect(freePhotoFor({ routeNumber: 'DBR-41', busName: 'BRTC' }).caption).toMatch(/Tongi/)
-    expect(freePhotoFor({ routeNumber: 'DBR-43', busName: 'BRTC' }).caption).toMatch(/Shahbag/)
-    expect(freePhotoFor({ routeNumber: 'DBR-49', busName: 'BRTC Articulated' })).toBeNull()
-    expect(freePhotoFor({ routeNumber: 'DBR-58', busName: 'Dewan' })).toBeNull()
+  it('shows no stock photo for BRTC routes when nobody uploaded one', () => {
+    stubPhotos([])
+    const { container } = render(<BusPhoto bus={{ _id: 'b3', routeNumber: 'DBR-41', busName: 'BRTC' }} />)
+    expect(container.innerHTML).toBe('')
   })
 
   it('shows visitors nothing when a route has no real photo: no drawing and no links', () => {

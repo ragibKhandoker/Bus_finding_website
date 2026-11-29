@@ -1,12 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ExternalLink, ImagePlus, Trash2, X } from 'lucide-react'
-import { busPhotoApi, freePhotoFor, loadUploadedPhotos, prepareUpload } from '../../models/busPhotos'
+import { ImagePlus, Trash2, X } from 'lucide-react'
+import { busPhotoApi, loadUploadedPhotos, prepareUpload } from '../../models/busPhotos'
 import { errorText } from '../../models/messages'
 import { t } from '../../models/i18n'
 
-// The route's real photo: the one an admin uploaded, otherwise a freely licensed photo of the operator's bus.
-// Only real photos are shown. A route without one shows nothing to visitors (the page lays out without the photo
-// column) and an upload box to admins.
+// The route's real photo: the one an admin uploaded. A route without one shows nothing to visitors (the page lays
+// out without the photo column) and an upload box to admins.
 export function BusPhoto({ bus, isAdmin, token, notify }) {
   const [uploaded, setUploaded] = useState(null)
   const [broken, setBroken] = useState(false)
@@ -20,8 +19,7 @@ export function BusPhoto({ bus, isAdmin, token, notify }) {
     return () => { live = false }
   }, [bus._id])
 
-  const free = freePhotoFor(bus)
-  const photo = !broken && (uploaded ? { src: uploaded.url, credit: uploaded.credit } : free)
+  const photo = !broken && uploaded ? { src: uploaded.url, credit: uploaded.credit } : null
   if (!photo && !isAdmin) return null
 
   const pick = async (event) => {
@@ -61,10 +59,7 @@ export function BusPhoto({ bus, isAdmin, token, notify }) {
         </button>}
 
     {!draft && photo && <figcaption>
-      {photo.page
-        ? <>{photo.caption && <span className="bus-photo-caption">{t(photo.caption)}</span>}
-          <a href={photo.page} target="_blank" rel="noreferrer">{t('Photo: {credit}', { credit: photo.credit })} <ExternalLink size={11} /></a></>
-        : <span>{photo.credit ? t('Photo: {credit}', { credit: photo.credit }) : t('Photo of this route')}</span>}
+      <span>{photo.credit ? t('Photo: {credit}', { credit: photo.credit }) : t('Photo of this route')}</span>
     </figcaption>}
 
     {isAdmin && (draft

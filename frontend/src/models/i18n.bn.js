@@ -1808,8 +1808,6 @@ export default {
   'Remove the photo of {name}?': '{name}-এর ছবি সরিয়ে ফেলবেন?',
   'Bus photo saved.': 'বাসের ছবি সেভ হয়েছে।',
   'Bus photo removed.': 'বাসের ছবি সরানো হয়েছে।',
-  'A BRTC double-decker at Shahbag, Dhaka': 'শাহবাগে বিআরটিসির একটি দোতলা বাস',
-  'A BRTC Tongi–Motijheel bus at Arambag, Dhaka': 'আরামবাগে বিআরটিসির টঙ্গী–মতিঝিল রুটের বাস',
   'Upload a real photo of this bus': 'এই বাসের আসল ছবি আপলোড করুন',
   'Only visible to admins until a photo is added.': 'ছবি যোগ না হওয়া পর্যন্ত এটি শুধু অ্যাডমিনরা দেখেন।',
   'Select a stop': 'স্টপ বেছে নিন',
