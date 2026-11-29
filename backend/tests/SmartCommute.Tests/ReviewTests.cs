@@ -64,7 +64,7 @@ public class ReviewTests(TestServerFixture server)
         var fraction = await client.PostAsync("/api/reviews", new StringContent($$"""{"busId":"{{busId}}","rating":4.5,"comment":"Half"}""", Encoding.UTF8, "application/json"));
         Assert.Equal(HttpStatusCode.BadRequest, fraction.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Post(client, busId, 4, "   ")).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await Post(client, busId, 4, new string('a', 1001))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Post(client, busId, 4, new string('a', Review.MaxCommentLength + 1))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await Post(client, Guid.NewGuid(), 4)).StatusCode);
 
         await using var scope = server.Scope();

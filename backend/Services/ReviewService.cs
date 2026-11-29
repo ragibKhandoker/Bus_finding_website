@@ -100,7 +100,7 @@ public class ReviewService(AppDbContext db)
     {
         var trimmed = text?.Trim() ?? "";
         problem = trimmed.Length == 0 ? $"Please write your {what}."
-            : trimmed.Length > Review.MaxCommentLength ? $"A {what} can be at most 1000 characters."
+            : trimmed.Length > Review.MaxCommentLength ? $"A {what} can be at most {Review.MaxCommentLength} characters."
             : null;
         return problem is null ? trimmed : null;
     }
