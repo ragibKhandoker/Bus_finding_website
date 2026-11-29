@@ -2,10 +2,13 @@ import React, { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, BusFront, Clock3, Gift, GraduationCap, History, Map as MapIcon, MessageCircle, Route, Search, ShieldCheck, Smartphone, UserRound, Users, Wallet } from 'lucide-react'
 import womenBusDriver from '../../assets/home/women-bus-driver.webp'
 import womenBusDriverSmall from '../../assets/home/women-bus-driver-480.webp'
+import womenBusDriverMedium from '../../assets/home/women-bus-driver-720.webp'
 import womenBusFleet from '../../assets/home/women-bus-fleet.webp'
 import womenBusFleetSmall from '../../assets/home/women-bus-fleet-480.webp'
+import womenBusFleetMedium from '../../assets/home/women-bus-fleet-720.webp'
 import cityBus from '../../assets/home/dhaka-nagar-paribahan-bus.webp'
 import cityBusSmall from '../../assets/home/dhaka-nagar-paribahan-bus-480.webp'
+import cityBusMedium from '../../assets/home/dhaka-nagar-paribahan-bus-720.webp'
 import { formatNumber, t } from '../../models/i18n'
 import { BusStatsCard, RoutePreview } from '../components/BusRoutes'
 import { useBusRoutes } from '../../controllers/useBusRoutes'
@@ -89,18 +92,18 @@ export function HomePage({ user, token, signedIn, navigate, openAuth }) {
               of starting an image drag. */}
           <div className="hp-preview hp-photos" ref={photosRef} onScroll={onPhotosScroll}>
             <figure className="hp-photo hp-photo-fleet">
-              {/* WebP in two sizes: phones get the 480px one, larger screens the full one. */}
-              <img src={womenBusFleet} srcSet={`${womenBusFleetSmall} 480w, ${womenBusFleet} 857w`} sizes="(max-width: 700px) 92vw, 520px"
+              {/* WebP in three sizes, so each screen downloads the smallest one that still looks sharp. */}
+              <img src={womenBusFleet} srcSet={`${womenBusFleetSmall} 480w, ${womenBusFleetMedium} 720w, ${womenBusFleet} 857w`} sizes="(max-width: 700px) 92vw, 520px"
                 alt={t('A row of pink women-only double-decker buses')} width="857" height="482" decoding="async" fetchPriority="high" draggable={false} />
               <figcaption>{t('Women-only buses')}</figcaption>
             </figure>
             <figure className="hp-photo hp-photo-driver">
-              <img src={womenBusDriver} srcSet={`${womenBusDriverSmall} 480w, ${womenBusDriver} 960w`} sizes="(max-width: 700px) 92vw, 250px"
+              <img src={womenBusDriver} srcSet={`${womenBusDriverSmall} 480w, ${womenBusDriverMedium} 720w, ${womenBusDriver} 960w`} sizes="(max-width: 700px) 92vw, 250px"
                 alt={t('A woman driver at the wheel of a pink bus')} width="960" height="540" loading="lazy" decoding="async" draggable={false} />
               <figcaption>{t('Women at the wheel')}</figcaption>
             </figure>
             <figure className="hp-photo hp-photo-city">
-              <img src={cityBus} srcSet={`${cityBusSmall} 480w, ${cityBus} 1111w`} sizes="(max-width: 700px) 92vw, 250px"
+              <img src={cityBus} srcSet={`${cityBusSmall} 480w, ${cityBusMedium} 720w, ${cityBus} 1111w`} sizes="(max-width: 700px) 92vw, 250px"
                 alt={t('A green Dhaka Nagar Paribahan city bus on the road')} width="1111" height="630" loading="lazy" decoding="async" draggable={false} />
               <figcaption>{t('Dhaka Nagar Paribahan')}</figcaption>
             </figure>

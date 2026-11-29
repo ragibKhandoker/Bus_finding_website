@@ -33,6 +33,12 @@ function render() {
 }
 
 // Bangla readers get the Bangla text before the first render, so the page never flashes in English. Everyone else
-// sees the page first; the Bangla text then loads in the background for Bangla place search and voice search.
+// sees the page first; the Bangla text then loads on their first tap, click or key press, well before they can type
+// a Bangla place name or start a voice search, and without slowing the page while it is still loading.
 if (getLang() === 'bn') loadBangla().catch(() => {}).finally(render)
-else { render(); window.addEventListener('load', () => setTimeout(() => loadBangla().catch(() => {}), 1500), { once: true }) }
+else {
+  render()
+  const events = ['pointerdown', 'keydown', 'touchstart', 'focusin']
+  const onFirstUse = () => { events.forEach((name) => window.removeEventListener(name, onFirstUse, true)); loadBangla().catch(() => {}) }
+  events.forEach((name) => window.addEventListener(name, onFirstUse, { capture: true, passive: true }))
+}
