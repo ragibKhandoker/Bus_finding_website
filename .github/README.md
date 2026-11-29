@@ -115,7 +115,7 @@ slow 4G and a 4× slower CPU) and for a desktop.
 
 | | Performance | Accessibility | Best Practices | SEO |
 | --- | :---: | :---: | :---: | :---: |
-| 📱 **Mobile** | 🟢 **91** | 🟢 **96** | 🟢 **100** | 🟢 **100** |
+| 📱 **Mobile** | 🟠 **87** | 🟢 **100** | 🟢 **100** | 🟢 **100** |
 | 🖥️ **Desktop** | 🟢 **100** | 🟢 **100** | 🟢 **100** | 🟢 **100** |
 
 <table>
@@ -144,6 +144,8 @@ These changes raised that:
   repainted on every frame), and cards no longer measure themselves while the page is first drawn. Desktop Total
   Blocking Time went to 0 ms.
 - **SEO 100.** A real `robots.txt` and `sitemap.xml` (the old `/robots.txt` returned the app's HTML).
+- **Accessibility 100 on phones and desktops.** Touch targets of at least 24×24 px, text contrast of at least 4.5:1 in
+  every theme, and proper combobox roles on the map's place fields (checked on six pages in the light and dark themes).
 - **Only what the first screen needs.** The home page loads 216 KB of CSS instead of all 653 KB (the rest follows
   once it is on screen), fonts are served from the site itself, the route list and update check wait until the
   page is shown, and the cursor trail's canvas is only made when the mouse moves.
@@ -151,8 +153,9 @@ These changes raised that:
   and the home hero no longer slides in.
 
 Lighthouse scores move between runs. On this version, desktop performance measured 93–100 in most runs (median
-about 97; the first run after a deploy, with cold caches, can be lower) and mobile 79–91. The reports above are
-single runs.
+about 97; the first run after a deploy, with cold caches, can be lower) and mobile 65–91. The reports above are
+single runs. Mobile performance swings the most, because a phone's slower processor
+magnifies the browser's one-off graphics work on the first frame.
 
 ## Features
 
