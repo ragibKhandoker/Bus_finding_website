@@ -87,6 +87,8 @@ html[data-theme="dark"] .button-green,html[data-theme="night"] .button-green{box
 .page-loader-dots i:nth-child(2){animation-delay:.12s}.page-loader-dots i:nth-child(3){animation-delay:.24s}
 .page-view.is-loading{opacity:0}
 .page-view:not(.is-loading){animation:pl-page-in .4s ease-out}
+/* The page the site opens on shows at once, so its content counts as painted straight away (Largest Contentful Paint). */
+.page-view.is-first{animation:none}
 @keyframes pl-fade{from{opacity:0}}
 @keyframes pl-pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
 @keyframes pl-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}

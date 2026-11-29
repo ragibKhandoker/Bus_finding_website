@@ -424,8 +424,10 @@ html[data-theme="dark"] :is(select option,select optgroup),html[data-theme="nigh
 }
 
 /* ---- Home page motion ---- */
-/* The hero eases in on load; sections below rise into view as they are scrolled to (hp-motion and is-in are set in useScrollMotion). */
-@keyframes hp-rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+/* The hero eases in on load; sections below rise into view as they are scrolled to (hp-motion and is-in are set in useScrollMotion).
+   The hero only slides up, it does not fade in: the headline and photo are visible from the first frame, so the
+   browser counts them as painted at once (a fade from opacity 0 held back Largest Contentful Paint by about 0.9 s). */
+@keyframes hp-rise{from{transform:translateY(26px)}to{transform:none}}
 .hp-hero-copy>*,.hp-preview{animation:hp-rise .9s cubic-bezier(.16,1,.3,1) backwards}
 .hp-hero-copy>:nth-child(2){animation-delay:.07s}
 .hp-hero-copy>:nth-child(3){animation-delay:.14s}

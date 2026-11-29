@@ -293,6 +293,8 @@ export function App() {
   const pageKey = page === 'Bus details' || page === 'Ride details' || page === 'Driver application' || page === 'Driver trip' ? `${page}:${routeNumber}` : page
   const [loadingPage, setLoadingPage] = useState('')
   const shownKey = useRef(pageKey)
+  // True until the first move to another page: the page the site opens on is drawn without the fade-in.
+  const firstView = useRef(true)
   // Scroll motion on every page: cards rise into view, and the header lifts once the page is scrolled.
   const mainRef = useRef(null)
   const headerRef = useRef(null)
@@ -300,6 +302,7 @@ export function App() {
   useHeaderShadow(headerRef)
   useEffect(() => {
     if (shownKey.current === pageKey) return
+    firstView.current = false
     const from = shownKey.current.split(':')[0]
     shownKey.current = pageKey
     // Inside the driver console the pages share one layout and show cached data at once: no loading screen.
@@ -371,7 +374,8 @@ export function App() {
       </header>
 
       {loadingPage && <PageLoader page={loadingPage} />}
-      <main key={pageKey} ref={mainRef} className={loadingPage ? 'page-view is-loading' : 'page-view'}>
+      {/* The first page after opening the site appears at once (is-first: no fade-in); later pages fade in. */}
+      <main key={pageKey} ref={mainRef} className={loadingPage ? 'page-view is-loading' : firstView.current && shownKey.current === pageKey ? 'page-view is-first' : 'page-view'}>
         <PageErrorBoundary key={pageKey} onHome={() => navigate('Home')}>
         <Suspense fallback={<PageLoader page={page} />}>
         {page === 'Home' && <HomePage user={user} token={token} signedIn={signedIn} navigate={navigate} openAuth={() => setAuthMode('login')} />}
