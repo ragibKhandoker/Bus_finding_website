@@ -67,7 +67,8 @@ function LocationField({ id, label, placeholder, place, onSelect, onLocate, tone
     <label htmlFor={id}><span className="location-pin" aria-hidden="true"><MapPin size={13} strokeWidth={2.6} /></span>{label}</label>
     <div className={place ? 'location-input chosen' : 'location-input'}>
       <MapPin size={16} className="location-input-pin" aria-hidden="true" />
-      <input id={id} autoComplete="off" value={text} placeholder={placeholder} aria-expanded={showList} aria-controls={`${id}-list`}
+      <input id={id} autoComplete="off" value={text} placeholder={placeholder}
+        role="combobox" aria-autocomplete="list" aria-expanded={showList} aria-controls={showList ? `${id}-list` : undefined}
         onFocus={() => setOpen(true)} onChange={(e) => type(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && !place) { e.preventDefault(); searchPlaces() } if (e.key === 'Escape') setOpen(false) }} />
       {onLocate && <button type="button" className="location-locate" title={t('Use my location')} aria-label={t('Use my location')} onClick={onLocate}><Navigation size={14} /></button>}

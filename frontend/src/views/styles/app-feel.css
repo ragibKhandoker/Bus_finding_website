@@ -42,6 +42,10 @@
     color:var(--muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .app-tabbar-icon{display:grid;place-items:center;width:56px;height:30px;border-radius:999px;transition:background .15s ease,transform .12s ease}
   .app-tabbar button.active{color:var(--green)}
+  /* The active tab's 12px label must stand out at least 4.5:1 from the bar (WCAG AA): brand green is 3.7:1 on the
+     dark bar and only just 4.5:1 on the light one, so each theme gets its own shade (night's blue is already 6.8:1). */
+  html[data-theme="light"] .app-tabbar button.active{color:#136e4c}
+  html[data-theme="dark"] .app-tabbar button.active{color:#3fc28f}
   .app-tabbar button.active .app-tabbar-icon{background:color-mix(in srgb,var(--green) 16%,transparent)}
   .app-tabbar button:active .app-tabbar-icon{transform:scale(.92)}
   /* Room under the page so the bar never covers its end, and toasts sit above the bar. */
