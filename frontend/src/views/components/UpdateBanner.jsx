@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { whenPageShown } from '../../models/pageShown'
 import { RefreshCw, X } from 'lucide-react'
 import { t } from '../../models/i18n'
 import '../styles/update-banner.css'
@@ -31,7 +32,8 @@ export function UpdateBanner({ enabled = import.meta.env.PROD, current = typeof 
     const timer = window.setInterval(check, UPDATE_CHECK_MS)
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('focus', onVisible)
-    check()
+    // The first check waits until the page is on screen, so it never competes with what people opened.
+    whenPageShown().then(() => { if (!stopped) check() })
     return () => { stopped = true; window.clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('focus', onVisible) }
   }, [enabled, current])
 

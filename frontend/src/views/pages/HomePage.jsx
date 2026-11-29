@@ -26,7 +26,7 @@ export const HOME_TOOLS = [
 ]
 
 export function HomePage({ user, token, signedIn, navigate, openAuth }) {
-  const [routes, loadRoutes] = useBusRoutes()
+  const [routes, loadRoutes] = useBusRoutes({ afterFirstView: true })
   // The hero buttons show a brief loading state, then open their page.
   const [opening, setOpening] = useState('')
   const openTimer = useRef(0)
