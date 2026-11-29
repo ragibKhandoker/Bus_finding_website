@@ -35,23 +35,33 @@ export function useRevealOnScroll(containerRef, pageKey) {
         reveal(entry.target)
       })
     }, { rootMargin: '0px 0px -40px 0px' })
+    // Finds out, without forcing an early layout, which new cards start below the screen: those are hidden and
+    // revealed when reached. Cards already on screen (or above it) stay as they are. A card is only hidden while it
+    // is off screen, so the check arriving a frame later never makes anything visible flicker.
+    const probe = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        probe.unobserve(entry.target)
+        const screenHeight = entry.rootBounds?.height || window.innerHeight
+        if (entry.isIntersecting || entry.boundingClientRect.top < screenHeight) return
+        entry.target.classList.add('reveal-pending')
+        io.observe(entry.target)
+      })
+    })
     const scan = () => {
       root.querySelectorAll(REVEAL_TARGETS).forEach((el) => {
         if (seen.has(el)) return
         seen.add(el)
         // One movement per block: a card inside a panel moves with its panel.
         if (el.closest('.hp-motion') || el.parentElement?.closest(REVEAL_TARGETS)) return
-        if (el.getBoundingClientRect().top < window.innerHeight) return
-        el.classList.add('reveal-pending')
-        io.observe(el)
+        probe.observe(el)
       })
     }
     scan()
-    // Runs before the browser paints the change, so a new card never shows and then hides again.
     const mo = new MutationObserver(scan)
     mo.observe(root, { childList: true, subtree: true })
     return () => {
       mo.disconnect()
+      probe.disconnect()
       io.disconnect()
       window.clearTimeout(orderReset)
       root.querySelectorAll('.reveal-pending,.reveal-in').forEach((el) => { el.classList.remove('reveal-pending', 'reveal-in'); el.style.animationDelay = '' })

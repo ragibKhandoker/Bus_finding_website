@@ -90,8 +90,8 @@ body::before{
     radial-gradient(36vmax 28vmax at 4% 98%,var(--au-blob-4),transparent 64%),
     radial-gradient(30vmax 22vmax at 52% 52%,color-mix(in srgb,var(--au-blob-2) 45%,transparent),transparent 70%);
   filter:blur(8px);
-  animation:au-drift 46s ease-in-out infinite alternate;
-  will-change:transform;
+  /* Still. It used to drift (au-drift, 46 s), which made the browser repaint every blurred glass surface above it on
+     every frame, all the time, and that kept phones and laptops busy for no visible gain. */
 }
 /* Grain: an SVG noise tile. It breaks up the gradient banding, which is what makes flat CSS gradients look synthetic. */
 body::after{
@@ -101,11 +101,6 @@ body::after{
   mix-blend-mode:multiply;
 }
 html[data-theme="dark"] body::after,html[data-theme="night"] body::after{mix-blend-mode:screen}
-@keyframes au-drift{
-  0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
-  50%{transform:translate3d(3vmax,-2vmax,0) rotate(6deg) scale(1.05)}
-  100%{transform:translate3d(-2vmax,2.5vmax,0) rotate(-4deg) scale(1.02)}
-}
 .app-shell{position:relative;z-index:1;background:transparent}
 .app-shell>main,.page-view{background:transparent}
 
