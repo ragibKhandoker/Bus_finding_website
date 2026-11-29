@@ -166,13 +166,13 @@ single runs.
 | **Offers** | Cashback, coupons and discounts applied to completed trips |
 | **Friends & chat** | Add friends by a 5-character friend code, one-to-one chat with read receipts |
 | **Notifications & SOS** | In-app notifications; an SOS alert with live location sent to friends and ride companions |
-| **Reviews** | 1–5 star reviews per bus, replies, likes/dislikes and an average rating |
+| **Reviews** | 1–5 star reviews per bus (comments up to 250 characters), replies, likes/dislikes and an average rating |
 | **Verification** | Upload a student pass or NID for admin review |
 | **Forgot password** | Ask the admin from the sign-in form; the admin sends a 24-hour temporary password, and the user must choose a new password right after signing in with it |
 | **Contact admin** | Message the admins (or be messaged by them), with an emergency flag that puts the message at the top of the admin inbox |
 | **Travel preferences** | Save several journeys (Home → University, Home → Office…) with the usual bus, time, days, bus type and purpose; view, edit and delete each one |
 | **Route & stop suggestions** | Suggest a missing route or stop, or report wrong information; follow, edit or delete it while pending. Admins see what approving would change and approve (updating the official routes and stops in one transaction) or reject with a reason |
-| **Admin** | Manage users, answer password requests, reply to user messages, review verification requests and route & stop suggestions |
+| **Admin** | Manage users, answer password requests, reply to user messages, review verification requests and route & stop suggestions, upload real photos of each route's bus |
 | **Experience** | Light, dark and night themes; English and Bangla; works on phones and desktops |
 | **Phone layout** | On phones the site behaves like an app: a bottom tab bar (Commute, Payments, Community), a menu with theme and language, swipeable photos, compact forms and smooth scrolling without rubber-band pull |
 
@@ -268,18 +268,22 @@ Both halves of the project follow MVC. The project code lives in two folders, ea
 │   └── .gitignore
 └── frontend/                    React + Vite web client
     ├── src/
-    │   ├── models/              M  API client, sign-in sessions, language, theme, bus-route cache,
-    │   │                           validation rules (user.js) and per-feature API calls
+    │   ├── models/              M  API client, sign-in sessions, language (Bangla text loaded on demand),
+    │   │                           theme, bus-route cache, validation rules (user.js), per-feature API calls
     │   ├── controllers/         C  Navigation (router.js) and state hooks: useBusRoutes, useFavorites,
     │   │                           useTrips, useUnreadCount, usePolling…
-    │   ├── views/               V  App.jsx (the shell), pages/ (one file per page), components/,
-    │   │                           styles/ (CSS) and helpers.js (display formatting)
-    │   ├── assets/                 Images
+    │   ├── views/               V  App.jsx (the shell; every page except Home loads on demand),
+    │   │                           pages/ (one file per page), components/, helpers.js (display formatting)
+    │   │   └── styles/             All CSS. index.js lists every stylesheet in order; critical.js is the
+    │   │                           first screen's share; full.css (the whole set) follows once it is shown
+    │   ├── assets/                 Images (home photos as WebP in three sizes)
     │   └── main.jsx                Entry point: renders the App
-    ├── public/                     Static files (favicon, fonts)
-    ├── scripts/                    theme-colors.mjs — builds the light/dark/night colour themes;
-    │                               mobile.mjs — connects phones and emulators to the dev servers
-    ├── vercel.json                 Vercel: every path serves the app, so deep links and refreshes work
+    ├── public/                     Static files: favicon, self-hosted fonts, robots.txt, sitemap.xml
+    ├── scripts/                    app.mjs — one command: emulator + API + website (npm run app);
+    │                               mobile.mjs — connects phones and emulators to the dev servers;
+    │                               live.mjs — builds and pushes on save; share.mjs — temporary public link;
+    │                               theme-colors.mjs — builds the light/dark/night colour themes
+    ├── vercel.json                 Vercel: every path serves the app; long cache for hashed assets and fonts
     └── .gitignore
 ```
 
@@ -345,7 +349,19 @@ npm run preview
 
 ### 3. See every change on a phone or emulator while coding
 
-With the backend running (`dotnet run`), start the site for devices and connect them over USB:
+**One command (Android emulator):**
+
+```sh
+cd frontend
+npm run app
+```
+
+It opens the Android emulator (or reuses the one already open), starts the API (`dotnet run`) and the website unless
+they are already running, connects the emulator to both, and opens the app in the emulator's Chrome. Each saved
+change shows up at once. Ctrl+C stops the API and website it started; the emulator stays open. Set `AVD=<name>` for
+another emulator and `EMULATOR_SCALE` (for example `0.42`) for its window size.
+
+**A phone over USB**, with the backend running (`dotnet run`):
 
 ```sh
 cd frontend
@@ -353,8 +369,10 @@ npm run dev:mobile   # Vite on 127.0.0.1:5173
 npm run mobile       # connects every plugged-in Android phone and running emulator
 ```
 
-Then open `http://localhost:5173` in the phone's or emulator's Chrome: each saved change shows up at once, with the
-local API.
+Then open `http://localhost:5173` in the phone's Chrome. This needs
+[Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (`adb`) and, on the phone,
+**USB debugging** (Settings → About phone → tap *Build number* seven times → Developer options → USB debugging). Run
+`npm run mobile` again after re-plugging the phone. Without USB, push to `main` and open the live website link instead.
 
 **Keep the live site in step automatically:** `npm run live` (in `frontend/`) watches `frontend/` and `backend/`. About
 15 seconds after you stop saving it builds the website and, only if the build succeeds, commits and pushes to `main`;
@@ -363,12 +381,12 @@ shows *"A new version is ready"* and refreshes when you come back to it.
 
 **Share the dev site without USB:** `npm run share` starts the site on port 5180 behind a temporary
 `https://….trycloudflare.com` link (needs `cloudflared`), with live updates and the local API behind `/__api`. Anyone
-with the link can use your local site and API while it runs, so keep the link to yourself and stop it with Ctrl+C. Needs [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (`adb`) and, on
-a phone, **USB debugging** (Settings → About phone → tap *Build number* seven times → Developer options → USB
-debugging). Run `npm run mobile` again after re-plugging the phone. Without USB, push to `main` and open the live
-website link instead.
+with the link can use your local site and API while it runs, so keep the link to yourself and stop it with Ctrl+C.
 
 ## Tests
+
+383 frontend tests in 48 files (Vitest + Testing Library) and 582 backend tests (xUnit, including integration tests
+against PostgreSQL).
 
 ```sh
 # Frontend (Vitest)
@@ -507,6 +525,13 @@ Browsers only give GPS on secure pages: `http://localhost` works for development
   `dotnet tool restore` and `dotnet ef migrations add <Name> -o Data/Migrations` inside `backend/`.
 - **Colours:** stylesheet colours are turned into theme variables by
   `node scripts/theme-colors.mjs` (run inside `frontend/`). Re-run it after adding CSS.
+- **Stylesheets:** components and pages do not import their own CSS. A new stylesheet goes in
+  `frontend/src/views/styles/index.js` and in `full.css` (same place in the list), and also in `critical.js` if the
+  home page or app shell needs it. The order matters: the theme overrides in `aurora.css` and `app-feel.css` come
+  after the page styles.
+- **Performance:** check the live home page with Lighthouse (Chrome DevTools → Lighthouse) after visual changes. Things
+  that cost the most were full-screen animations or filters, work done during the first render, and anything
+  downloaded before the first screen that it does not need.
 - **Rewards and fares** (gems per trip, welcome offers, fare per km, GPay starting balance) are set in the
   `Rewards` section of `backend/appsettings.json`.
 - **Uploads:** verification images are saved under `backend/wwwroot/uploads`. Use cloud storage in
@@ -549,7 +574,8 @@ this repository and enter the values Render asks for).
 The Vercel project `smartcommute-dhaka` uses **Root Directory** `frontend` (Vite preset, `npm run build`, output
 `dist`) and is connected to this repository. Set `VITE_API_BASE_URL` to `https://smartcommute-dhaka-api.onrender.com`
 for Production and Preview (and `VITE_GOOGLE_MAPS_API_KEY` / `VITE_GOOGLE_MAPS_MAP_ID` if the maps need them).
-`frontend/vercel.json` sends every path to `index.html`, so pages such as `/route-suggestions` open directly.
+`frontend/vercel.json` sends every path to `index.html`, so pages such as `/route-suggestions` open directly, and
+caches `/assets/*` (file names carry a content hash) for a year and `/fonts/*` for 30 days.
 
 ### Things to know
 
