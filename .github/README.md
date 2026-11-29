@@ -36,11 +36,40 @@ PostgreSQL database, deployed and live.
 
 ## Live links
 
-| | URL | Hosted on |
-| --- | --- | --- |
-| 🌐 **Website** (any phone or computer) | **https://smartcommute-dhaka.vercel.app** | Vercel |
-| ⚙️ **API** | https://smartcommute-dhaka-api.onrender.com (health check: [`/health`](https://smartcommute-dhaka-api.onrender.com/health)) | Render |
-| 🗄️ **Database** | PostgreSQL | Neon |
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <h3>🌐 Website</h3>
+      <a href="https://smartcommute-dhaka.vercel.app"><img src="https://img.shields.io/badge/Open_the_app-19865e?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open the app"></a>
+      <br><br>
+      <a href="https://smartcommute-dhaka.vercel.app"><code>smartcommute-dhaka.vercel.app</code></a>
+      <br><br>
+      <img src="https://img.shields.io/badge/Hosted_on-Vercel-000000?logo=vercel&logoColor=white" alt="Hosted on Vercel">
+      <br>
+      <sub>React + Vite · works on any phone or computer</sub>
+    </td>
+    <td align="center" width="33%">
+      <h3>⚙️ REST API</h3>
+      <a href="https://smartcommute-dhaka-api.onrender.com/health"><img src="https://img.shields.io/badge/Health_check-2a7da5?style=for-the-badge&logo=statuspage&logoColor=white" alt="API health check"></a>
+      <br><br>
+      <a href="https://smartcommute-dhaka-api.onrender.com"><code>smartcommute-dhaka-api.onrender.com</code></a>
+      <br><br>
+      <img src="https://img.shields.io/badge/Hosted_on-Render-46e3b7?logo=render&logoColor=white" alt="Hosted on Render">
+      <br>
+      <sub>ASP.NET Core (.NET 10) · Docker</sub>
+    </td>
+    <td align="center" width="33%">
+      <h3>🗄️ Database</h3>
+      <img src="https://img.shields.io/badge/PostgreSQL-72_tables-4169e1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL, 72 tables">
+      <br><br>
+      <a href="#database-structure"><code>See the schema ↓</code></a>
+      <br><br>
+      <img src="https://img.shields.io/badge/Hosted_on-Neon-00e599?logo=postgresql&logoColor=white" alt="Hosted on Neon">
+      <br>
+      <sub>EF Core migrations · serverless Postgres</sub>
+    </td>
+  </tr>
+</table>
 
 > **Note:** the API runs on Render's free plan and sleeps after 15 minutes without traffic, so the first request
 > after that can take 30–60 seconds. Every push to `main` redeploys the website and the API automatically.
