@@ -190,6 +190,17 @@ UUID primary key. The diagram shows the core tables and how they connect.
 
 </details>
 
+## Built and tested on a real Android emulator
+
+Every screen was developed with the app running side by side in VS Code and an **Android emulator** (Android 15,
+Chrome), here showing the live site's Bus routes page with the *"A new version of SmartCommute is ready"* banner that
+appears right after a push to `main` is deployed. `npm run app` (in `frontend/`) opens the emulator, starts the API and
+the website, and loads the app in the emulator's Chrome in one step.
+
+<p align="center">
+  <img src="screenshots/dev-android-emulator.png" alt="VS Code with the SmartCommute app running in an Android emulator" width="900">
+</p>
+
 ## Architecture: Model – View – Controller
 
 Both halves of the project follow MVC. The project code lives in two folders, each with its own
@@ -502,14 +513,3 @@ for Production and Preview (and `VITE_GOOGLE_MAPS_API_KEY` / `VITE_GOOGLE_MAPS_M
   on the server's disk, which Render's free plan wipes on every deploy. Add a persistent disk or cloud storage to keep
   them.
 - **Sign-in tokens:** a new `Jwt__Secret` signs everyone out once.
-
-## Built and tested on a real Android emulator
-
-Every screen was developed with the app running side by side in VS Code and an **Android emulator** (Android 15,
-Chrome), here showing the live site's Bus routes page with the *"A new version of SmartCommute is ready"* banner that
-appears right after a push to `main` is deployed. `npm run app` (in `frontend/`) opens the emulator, starts the API and
-the website, and loads the app in the emulator's Chrome in one step.
-
-<p align="center">
-  <img src="screenshots/dev-android-emulator.png" alt="VS Code with the SmartCommute app running in an Android emulator" width="900">
-</p>
