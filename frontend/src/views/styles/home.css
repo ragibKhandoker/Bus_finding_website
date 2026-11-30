@@ -747,23 +747,31 @@ html[data-theme="dark"] .board-blocked-icon,html[data-theme="night"] .board-bloc
 .trip-totals span{display:grid;gap:3px;padding:14px 16px;border:1px solid var(--bd-e2e9e4);border-radius:12px;background:var(--bg-ffffff)}
 .trip-totals small{font-size:12.5px;color:var(--fg-4b5d54)}
 .trip-totals b{font:800 22px var(--font-head);color:var(--fg-13281f)}
-.trips-page .trip-route-info>b{font-size:15px;color:var(--fg-13281f)}
-.trips-page .trip-route-info small{font-size:12.5px;color:var(--fg-4b5d54)}
 .trip-row.is-active{background:var(--bg-f4faf6)}
-.trip-row-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
-.trips-page .trip-fare{font-size:16px}
-.trip-status{padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.trip-status{padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
 .trip-status.active{background:var(--bg-fdecea);color:var(--fg-b4402f)}
 .trip-status.completed{background:var(--bg-e8f4eb);color:var(--fg-14684a)}
 .trip-gems{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--fg-7a4fc0)}
 
 /* ---- Trip history: each trip opens to its full details ---- */
 .trip-row{display:block;padding:0}
-.trip-row-head{display:flex;align-items:center;gap:12px;width:100%;padding:15px 4px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:10px;transition:background .15s}
+.trip-row-head{display:flex;align-items:flex-start;gap:14px;width:100%;padding:16px 6px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:10px;transition:background .15s}
 .trip-row-head:hover{background:var(--bg-f4faf6)}
 .trip-row-head:focus-visible{outline:2px solid var(--bd-19865e);outline-offset:2px}
-.trip-route-info small{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-.trip-chip{padding:1px 7px;border-radius:6px;background:var(--bg-e8f4eb);color:var(--fg-14684a);font-size:11px;font-weight:700;letter-spacing:.02em}
+/* Summary card: route + fare, bus line, then a quiet footer with time and status */
+.trip-row-head>.trip-icon{flex:none;width:42px;height:42px;margin-top:2px}
+.trip-main{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:start}
+.trip-route{grid-column:1;min-width:0;font:700 15.5px/1.35 var(--font-head);color:var(--fg-13281f);overflow-wrap:anywhere}
+.trip-route>span{display:inline}
+.trip-arrow{display:inline-block;vertical-align:-2px;margin:0 6px;color:var(--fg-19865e)}
+.trip-price{grid-column:2;display:grid;justify-items:end;align-content:start;gap:6px}
+.trips-page .trip-price .trip-fare{font:800 17px/1.3 var(--font-head);color:var(--fg-13281f);white-space:nowrap}
+.trip-meta{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--fg-4b5d54)}
+.trip-bus{font-weight:600;margin-right:2px}
+.trip-foot{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding-top:9px;border-top:1px dashed var(--bd-e4ebe5);font-size:12px}
+.trip-foot .trip-gems{margin-left:auto}
+.trip-foot .trip-when{display:inline-flex;align-items:center;gap:5px}
+.trip-chip{padding:2px 8px;border-radius:6px;background:var(--bg-e8f4eb);color:var(--fg-14684a);font-size:11px;font-weight:700;letter-spacing:.02em}
 .trip-chip.is-code{background:var(--bg-eff5ef);color:var(--fg-4b5d54);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600}
 .trip-when{color:var(--fg-718078)}
 .trip-chip.is-time{display:inline-flex;align-items:center;gap:3px;background:var(--bg-fff3dc);color:var(--fg-986f25)}
@@ -806,7 +814,11 @@ html[data-theme="dark"] .board-blocked-icon,html[data-theme="night"] .board-bloc
   .trip-details{padding-left:0}
   .trip-details-grid{grid-template-columns:1fr}
   .trip-row.is-open{margin:0 -12px;padding:0 12px}
-  .trip-row-head{gap:9px;padding:12px 0}
+  .trip-row-head{gap:11px;padding:14px 0}
+  .trip-row-head>.trip-icon{width:36px;height:36px}
+  .trip-route{font-size:15px}
+  .trip-foot{gap:6px}
+  .trip-foot .trip-when svg{display:none}
   .trip-chevron{display:none}
 }
 @media(prefers-reduced-motion:reduce){.trip-details{animation:none}.trip-chevron{transition:none}}

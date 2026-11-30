@@ -252,20 +252,26 @@ export function TripRow({ trip, onOpenRoute }) {
   return <article className={`trip-row${active ? ' is-active' : ''}${open ? ' is-open' : ''}`} data-testid="trip">
     <button type="button" className="trip-row-head" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={detailsId}>
       <span className="trip-icon"><BusFront size={18} /></span>
-      <div className="trip-route-info">
-        <b>{t(trip.source || 'Trip')} <ArrowRight size={13} /> {trip.destination ? t(trip.destination) : t('Destination not chosen yet')}</b>
-        <small>
-          {t(trip.busName || 'Public transit')}
+      <div className="trip-main">
+        <b className="trip-route">
+          <span>{t(trip.source || 'Trip')}</span>
+          <ArrowRight size={14} className="trip-arrow" aria-hidden="true" />
+          <span>{trip.destination ? t(trip.destination) : t('Destination not chosen yet')}</span>
+        </b>
+        <span className="trip-price">
+          <span className="trip-fare">{active ? '—' : money(trip.fare)}</span>
+          <span className={`trip-status ${active ? 'active' : 'completed'}`}>{active ? t('Active') : t('Completed')}</span>
+        </span>
+        <div className="trip-meta">
+          <span className="trip-bus">{t(trip.busName || 'Public transit')}</span>
           {trip.routeNumber && <span className="trip-chip">{trip.routeNumber}</span>}
           {trip.busCode && <span className="trip-chip is-code">{trip.busCode}</span>}
-          <span className="trip-when">{formatDate(started)} · {formatTime(started)}</span>
+        </div>
+        <div className="trip-foot">
+          <span className="trip-when"><Clock3 size={12} aria-hidden="true" /> {formatDate(started)} · {formatTime(started)}</span>
           {duration && !active && <span className="trip-chip is-time"><Timer size={11} aria-hidden="true" /> {duration}</span>}
-        </small>
-      </div>
-      <div className="trip-row-side">
-        <span className={`trip-status ${active ? 'active' : 'completed'}`}>{active ? t('Active') : t('Completed')}</span>
-        <span className="trip-fare">{active ? '—' : money(trip.fare)}</span>
-        {trip.gemsEarned > 0 && <span className="trip-gems"><Gem size={12} /> +{formatNumber(trip.gemsEarned)}</span>}
+          {trip.gemsEarned > 0 && <span className="trip-gems"><Gem size={12} aria-hidden="true" /> +{formatNumber(trip.gemsEarned)}</span>}
+        </div>
       </div>
       <ChevronDown size={17} className="trip-chevron" aria-hidden="true" />
     </button>
