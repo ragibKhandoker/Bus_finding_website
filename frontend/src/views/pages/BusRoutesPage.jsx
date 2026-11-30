@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, BusFront, ChevronDown, Map as MapIcon, MapPin, R
 import { BusReviews } from '../components/Reviews'
 import { BusPhoto } from '../components/BusPhoto'
 import { useFavoriteStatus } from '../../controllers/useFavorites'
-import { FavoriteButton } from './Favorites'
+import { FavoriteButton, OUTSIDE_CITY_FAVOURITE } from './Favorites'
 import { canFavourite, favouriteApi } from '../../models/favorites'
 import { apiRequest as request } from '../../models/api'
 import { formatNumber, t } from '../../models/i18n'
@@ -142,7 +142,7 @@ export function BusDetailPage({ routeNumber, token, user, signedIn, notify, navi
         </div>
         {canFavourite(bus)
           ? <FavoriteButton active={favorite.favorite} pending={favorite.pending} onClick={favorite.toggle} withLabel className="route-hero-favorite" />
-          : <span className="route-outside-city" title={t('Favourite buses are for routes inside Dhaka City.')}>{t('Outside Dhaka City')}</span>}
+          : <FavoriteButton unavailable withLabel className="route-hero-favorite" onUnavailable={() => notify?.(t(OUTSIDE_CITY_FAVOURITE), 'info')} />}
       </div>
       {first && <div className="hp-route-ends route-hero-ends"><span><i className="start" />{t(first.name)}</span><ArrowRight size={16} /><span><i className="end" />{t(last.name)}</span></div>}
       <div className="route-facts">

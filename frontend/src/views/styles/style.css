@@ -104,3 +104,16 @@ main{flex:1}.page{width:min(1120px,calc(100% - 64px));margin:0 auto}.eyebrow{col
 .wallet-ledger .plus{color:var(--fg-19865e)}.wallet-ledger .minus{color:var(--fg-c95f53)}
 .wallet-more{margin:14px auto 0;display:flex}
 @media(max-width:700px){.wallet-convert,.wallet-history{padding:15px}.wallet-section-head{flex-wrap:wrap}.wallet-convert-row input{font-size:16px}.wallet-ledger li{flex-wrap:wrap}.wallet-ledger-amounts{justify-items:start;text-align:left;width:100%;padding-left:46px}}
+
+/* The favourite heart on every bus card and bus page: a clear round button in every theme instead of a faint grey
+   outline. Not saved: coral outline heart on a soft tile with an edge. Saved: filled coral heart on a coral tint.
+   Outside Dhaka City (unavailable): the same coral heart, so hearts look alike everywhere; a click explains why it cannot be saved. */
+html body .favorite{--fav:var(--heart,#d24a3a);--fav-soft:var(--heart-soft,#fdeeea);--fav-edge:var(--heart-edge,rgba(210,74,58,.35));--fav-tile:#fff;
+  width:38px;height:38px;padding:0;color:var(--fav);background:var(--fav-tile);border:1.5px solid var(--fav-edge);box-shadow:0 1px 3px rgba(10,40,28,.12)}
+html body .favorite svg{width:18px;height:18px;stroke-width:2.2}
+html body .favorite:hover:not(:disabled){color:var(--fav);background:var(--fav-soft);border-color:var(--fav)}
+html body .favorite.saved{color:var(--fav);background:var(--fav-soft);border-color:var(--fav)}
+html body .favorite.with-label{width:auto;height:auto;padding:8px 14px;color:var(--fav);border-color:var(--fav-edge);background:var(--fav-tile);font-weight:700}
+html body .favorite.with-label.saved{color:var(--fav);border-color:var(--fav);background:var(--fav-soft)}
+html body .favorite.unavailable,html body .favorite.unavailable:hover{color:var(--fav);background:var(--fav-tile);border-color:var(--fav-edge);cursor:not-allowed}
+html:is([data-theme="dark"],[data-theme="night"]) body .favorite{--fav-tile:rgba(255,255,255,.06);box-shadow:none}

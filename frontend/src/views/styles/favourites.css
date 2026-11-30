@@ -183,7 +183,6 @@ html[data-theme="dark"] .fd-page,html[data-theme="night"] .fd-page{--fd-up:#f07a
 }
 @media(prefers-reduced-motion:reduce){.fd-panel,.fd-stat-skeleton,.fd-skeleton i,.fd-skeleton b,.fd-skeleton small{animation:none}}
 
-.route-outside-city{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;border:1px dashed var(--line);color:var(--muted);font-size:12px;font-weight:700}
 
 /* ---- Surface hierarchy ----
    Page (deeper tint) → section tray (light tint) → card (white, border + shadow).
@@ -302,3 +301,16 @@ html[data-theme="dark"] .fd-input-box input[type="datetime-local"],html[data-the
   .fd-page .fd-form .fd-form-actions .extra-button,.fd-page .fd-trip .extra-button{flex:1;width:100%}
 }
 @media(prefers-reduced-motion:reduce){.fd-swap:hover:not(:disabled){transform:none}}
+
+/* One heart colour everywhere, so a favourite is recognised at a glance: the heart on bus cards and bus pages, the
+   Favourite buses link in the menu and footer, the Favourite buses page (heading, tabs, stats, empty states) and the
+   favourite-bus notifications. Coral in light, a lighter coral in dark and night. Tiles that hold a heart get the
+   matching soft coral background. */
+:root{--heart:#d24a3a;--heart-soft:#fdeeea;--heart-edge:rgba(210,74,58,.35)}
+html:is([data-theme="dark"],[data-theme="night"]){--heart:#ff8a78;--heart-soft:rgba(255,138,120,.18);--heart-edge:rgba(255,138,120,.5)}
+html body svg:is(.lucide-heart,.lucide-heart-off,.lucide-folder-heart){color:var(--heart)!important}
+html body :is(.more-nav-icon,.extra-heading>span,.fd-stat-icon,.fd-empty>span,.notification-dot):has(>svg:is(.lucide-heart,.lucide-heart-off,.lucide-folder-heart)){
+  background:var(--heart-soft)!important;color:var(--heart)!important;border-color:var(--heart-edge)!important}
+/* Dark and night menus use bright solid tiles with a dark glyph; the Favourite buses tile is solid coral to match. */
+html:is([data-theme="dark"],[data-theme="night"]) body .more-nav-icon:has(>svg.lucide-heart){background:var(--heart)!important;border-color:transparent!important}
+html:is([data-theme="dark"],[data-theme="night"]) body .more-nav-icon>svg.lucide-heart{color:#2b0904!important}

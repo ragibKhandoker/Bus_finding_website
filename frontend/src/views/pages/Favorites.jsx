@@ -13,12 +13,16 @@ export { useFavoriteStatus } from '../../controllers/useFavorites'
 
 export const money = (value) => `৳${formatNumber(value)}`
 
-// Outline heart when not saved, filled when saved, a spinner while the request runs.
-export function FavoriteButton({ active, pending, onClick, withLabel = false, className = '' }) {
-  const label = active ? t('Remove from favourite buses') : t('Add to favourite buses')
-  return <button type="button" className={`favorite${active ? ' saved' : ''}${withLabel ? ' with-label' : ''} ${className}`.trim()} onClick={onClick} disabled={pending} aria-pressed={active} aria-busy={pending} aria-label={label} title={label}>
-    {pending ? <span className="favorite-spinner" aria-hidden="true" /> : <Heart size={17} fill={active ? 'currentColor' : 'none'} />}
-    {withLabel && <span>{active ? t('Saved to favourites') : t('Save to favourites')}</span>}
+// Outline heart when not saved, filled when saved, a spinner while the request runs. unavailable: a bus outside
+// Dhaka City, which the server will not save; the heart still shows (dimmed) and a click says why instead of saving.
+export const OUTSIDE_CITY_FAVOURITE = 'Favourite buses are for routes inside Dhaka City.'
+export function FavoriteButton({ active, pending, onClick, withLabel = false, className = '', unavailable = false, onUnavailable }) {
+  const label = unavailable ? t(OUTSIDE_CITY_FAVOURITE) : active ? t('Remove from favourite buses') : t('Add to favourite buses')
+  return <button type="button" className={`favorite${active ? ' saved' : ''}${unavailable ? ' unavailable' : ''}${withLabel ? ' with-label' : ''} ${className}`.trim()}
+    onClick={unavailable ? onUnavailable : onClick} disabled={pending} aria-pressed={unavailable ? undefined : active} aria-disabled={unavailable || undefined}
+    aria-busy={pending} aria-label={label} title={label}>
+    {pending ? <span className="favorite-spinner" aria-hidden="true" /> : <Heart size={17} fill={active ? 'currentColor' : 'none'} aria-hidden="true" />}
+    {withLabel && <span>{unavailable ? t('Dhaka City buses only') : active ? t('Saved to favourites') : t('Save to favourites')}</span>}
   </button>
 }
 

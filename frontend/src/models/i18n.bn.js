@@ -1734,6 +1734,7 @@ export default {
   'Saved before the Dhaka City rule': 'ঢাকা শহরের নিয়মের আগে সেভ করা',
   'These buses run outside Dhaka City, so the favourite bus tools no longer track them. You can remove them.': 'এই বাসগুলো ঢাকা শহরের বাইরে চলে, তাই প্রিয় বাসের টুলগুলো আর এগুলো ট্র্যাক করে না। চাইলে সরিয়ে দিতে পারেন।',
   'Outside Dhaka City': 'ঢাকা শহরের বাইরে',
+  'Dhaka City buses only': 'শুধু ঢাকা শহরের বাস',
   'Favourite buses are for routes inside Dhaka City.': 'প্রিয় বাস শুধু ঢাকা শহরের ভেতরের রুটের জন্য।',
   'Favourite collections': 'প্রিয় বাসের কালেকশন',
   'Group your buses by trip, like “Office route” or “Mirpur to Motijheel”.': 'যাত্রা অনুযায়ী বাস গ্রুপ করুন, যেমন “অফিস রুট” বা “মিরপুর থেকে মতিঝিল”।',
