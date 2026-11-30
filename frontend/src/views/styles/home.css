@@ -1066,3 +1066,28 @@ html:is([data-theme="dark"],[data-theme="night"]) .trip-details h4 span{color:va
   .trip-history .trip-day-list>.trip-row:not(.is-open){transition:border-color .15s,box-shadow .15s,transform .15s}
   .trip-history .trip-day-list>.trip-row:not(.is-open):hover{transform:translateY(-2px)}
 }
+
+/* Website only: an opened trip uses the whole row as a two-column receipt (fare, bus and time on the left; the stops
+   and the route button on the right) instead of one narrow centred column with empty space on both sides. */
+@media(min-width:901px){
+  .trip-history .trip-day-list>.trip-row.is-open{align-items:stretch;padding:0 20px}
+  .trip-history .trip-row.is-open>.trip-details{width:100%;max-width:none;margin:0;gap:16px;padding:4px 0 20px;align-items:start}
+  .trip-history .trip-row.is-open>.trip-details:has(.trip-details-stops){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    grid-template-areas:"receipt stops" "info stops" "info actions"}
+  .trip-history .trip-row.is-open>.trip-details:not(:has(.trip-details-stops)){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+    grid-template-areas:"receipt info" "actions actions"}
+  .trip-history .trip-row.is-open .trip-receipt{grid-area:receipt}
+  .trip-history .trip-row.is-open .trip-details-grid{grid-area:info;align-self:stretch}
+  .trip-history .trip-row.is-open .trip-details-grid>.trip-card{height:100%}
+  .trip-history .trip-row.is-open .trip-details-stops{grid-area:stops;align-self:stretch;padding:18px 20px}
+  .trip-history .trip-row.is-open .trip-details-actions{grid-area:actions;align-self:end}
+  .trip-history .trip-row.is-open .trip-receipt{padding:20px 22px}
+  .trip-history .trip-row.is-open .trip-details .trip-card{padding:16px 18px}
+  .trip-history .trip-row.is-open .trip-details .trip-timeline li{min-height:44px;font-size:15px}
+}
+@media(min-width:901px){
+  /* The stops card is as tall as the left column; the stops spread down it instead of leaving an empty block. */
+  .trip-history .trip-row.is-open .trip-details-stops{display:flex;flex-direction:column}
+  .trip-history .trip-row.is-open .trip-details-stops>.trip-stops{flex:1;grid-template-rows:1fr auto}
+  .trip-history .trip-row.is-open .trip-details-stops .trip-timeline{grid-auto-rows:minmax(44px,1fr)}
+}
