@@ -306,28 +306,16 @@ function useWideScreen() {
 function TripDrawer({ trip, started, onClose, returnFocus, children }) {
   const closeRef = useRef(null)
   const titleId = `trip-drawer-title-${trip._id}`
-  // Closing plays the slide-out (right to left) first, then removes the panel. Reduced motion closes at once.
-  const [closing, setClosing] = useState(false)
-  const close = React.useCallback(() => {
-    const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (still) onClose()
-    else setClosing(true)
-  }, [onClose])
-  useEffect(() => {
-    if (!closing) return undefined
-    const timer = setTimeout(onClose, 380)
-    return () => clearTimeout(timer)
-  }, [closing, onClose])
   useEffect(() => {
     closeRef.current?.focus()
-    const key = (event) => { if (event.key === 'Escape') close() }
+    const key = (event) => { if (event.key === 'Escape') onClose() }
     document.addEventListener('keydown', key)
     const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const back = returnFocus.current
     return () => { document.removeEventListener('keydown', key); document.body.style.overflow = overflow; back?.focus?.() }
-  }, [close, returnFocus])
-  return createPortal(<div className={`trip-drawer-backdrop${closing ? ' is-closing' : ''}`} onMouseDown={(event) => { if (event.target === event.currentTarget) close() }}>
+  }, [onClose, returnFocus])
+  return createPortal(<div className="trip-drawer-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
     <aside className="trip-drawer" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <header className="trip-drawer-head">
         <span className="trip-drawer-icon" aria-hidden="true"><BusFront size={20} /></span>
@@ -336,7 +324,7 @@ function TripDrawer({ trip, started, onClose, returnFocus, children }) {
           <h2 id={titleId}>{t(trip.source || 'Trip')} <ArrowRight size={16} aria-hidden="true" /> {trip.destination ? t(trip.destination) : t('Destination not chosen yet')}</h2>
           <span><Clock3 size={13} aria-hidden="true" /> {formatDate(started)} · {formatTime(started)}</span>
         </div>
-        <button type="button" ref={closeRef} className="trip-drawer-close" onClick={close} aria-label={t('Close')}><X size={18} /></button>
+        <button type="button" ref={closeRef} className="trip-drawer-close" onClick={onClose} aria-label={t('Close')}><X size={18} /></button>
       </header>
       <div className="trip-drawer-body">{children}</div>
     </aside>

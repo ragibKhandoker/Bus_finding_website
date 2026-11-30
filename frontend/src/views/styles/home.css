@@ -1072,7 +1072,7 @@ html:is([data-theme="dark"],[data-theme="night"]) .trip-details h4 span{color:va
 html[data-theme="dark"] .trip-drawer-backdrop{--tdr-bg:#12291f;--tdr-head:#183429;--tdr-edge:rgba(127,240,194,.3);--tdr-ink:#fff;--tdr-muted:#cfe3d9;--tdr-accent:#4fd9a0;background:rgba(0,0,0,.6)}
 html[data-theme="night"] .trip-drawer-backdrop{--tdr-bg:#151d3a;--tdr-head:#1c2648;--tdr-edge:rgba(150,190,255,.32);--tdr-ink:#fff;--tdr-muted:#d3ddf7;--tdr-accent:#7cb8ff;background:rgba(2,6,20,.62)}
 .trip-drawer{display:flex;flex-direction:column;width:min(600px,calc(100vw - 48px));height:100%;background:var(--tdr-bg);border-left:1px solid var(--tdr-edge);
-  box-shadow:-24px 0 60px -20px rgba(0,0,0,.55);animation:tdr-slide .34s cubic-bezier(.2,.9,.3,1)}
+  box-shadow:-24px 0 60px -20px rgba(0,0,0,.55);animation:tdr-slide .28s cubic-bezier(.2,.9,.3,1)}
 .trip-drawer-head{display:flex;align-items:flex-start;gap:14px;padding:20px 22px;background:var(--tdr-head);border-bottom:1px solid var(--tdr-edge)}
 .trip-drawer-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--tdr-accent);color:#fff}
 html:is([data-theme="dark"],[data-theme="night"]) .trip-drawer-icon{color:#0b1a14}
@@ -1088,10 +1088,5 @@ html[data-theme="night"] .trip-drawer-icon{color:#0a1633}
 .trip-drawer-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px 22px 28px}
 .trip-drawer-body .trip-details{padding:0;gap:14px;animation:none}
 @keyframes tdr-fade{from{opacity:0}to{opacity:1}}
-@keyframes tdr-slide{from{transform:translateX(100%)}to{transform:none}}
-/* Closing: like a slide transition, the panel moves from right to left across the page and fades out. */
-.trip-drawer-backdrop.is-closing{animation:tdr-fade-out .38s ease-in forwards;pointer-events:none}
-.trip-drawer-backdrop.is-closing .trip-drawer{animation:tdr-slide-left .38s cubic-bezier(.55,0,.75,.2) forwards}
-@keyframes tdr-fade-out{to{background-color:transparent}}
-@keyframes tdr-slide-left{60%{opacity:1}to{transform:translateX(calc(-100vw + 100%));opacity:0}}
+@keyframes tdr-slide{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.trip-drawer-backdrop,.trip-drawer{animation:none}}
