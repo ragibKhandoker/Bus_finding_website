@@ -1095,3 +1095,11 @@ html[data-theme="night"] .trip-drawer-icon{color:#0a1633}
 @keyframes tdr-fade-out{to{background-color:transparent}}
 @keyframes tdr-slide-out{to{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.trip-drawer-backdrop,.trip-drawer{animation:none}}
+
+/* Stops list: "Got on" / "Got off" are one-line pills that never break; a long stop name wraps on its own line space
+   instead, and the time keeps its place on the right. */
+.trip-details .trip-timeline li{padding-top:6px;padding-bottom:6px}
+.trip-details .trip-timeline li>span{flex:0 1 auto;min-width:0;line-height:1.3;overflow-wrap:anywhere}
+.trip-details .trip-timeline li small{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;white-space:nowrap;
+  font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+.trip-details .trip-timeline time{flex:none;padding-left:8px}
