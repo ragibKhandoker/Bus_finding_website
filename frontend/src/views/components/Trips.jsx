@@ -286,9 +286,57 @@ function StopsTimeline({ stops, onAt, offAt }) {
   </div>
 }
 
+// True on website-width screens (the trip grid), where a trip's details open in a side panel instead of inside the card.
+const WIDE_QUERY = '(min-width: 901px)'
+function useWideScreen() {
+  const query = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(WIDE_QUERY).matches
+  const [wide, setWide] = useState(query)
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined
+    const list = window.matchMedia(WIDE_QUERY)
+    const change = () => setWide(list.matches)
+    list.addEventListener?.('change', change)
+    return () => list.removeEventListener?.('change', change)
+  }, [])
+  return wide
+}
+
+// The website's trip details: a panel that slides in from the right over a dimmed page, so the grid of trip cards
+// keeps its shape. Escape, the close button or a click outside closes it; focus returns to the card's button.
+function TripDrawer({ trip, started, onClose, returnFocus, children }) {
+  const closeRef = useRef(null)
+  const titleId = `trip-drawer-title-${trip._id}`
+  useEffect(() => {
+    closeRef.current?.focus()
+    const key = (event) => { if (event.key === 'Escape') onClose() }
+    document.addEventListener('keydown', key)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const back = returnFocus.current
+    return () => { document.removeEventListener('keydown', key); document.body.style.overflow = overflow; back?.focus?.() }
+  }, [onClose, returnFocus])
+  return createPortal(<div className="trip-drawer-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+    <aside className="trip-drawer" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <header className="trip-drawer-head">
+        <span className="trip-drawer-icon" aria-hidden="true"><BusFront size={20} /></span>
+        <div className="trip-drawer-title">
+          <small>{t('Trip details')}</small>
+          <h2 id={titleId}>{t(trip.source || 'Trip')} <ArrowRight size={16} aria-hidden="true" /> {trip.destination ? t(trip.destination) : t('Destination not chosen yet')}</h2>
+          <span><Clock3 size={13} aria-hidden="true" /> {formatDate(started)} · {formatTime(started)}</span>
+        </div>
+        <button type="button" ref={closeRef} className="trip-drawer-close" onClick={onClose} aria-label={t('Close')}><X size={18} /></button>
+      </header>
+      <div className="trip-drawer-body">{children}</div>
+    </aside>
+  </div>, document.body)
+}
+
 // One trip in the history: a summary line that opens to every detail saved about the ride.
 export function TripRow({ trip, onOpenRoute }) {
   const [open, setOpen] = useState(false)
+  const wide = useWideScreen()
+  const toggleRef = useRef(null)
+  const closeDrawer = React.useCallback(() => setOpen(false), [])
   const active = trip.status === 'active'
   const started = trip.startedAt || trip.createdAt
   const duration = tripDuration(trip.durationMinutes)
@@ -296,9 +344,10 @@ export function TripRow({ trip, onOpenRoute }) {
   const detailsId = `trip-details-${trip._id}`
   const fact = (label, value, extra) => value || value === 0 ? <div className={extra}><dt>{t(label)}</dt><dd>{value}</dd></div> : null
   const km = Number(trip.distance || 0)
+  const details = <TripDetailsBody trip={trip} active={active} started={started} duration={duration} stops={stops} km={km} fact={fact} detailsId={detailsId} onOpenRoute={onOpenRoute} />
 
-  return <article className={`trip-row${active ? ' is-active' : ''}${open ? ' is-open' : ''}`} data-testid="trip">
-    <button type="button" className="trip-row-head" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={detailsId}>
+  return <article className={`trip-row${active ? ' is-active' : ''}${open && !wide ? ' is-open' : ''}`} data-testid="trip">
+    <button type="button" className="trip-row-head" onClick={() => setOpen(!open)} aria-expanded={wide ? undefined : open} aria-controls={wide ? undefined : detailsId} aria-haspopup={wide ? 'dialog' : undefined}>
       <span className="trip-icon"><BusFront size={18} /></span>
       <div className="trip-main">
         <b className="trip-route">
@@ -323,16 +372,21 @@ export function TripRow({ trip, onOpenRoute }) {
       </div>
       <ChevronDown size={17} className="trip-chevron" aria-hidden="true" />
     </button>
-    <button type="button" className="trip-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={detailsId}>
+    <button type="button" ref={toggleRef} className="trip-toggle" onClick={() => setOpen(!open)} aria-expanded={wide ? undefined : open} aria-controls={wide ? undefined : detailsId} aria-haspopup={wide ? 'dialog' : undefined}>
       <span className="trip-toggle-icon" aria-hidden="true"><ReceiptText size={16} /></span>
       <span className="trip-toggle-text">
-        <b>{open ? t('Hide details') : t('View details')}</b>
-        <small>{open ? t('Back to the summary') : t('Fare, bus, time and every stop')}</small>
+        <b>{open && !wide ? t('Hide details') : t('View details')}</b>
+        <small>{open && !wide ? t('Back to the summary') : t('Fare, bus, time and every stop')}</small>
       </span>
       <span className="trip-toggle-arrow" aria-hidden="true"><ChevronRight size={16} /></span>
     </button>
 
-    {open && <div className="trip-details" id={detailsId}>
+    {open && (wide ? <TripDrawer trip={trip} started={started} onClose={closeDrawer} returnFocus={toggleRef}>{details}</TripDrawer> : details)}
+  </article>
+}
+
+function TripDetailsBody({ trip, active, started, duration, stops, km, fact, detailsId, onOpenRoute }) {
+  return <div className="trip-details" id={detailsId}>
       {/* The receipt: what the ride cost, how the fare was worked out, and what it earned. */}
       <section className="trip-receipt" aria-label={t('Fare & rewards')}>
         <div className="trip-receipt-top">
@@ -380,7 +434,6 @@ export function TripRow({ trip, onOpenRoute }) {
       {onOpenRoute && trip.routeNumber && <div className="trip-details-actions">
         <button type="button" className="button button-outline" onClick={() => onOpenRoute(trip.routeNumber)}><Route size={15} /> {t('View this bus route')} <ArrowRight size={14} aria-hidden="true" /></button>
       </div>}
-    </div>}
-  </article>
+    </div>
 }
 

@@ -511,6 +511,7 @@ export default {
   'Rate': 'হার',
   '{rate} per km · minimum {min}': 'প্রতি কিমি {rate} · সর্বনিম্ন {min}',
   'Stops on this ride': 'এই যাত্রার স্টপগুলো',
+  'Trip details': 'যাত্রার বিস্তারিত',
   'View this bus route': 'এই বাসের রুট দেখুন',
   'Tap a trip to see every detail of the ride.': 'যাত্রার সব তথ্য দেখতে একটি ট্রিপে চাপ দিন।',
   'Success': 'সফল হয়েছে',
