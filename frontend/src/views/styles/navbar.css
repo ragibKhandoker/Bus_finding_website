@@ -163,3 +163,10 @@ html .topbar .notification-bell .notification-badge{
 }
 html:is([data-theme="dark"],[data-theme="night"]) .topbar .top-actions>.icon-button.notification-bell{color:var(--au-hd-ink)!important}
 html:is([data-theme="dark"],[data-theme="night"]) .topbar .notification-bell .notification-badge{border-color:var(--au-hd-bar)}
+
+/* Dark and night: the menu icons sit on a solid, bright accent tile with a dark glyph, so every icon is easy to make out
+   (the faint tinted tile of the light theme disappears on the dark menu background). */
+html:is([data-theme="dark"],[data-theme="night"]) body .more-nav-icon{background:var(--au-hd-accent)!important;border:0!important;box-shadow:none!important}
+html[data-theme="dark"] body .more-nav-icon{color:#06231a!important}
+html[data-theme="night"] body .more-nav-icon{color:#0a1838!important}
+html:is([data-theme="dark"],[data-theme="night"]) body .more-nav-icon svg{width:17px;height:17px;stroke-width:2.4;color:inherit!important;stroke:currentColor!important}
