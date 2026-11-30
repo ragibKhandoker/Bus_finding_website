@@ -9,6 +9,7 @@ import { PageErrorBoundary } from './views/components/PageErrorBoundary'
 import { NativeControlsEnhancer } from './views/components/NativeControlsEnhancer'
 import { CursorTrail } from './views/components/CursorTrail'
 import { getLang, loadBangla } from './models/i18n'
+import { startContrastGuard } from './views/contrastGuard'
 
 // Removes the splash screen from index.html in the same commit that puts the app on screen (a layout effect runs
 // before the browser paints), so the first frame people see is the page itself. The splash used to fade out over
@@ -42,8 +43,9 @@ function render() {
   </React.StrictMode>)
   // Start at the top once the app has drawn, in case anything moved the page while it loaded.
   requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, 0)))
-  // The other pages' styles, once the first page is on screen.
-  whenPageShown().then(loadFullStyles)
+  // The other pages' styles, once the first page is on screen; then, in the dark themes, every surface is checked
+  // so none blends into what is behind it (contrastGuard.js).
+  whenPageShown().then(loadFullStyles).then(startContrastGuard)
 }
 
 // Bangla readers get the Bangla text before the first render, so the page never flashes in English. Everyone else

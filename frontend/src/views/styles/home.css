@@ -780,18 +780,47 @@ html[data-theme="dark"] .board-blocked-icon,html[data-theme="night"] .board-bloc
 .trip-row.is-open{background:var(--bg-f7faf7);margin:0 -17px;padding:0 17px;border-bottom-color:var(--bd-e4ebe5)}
 .trip-row.is-open .trip-row-head:hover{background:none}
 
-.trip-details{display:grid;gap:16px;padding:4px 0 18px 48px;animation:trip-open .2s ease-out}
+/* Trip details: a ride receipt. Fare first (big), then distance / time / gems tiles, the bus and time cards, and the
+   stops as a route line. Colours come from tokens so dark and night get their own. */
+.trip-details{--td-surface:#fff;--td-soft:#f2f7f4;--td-tile:#f4f9f6;--td-edge:rgba(13,70,48,.18);--td-lift:0 1px 2px rgba(10,40,28,.08),0 4px 10px -6px rgba(10,40,28,.2);--td-ink:#13281f;--td-muted:#64766d;--td-accent:#17915f;--td-accent-soft:#e3f4ea;--td-gems:#7a4fc0;
+  display:grid;gap:12px;padding:2px 0 16px;animation:trip-open .2s ease-out}
 @keyframes trip-open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.trip-details-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.trip-details-grid section,.trip-details-stops{padding:14px 16px;border:1px solid var(--bd-e4ebe5);border-radius:12px;background:var(--bg-ffffff)}
-.trip-details h4{display:flex;align-items:center;gap:7px;margin:0 0 10px;font:750 12.5px var(--font-head);letter-spacing:.05em;text-transform:uppercase;color:var(--fg-14684a)}
-.trip-details h4 span{margin-left:auto;padding:1px 8px;border-radius:20px;background:var(--bg-eff5ef);color:var(--fg-4b5d54);font-size:11px;letter-spacing:0;text-transform:none}
-.trip-details dl{display:grid;gap:9px;margin:0}
-.trip-details dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.trip-details dt{font-size:12.5px;color:var(--fg-718078)}
-.trip-details dd{margin:0;font-size:13.5px;font-weight:650;color:var(--fg-13281f);text-align:right;overflow-wrap:anywhere}
-.trip-details .is-strong dd{font-size:15.5px;font-weight:800}
-.trip-details .is-gems dd{color:var(--fg-7a4fc0)}
+html[data-theme="dark"] .trip-details{--td-surface:#326b56;--td-soft:#173a2e;--td-tile:#1a4033;--td-edge:rgba(127,240,194,.45);--td-lift:0 2px 6px rgba(0,0,0,.45);--td-ink:#eef7f2;--td-muted:#a9c7b9;--td-accent:#4fd9a0;--td-accent-soft:rgba(79,217,160,.16);--td-gems:#c9a8ff}
+html[data-theme="night"] .trip-details{--td-surface:#3b4f8c;--td-soft:#1c2747;--td-tile:#1f2b50;--td-edge:rgba(150,190,255,.48);--td-lift:0 2px 6px rgba(0,0,0,.45);--td-ink:#eef3ff;--td-muted:#aebde3;--td-accent:#7cb8ff;--td-accent-soft:rgba(124,184,255,.16);--td-gems:#c9a8ff}
+
+.trip-details dl{margin:0}
+.trip-details dd{margin:0}
+
+/* Receipt */
+.trip-receipt{display:grid;gap:14px;padding:16px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--td-accent) 16%,var(--td-surface)),var(--td-surface) 70%);border:1px solid var(--td-edge);box-shadow:var(--td-lift)}
+.trip-receipt-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.trip-receipt-fare{display:grid;gap:3px;min-width:0}
+.trip-receipt-fare dl>div{display:grid;gap:2px}
+.trip-receipt-fare dt,.trip-receipt-fare>small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--td-muted)}
+.trip-receipt-fare dd,.trip-receipt-fare>b{font:800 32px/1.1 var(--font-head);letter-spacing:-.02em;color:var(--td-ink)}
+.trip-receipt-fare>span{font-size:12.5px;color:var(--td-muted)}
+.trip-receipt-badge{flex:none;display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:var(--td-accent);color:#fff;font-size:12px;font-weight:700}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-receipt-badge{color:#0c1f18}
+.trip-receipt-badge.is-active{background:#c2412d;color:#fff}
+.trip-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.trip-stats>div{display:grid;gap:3px;align-content:start;padding:10px 12px;border-radius:12px;background:var(--td-tile);border:1px solid var(--td-edge)}
+.trip-stats dt{font-size:11.5px;color:var(--td-muted);line-height:1.3}
+.trip-stats dd{font:800 15px/1.25 var(--font-head);color:var(--td-ink);overflow-wrap:anywhere}
+.trip-stats .is-gems dd{color:var(--td-gems)}
+
+/* Bus and time cards */
+.trip-details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.trip-details .trip-card{padding:14px 16px;border-radius:16px;background:var(--td-surface);border:1px solid var(--td-edge);box-shadow:var(--td-lift)}
+.trip-details h4{display:flex;align-items:center;gap:7px;margin:0 0 12px;font:800 13px var(--font-head);color:var(--td-ink)}
+.trip-details h4 svg{color:var(--td-accent)}
+.trip-details h4 span{margin-left:auto;padding:2px 9px;border-radius:999px;background:var(--td-soft);color:var(--td-muted);font-size:11.5px;font-weight:700}
+.trip-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.trip-facts>div{display:grid;gap:2px;min-width:0}
+.trip-facts>div.is-wide{grid-column:1/-1}
+.trip-facts dt{font-size:11.5px;color:var(--td-muted)}
+.trip-facts dd{font-size:14px;font-weight:700;color:var(--td-ink);overflow-wrap:anywhere}
+.trip-facts .is-wide dd{font-size:15px}
+.trip-facts .is-code dd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:.02em}
 
 .trip-timeline{list-style:none;margin:0;padding:0;display:grid}
 .trip-timeline li{position:relative;display:flex;align-items:center;gap:10px;min-height:32px;padding-left:26px;font-size:13.5px;color:var(--fg-34483b)}
@@ -807,9 +836,10 @@ html[data-theme="dark"] .board-blocked-icon,html[data-theme="night"] .board-bloc
 .trip-stops{display:grid;gap:6px;justify-items:start}
 .trip-link{border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--fg-19865e);cursor:pointer}
 .trip-link:hover{text-decoration:underline}
-.trip-details-actions{display:flex;gap:8px}
+.trip-details-actions{display:flex}
+.trip-details-actions .button{width:100%;height:46px;justify-content:center;border-radius:14px;gap:8px}
 .trip-list-hint{margin:10px 4px 0;font-size:12.5px;color:var(--fg-718078)}
-@media(max-width:900px){.trip-details-grid{grid-template-columns:1fr 1fr}.trip-details-grid section:last-child{grid-column:1/-1}}
+
 @media(max-width:600px){
   .trip-details{padding-left:0}
   .trip-details-grid{grid-template-columns:1fr}
@@ -883,9 +913,136 @@ html[data-theme="dark"] .board-blocked-icon,html[data-theme="night"] .board-bloc
   .trip-confirm-actions{grid-template-columns:1fr;gap:8px}
   .trip-confirm-actions .trip-confirm-yes{order:-1}
 }
-html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm{background:#1d2b26;color:#eef6f2;box-shadow:0 30px 70px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08)}
+/* Dark and night: the sheet is clearly lighter than the dimmed page behind it, with a bright top edge; the facts box
+   is a darker inset with its own edge. */
+html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm-backdrop{background:rgba(0,0,0,.66)}
+html[data-theme="dark"] .trip-confirm{--tc-sheet:#2a5243;--tc-facts:#163429;--tc-edge:rgba(127,240,194,.5)}
+html[data-theme="night"] .trip-confirm{--tc-sheet:#2f437c;--tc-facts:#18234a;--tc-edge:rgba(150,190,255,.55)}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm{background:var(--tc-sheet);color:#eef6f2;border-top:1.5px solid var(--tc-edge);
+  box-shadow:0 -10px 40px rgba(0,0,0,.6),0 0 0 1px var(--tc-edge)}
 html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm h2,html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm-facts dd{color:#eef6f2}
 html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm>p,html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm-facts dt{color:#a9bbb3}
-html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm-facts{background:#24352f;border-color:#2f443c}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm-facts{background:var(--tc-facts);border-color:var(--tc-edge)}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm-facts>div+div{border-top-color:var(--tc-edge)}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm-grip{background:rgba(255,255,255,.45)}
 html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm-icon{background:#e2563f26;color:#f07a66;outline:7px solid #e2563f14}
 @media(prefers-reduced-motion:reduce){.trip-confirm-backdrop,.trip-confirm{animation:none}}
+
+/* ---- Trip history: one card per trip, grouped under sticky day headings, with month chips and paging ---- */
+.trip-history{--trip-card:#fff;--trip-card-open:#eef4f0;--trip-edge:rgba(13,70,48,.16);--trip-edge-strong:rgba(13,70,48,.26);--trip-head:color-mix(in srgb,var(--au-base,#e6f2eb) 97%,#fff);--trip-head-ink:#13281f;--trip-head-muted:#4b5d54;--trip-chip:#fff;--trip-chip-on:#13281f;--trip-chip-on-ink:#fff;
+  display:grid;gap:18px;margin-top:4px}
+html[data-theme="dark"] .trip-history{--trip-card:#2a5444;--trip-card-open:#1c3c30;--trip-edge:rgba(127,240,194,.38);--trip-edge-strong:rgba(127,240,194,.6);--trip-accent:#4fd9a0;--trip-head-ink:#eef7f2;--trip-head-muted:#a9c7b9;--trip-chip:#1f3e32;--trip-chip-on:#7ff0c2;--trip-chip-on-ink:#0c1f18}
+html[data-theme="night"] .trip-history{--trip-card:#2e3f70;--trip-card-open:#212e57;--trip-edge:rgba(140,182,255,.4);--trip-edge-strong:rgba(140,182,255,.62);--trip-accent:#7cb8ff;--trip-head-ink:#eef3ff;--trip-head-muted:#aebde3;--trip-chip:#233158;--trip-chip-on:#9cd0ff;--trip-chip-on-ink:#0b1430}
+
+.trip-months{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.trip-months::-webkit-scrollbar{display:none}
+.trip-months-icon{flex:none;color:var(--trip-head-muted)}
+.trip-months button{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--trip-edge-strong);
+  background:var(--trip-chip);color:var(--trip-head-ink);font:600 13.5px var(--font-head);white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.trip-months button small{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--trip-head-ink) 9%,transparent);color:var(--trip-head-muted)}
+.trip-months button.is-on{background:var(--trip-chip-on);border-color:var(--trip-chip-on);color:var(--trip-chip-on-ink)}
+.trip-months button.is-on small{background:color-mix(in srgb,var(--trip-chip-on-ink) 16%,transparent);color:var(--trip-chip-on-ink)}
+.trip-months button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
+.trip-day{display:grid;gap:10px}
+.trip-day-head{display:flex;align-items:center;gap:10px;margin:6px 2px 0;padding:0}
+.trip-day-head span{flex:none;font:800 15.5px var(--font-head);color:var(--trip-head-ink);letter-spacing:-.005em}
+.trip-day-head::after{content:"";order:1;flex:1;height:1px;background:var(--trip-edge-strong)}
+.trip-day-head small{order:2;flex:none;font-size:12.5px;font-weight:600;color:var(--trip-head-muted);white-space:nowrap}
+.trip-day-list{display:grid;gap:10px}
+
+/* Each trip is its own card: solid surface, clear edge, small lift. */
+.trip-history .trip-row,.trip-history .trip-row:last-child{margin:0;padding:0 14px;border:1px solid var(--trip-edge);border-radius:16px;background:var(--trip-card);
+  box-shadow:0 1px 2px rgba(10,40,28,.06),0 4px 12px -6px rgba(10,40,28,.18);transition:border-color .15s,box-shadow .15s}
+.trip-history .trip-row:hover{border-color:var(--trip-edge-strong)}
+.trip-history .trip-row.is-open{margin:0;padding:0 14px;background:var(--trip-card-open);border-color:var(--trip-edge-strong)}
+.trip-history .trip-row.is-active{border-color:color-mix(in srgb,#c2412d 45%,var(--trip-edge))}
+.trip-history .trip-row-head{padding:14px 0}
+.trip-history .trip-row-head:hover{background:none}
+/* Dark and night: the card is clearly lighter than the page, with a bright edge, a deep shadow under it and a
+   coloured strip down its left side, so one trip never runs into the next or into the background. */
+html:is([data-theme="dark"],[data-theme="night"]) .trip-history .trip-row{border-width:1.5px;border-left:4px solid var(--trip-accent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 4px rgba(0,0,0,.45),0 10px 22px -10px rgba(0,0,0,.85)}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-history .trip-row.is-active{border-left-color:#f07a66}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-history .trip-row .trip-icon{background:rgba(0,0,0,.22)}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-history .trip-gems{color:#c9a8ff}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-history :is(.trip-route,.trips-page .trip-price .trip-fare){color:var(--trip-head-ink)}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-history :is(.trip-meta,.trip-bus){color:var(--trip-head-muted)}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-history .trip-foot{border-top-color:var(--trip-edge)}
+
+.trip-history{scroll-margin-top:84px}
+.trip-pager{display:grid;gap:10px;justify-items:center;padding-top:4px}
+.trip-pager-count{margin:0;font-size:12.5px;font-weight:600;color:var(--trip-head-muted)}
+.trip-pager-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.trip-pager-step{display:inline-flex;align-items:center;gap:4px;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--trip-edge-strong);
+  background:var(--trip-card);color:var(--trip-head-ink);font:700 14px var(--font-head);cursor:pointer;white-space:nowrap}
+.trip-pager-step:hover:not(:disabled){border-color:var(--green)}
+.trip-pager-step:disabled{opacity:.45;cursor:default}
+.trip-pager-pages{display:flex;align-items:center;gap:4px;min-width:0}
+.trip-pager-pages button{min-width:38px;height:38px;padding:0 8px;border-radius:10px;border:1px solid transparent;background:none;
+  color:var(--trip-head-ink);font:700 14px var(--font-head);font-variant-numeric:tabular-nums;cursor:pointer}
+.trip-pager-pages button:hover{border-color:var(--trip-edge-strong);background:var(--trip-card)}
+.trip-pager-pages button.is-on{background:var(--trip-chip-on);border-color:var(--trip-chip-on);color:var(--trip-chip-on-ink)}
+.trip-pager-gap{min-width:16px;text-align:center;color:var(--trip-head-muted)}
+:is(.trip-pager-step,.trip-pager-pages button):focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media(max-width:420px){.trip-pager-step{padding:0 10px}.trip-pager-pages button{min-width:34px;height:34px;padding:0 6px}}
+.trip-history .trip-list-hint{margin:0 4px;color:var(--trip-head-muted)}
+
+/* Phones: big shadows are off for smooth scrolling (app-feel.css); the cards keep a small one and their edge. */
+@media(max-width:760px){
+  html body .trip-history .trip-row:is(.trip-row){box-shadow:0 1px 3px rgba(10,40,28,.14)!important}
+  html body .trip-details :is(.trip-receipt,.trip-card):is(section){box-shadow:var(--td-lift)!important}
+  html:is([data-theme="dark"],[data-theme="night"]) body .trip-history .trip-row:is(.trip-row){box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 8px rgba(0,0,0,.55)!important}
+}
+@media(max-width:600px){
+  .trip-history .trip-row,.trip-history .trip-row:last-child,.trip-history .trip-row.is-open{padding:0 12px}
+  .trip-history .trip-row-head{padding:13px 0}
+}
+
+/* Trip details: the stops as a route line, with the got-on / got-off times on the right. */
+.trip-details .trip-timeline li{min-height:36px;color:var(--td-ink);font-size:14px}
+.trip-details .trip-timeline li::before{background:var(--td-surface);border-color:var(--td-edge)}
+.trip-details .trip-timeline li::after{background:var(--td-edge)}
+.trip-details .trip-timeline li.is-start::before,.trip-details .trip-timeline li.is-end::before{width:12px;height:12px;margin-top:-6px;left:5px;box-shadow:0 0 0 4px var(--td-accent-soft)}
+.trip-details .trip-timeline li.is-start::before{background:var(--td-accent);border-color:var(--td-accent)}
+.trip-details .trip-timeline li.is-end::before{background:#d64a33;border-color:#d64a33;box-shadow:0 0 0 4px rgba(214,74,51,.16)}
+.trip-details .trip-timeline li.is-end small{background:rgba(214,74,51,.12);color:#c2412d}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-details .trip-timeline li.is-end small{color:#ff9a87}
+.trip-details .trip-stops{justify-items:stretch}
+.trip-details .trip-stops>.trip-link{justify-self:start}
+.trip-details .trip-timeline li.is-start>span,.trip-details .trip-timeline li.is-end>span{color:var(--td-ink);font-weight:800}
+.trip-details .trip-timeline li:not(.is-start):not(.is-end)>span{color:var(--td-muted)}
+.trip-details .trip-timeline li small{background:var(--td-accent-soft);color:var(--td-accent)}
+.trip-details .trip-timeline time{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--td-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.trip-details .trip-link{color:var(--td-accent)}
+@media(max-width:600px){
+  .trip-details{gap:10px}
+  .trip-receipt{padding:14px}
+  .trip-receipt-fare dd,.trip-receipt-fare>b{font-size:28px}
+  .trip-stats{gap:6px}
+  .trip-stats>div{padding:9px 10px}
+  .trip-stats dd{font-size:14px}
+}
+
+/* "View details" on every trip card: a list-row link along the card's bottom edge, like "View receipt ›" in
+   ride and payment apps (the card itself still opens too). */
+.trip-toggle{--tt-accent:var(--green);--tt-soft:color-mix(in srgb,var(--green) 11%,transparent);--tt-ink:#13281f;--tt-muted:#6b7c74;--tt-edge:var(--trip-edge,rgba(13,70,48,.14));
+  display:flex;align-items:center;gap:12px;width:calc(100% + 28px);margin:0 -14px;padding:11px 14px;border:0;border-top:1px solid var(--tt-edge);
+  border-radius:0 0 15px 15px;background:transparent;text-align:left;cursor:pointer;transition:background .15s}
+.trip-toggle:hover{background:color-mix(in srgb,var(--tt-accent) 5%,transparent)}
+.trip-toggle:active{background:color-mix(in srgb,var(--tt-accent) 9%,transparent)}
+.trip-toggle:focus-visible{outline:2px solid var(--tt-accent);outline-offset:-2px}
+.trip-toggle-icon{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--tt-soft);color:var(--tt-accent)}
+.trip-toggle-text{flex:1;min-width:0;display:grid;gap:1px}
+.trip-toggle-text b{font:700 14px/1.3 var(--font-head);color:var(--tt-ink)}
+.trip-toggle-text small{font-size:12px;line-height:1.35;color:var(--tt-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trip-toggle-arrow{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--tt-edge);color:var(--tt-accent);transition:transform .2s,background .15s}
+.trip-toggle:hover .trip-toggle-arrow{background:var(--tt-soft)}
+.trip-toggle[aria-expanded="true"]{border-radius:0;margin-bottom:12px;border-bottom:1px solid var(--tt-edge)}
+.trip-toggle[aria-expanded="true"] .trip-toggle-arrow{transform:rotate(-90deg);background:var(--tt-accent);border-color:var(--tt-accent);color:#fff}
+.trip-history .trip-row .trip-chevron{display:none}
+html[data-theme="dark"] .trip-toggle{--tt-accent:#4fd9a0;--tt-soft:rgba(79,217,160,.14);--tt-ink:#eef7f2;--tt-muted:#a9c7b9}
+html[data-theme="night"] .trip-toggle{--tt-accent:#7cb8ff;--tt-soft:rgba(124,184,255,.14);--tt-ink:#eef3ff;--tt-muted:#aebde3}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-toggle[aria-expanded="true"] .trip-toggle-arrow{color:#0c1f18}
+@media(max-width:600px){.trip-toggle{width:calc(100% + 24px);margin:0 -12px;padding:10px 12px}.trip-toggle[aria-expanded="true"]{margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){.trip-toggle-arrow{transition:none}}

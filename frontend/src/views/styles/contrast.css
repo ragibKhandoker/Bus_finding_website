@@ -1,0 +1,97 @@
+/* Dark and night themes: every surface is a clear step away from what it sits on, across the whole app.
+
+   Before, the "white" card colour was overridden to the same shade as the panels (aurora.css), and the light green
+   tints and grey-green borders turned into near-black greys about as light as the panels, so a box inside a panel
+   (a timer, a dropdown, an info card, a dashed hint) all but vanished. Here the
+   themes get four distinct layers, each with a visible edge:
+
+     page  →  panel  →  tint (soft inset boxes, chips, icon tiles)  →  raised (cards, fields, the boxes inside panels)
+
+   It works by re-pointing the shared colour tokens (theme.css is generated, so it is not edited), plus a few rules for
+   form fields and buttons. Loaded last. The token lists were taken from theme.css: every light, low-saturation
+   grey-green border token and every light green tint background token (page backgrounds excluded). */
+
+html[data-theme="dark"]{
+  --cx-panel:#1f4134;--cx-tint:#285140;--cx-raised:#315e4c;--cx-well:#10261e;
+  --cx-edge:rgba(127,240,194,.24);--cx-edge-strong:rgba(127,240,194,.46);
+  --cx-ink:#eef7f2;--cx-muted:#b4cfc2;--cx-accent:#4fd9a0;--cx-btn:#e6f5ed;--cx-btn-ink:#0c2119;
+}
+html[data-theme="night"]{
+  --cx-panel:#21305c;--cx-tint:#2b3d71;--cx-raised:#344a83;--cx-well:#121b38;
+  --cx-edge:rgba(140,182,255,.26);--cx-edge-strong:rgba(150,190,255,.5);
+  --cx-ink:#eef3ff;--cx-muted:#b6c3e6;--cx-accent:#7cb8ff;--cx-btn:#e6eeff;--cx-btn-ink:#0d1531;
+}
+html:is([data-theme="dark"],[data-theme="night"]){
+  /* Panels and the glass surfaces */
+  --au-glass:var(--cx-panel);--au-glass-strong:var(--cx-raised);--au-glass-border:var(--cx-edge-strong);
+  /* "White" cards: a step lighter than the panel they sit on */
+  --bg-ffffff:var(--cx-raised);--surface:var(--cx-raised);
+  /* Light green tints: soft boxes, chips and icon tiles, between panel and raised */
+  --bg-d8efe2:var(--cx-tint);--bg-d9efe2:var(--cx-tint);--bg-dae7dd:var(--cx-tint);--bg-ddf2e5:var(--cx-tint);
+  --bg-dff1e4:var(--cx-tint);--bg-dff1e6:var(--cx-tint);--bg-e1f1e5:var(--cx-tint);--bg-e2e9e4:var(--cx-tint);
+  --bg-e2f1e6:var(--cx-tint);--bg-e2f3e8:var(--cx-tint);--bg-e2f4e9:var(--cx-tint);--bg-e3ebe6:var(--cx-tint);
+  --bg-e3f4ea:var(--cx-tint);--bg-e4ebe5:var(--cx-tint);--bg-e4f3e8:var(--cx-tint);--bg-e4f4e8:var(--cx-tint);
+  --bg-e5f4e9:var(--cx-tint);--bg-e6f4e9:var(--cx-tint);--bg-e8eee9:var(--cx-tint);--bg-e8f3ea:var(--cx-tint);
+  --bg-e8f4ea:var(--cx-tint);--bg-e8f4eb:var(--cx-tint);--bg-e9f4eb:var(--cx-tint);--bg-e9f5ec:var(--cx-tint);
+  --bg-eaf6ef:var(--cx-tint);--bg-ecf8f1:var(--cx-tint);--bg-edf2ee:var(--cx-tint);--bg-edf3ee:var(--cx-tint);
+  --bg-edf5ef:var(--cx-tint);--bg-edf6ef:var(--cx-tint);--bg-edf7ef:var(--cx-tint);--bg-eef2ec:var(--cx-tint);
+  --bg-eef2ef:var(--cx-tint);--bg-eef3f0:var(--cx-tint);--bg-eef4f0:var(--cx-tint);--bg-eef6f0:var(--cx-tint);
+  --bg-eef7f1:var(--cx-tint);--bg-eff2ef:var(--cx-tint);--bg-eff4ef:var(--cx-tint);--bg-eff5ef:var(--cx-tint);
+  --bg-eff6f0:var(--cx-tint);--bg-f0f4f0:var(--cx-tint);--bg-f0f5f0:var(--cx-tint);--bg-f0f5f1:var(--cx-tint);
+  --bg-f0f5f2:var(--cx-tint);--bg-f1f6f1:var(--cx-tint);--bg-f1f9f4:var(--cx-tint);--bg-f2f6f3:var(--cx-tint);
+  --bg-f2f7f4:var(--cx-tint);--bg-f3f6f4:var(--cx-tint);--bg-f4f7f5:var(--cx-tint);--bg-f4faf6:var(--cx-tint);
+  --bg-f6fbf7:var(--cx-tint);--bg-f6fbf8:var(--cx-tint);--bg-f7faf7:var(--cx-tint);--bg-f8faf7:var(--cx-tint);
+  /* Grey-green borders and divider lines: visible edges */
+  --bd-a9d3bc:var(--cx-edge-strong);--bd-b9cbc0:var(--cx-edge-strong);--bd-b9d8c6:var(--cx-edge-strong);
+  --bd-bfdcca:var(--cx-edge-strong);--bd-bfe3cd:var(--cx-edge-strong);--bd-c9d9cf:var(--cx-edge-strong);
+  --bd-cdd8d0:var(--cx-edge-strong);--bd-cfe0d5:var(--cx-edge-strong);--bd-cfe5d8:var(--cx-edge-strong);
+  --bd-d4ddd7:var(--cx-edge-strong);--bd-d5e2da:var(--cx-edge-strong);--bd-d5e6da:var(--cx-edge-strong);
+  --bd-d7eadb:var(--cx-edge-strong);--bd-d9e2dc:var(--cx-edge-strong);--bd-dbe5de:var(--cx-edge-strong);
+  --bd-dce8df:var(--cx-edge-strong);--bd-dfe8df:var(--cx-edge-strong);--bd-e0ece2:var(--cx-edge-strong);
+  --bd-e2e9e3:var(--cx-edge-strong);--bd-e2e9e4:var(--cx-edge-strong);--bd-e4eae6:var(--cx-edge-strong);
+  --bd-e4ebe5:var(--cx-edge-strong);--bd-e5ebe6:var(--cx-edge-strong);--bd-e5ece6:var(--cx-edge-strong);
+  --bd-e6ece7:var(--cx-edge-strong);--bd-e7d6c8:var(--cx-edge-strong);--bd-e7ece8:var(--cx-edge-strong);
+  --bd-e7ede8:var(--cx-edge-strong);--bd-e8ece8:var(--cx-edge-strong);--bd-e9ede9:var(--cx-edge-strong);
+  --bd-edf0ed:var(--cx-edge-strong);--bd-edf1ee:var(--cx-edge-strong);--bd-eef0ee:var(--cx-edge-strong);
+  --bd-eef1ee:var(--cx-edge-strong);--bd-eef2ef:var(--cx-edge-strong);
+}
+
+/* A panel inside a panel reads as a raised card, not as more of the same. */
+html:is([data-theme="dark"],[data-theme="night"]) :is(.panel,.dv-panel,.do-panel,.extra-panel) :is(.panel,.dv-panel,.do-panel,.suggestion){
+  background:var(--cx-raised)!important;border:1px solid var(--cx-edge-strong)!important;
+}
+
+/* Form fields and dropdowns (the boxed ones; a bare input inside its own styled box is left alone): a darker well
+   with a clear edge, so they never melt into the card behind them. */
+html:is([data-theme="dark"],[data-theme="night"]) :is(.select-menu-button,.auth-input,.field){
+  background:var(--cx-well)!important;border:1px solid var(--cx-edge-strong)!important;color:var(--cx-ink);
+}
+html:is([data-theme="dark"],[data-theme="night"]) :is(.select-menu.is-open .select-menu-button,.select-menu-button:focus-visible,.field:focus-within,.auth-input:focus-within){
+  border-color:var(--cx-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--cx-accent) 22%,transparent)!important;
+}
+
+/* Dark buttons were a dark gradient on a dark card: in these themes they are the bright, high-contrast button. */
+html:is([data-theme="dark"],[data-theme="night"]) .button-dark{
+  background:var(--cx-btn)!important;color:var(--cx-btn-ink)!important;border:1px solid var(--cx-btn)!important;
+  box-shadow:0 6px 16px -8px rgba(0,0,0,.6)!important;
+}
+html:is([data-theme="dark"],[data-theme="night"]) .button-dark:hover:not(:disabled){background:#fff!important}
+/* Outline buttons: an edge you can see. */
+html:is([data-theme="dark"],[data-theme="night"]) .button-outline{
+  border:1px solid var(--cx-edge-strong)!important;background:color-mix(in srgb,var(--cx-raised) 55%,transparent)!important;color:var(--cx-ink)!important;
+}
+html:is([data-theme="dark"],[data-theme="night"]) .button-outline:hover:not(:disabled){border-color:var(--cx-accent)!important}
+
+/* Surfaces that contrastGuard.js found too close in colour to what is behind them: a visible edge and a slightly
+   lighter fill (an inset shade, so the content and any gradient stay as they are). High specificity: phones turn
+   other shadows off (app-feel.css). */
+html:is([data-theme="dark"],[data-theme="night"]) body .cx-lift.cx-lift{
+  box-shadow:inset 0 0 0 999px rgba(255,255,255,.055),0 2px 8px -2px rgba(0,0,0,.45)!important;
+}
+
+/* Every component has an edge (all themes): contrastGuard.js marks each element with its own background and no
+   visible border of its own. An outline, drawn just inside the edge, so nothing moves; focus rings still win. */
+:root{--cx-line:rgba(13,70,48,.24)}
+html[data-theme="dark"]{--cx-line:rgba(127,240,194,.42)}
+html[data-theme="night"]{--cx-line:rgba(150,190,255,.46)}
+:is(.cx-edge,.cx-lift):not(:focus-visible){outline:1px solid var(--cx-line);outline-offset:-1px}

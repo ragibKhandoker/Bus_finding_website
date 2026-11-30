@@ -260,6 +260,19 @@ describe('Trip history details', () => {
     expect(screen.getByText('Fare paid')).toBeTruthy()
   })
 
+  it('opens and closes the details with the View details button', async () => {
+    const user = userEvent.setup()
+    render(<TripRow trip={finished} />)
+    const button = screen.getByRole('button', { name: /View details/ })
+    expect(screen.queryByText('Victor Paribahan')).toBeNull()
+    await user.click(button)
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    expect(button.textContent).toContain('Hide details')
+    expect(screen.getByText('Victor Paribahan')).toBeTruthy()
+    await user.click(button)
+    expect(screen.queryByText('Victor Paribahan')).toBeNull()
+  })
+
   it('shows how long the ride took on the summary line', () => {
     render(<TripRow trip={finished} />)
     expect(screen.getByRole('button', { name: /Jatrabari/ }).textContent).toContain('47 min')

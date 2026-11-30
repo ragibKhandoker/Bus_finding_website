@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowRight, BusFront, CheckCircle2, ChevronDown, Clock3, Gem, Lock, MapPin, Play, Receipt, Route, Square, Timer, TriangleAlert, X } from 'lucide-react'
+import { ArrowRight, BusFront, CheckCircle2, ChevronDown, ChevronRight, Clock3, Gem, Lock, MapPin, Play, ReceiptText, Route, Square, Timer, TriangleAlert, X } from 'lucide-react'
 import { apiRequest as request } from '../../models/api'
 import { formatDate, formatNumber, formatTime, t } from '../../models/i18n'
 import { errorText } from '../../models/messages'
@@ -265,7 +265,7 @@ export const tripDuration = (minutes) => {
 const STOPS_PREVIEW = 6
 
 // The stops of one ride as a vertical timeline: where they got on, each stop passed, where they got off.
-function StopsTimeline({ stops }) {
+function StopsTimeline({ stops, onAt, offAt }) {
   const [all, setAll] = useState(false)
   const long = stops.length > STOPS_PREVIEW
   // A long ride shows its first two and last two stops until expanded.
@@ -278,6 +278,8 @@ function StopsTimeline({ stops }) {
           <span>{t(stop.name)}</span>
           {stop.i === 0 && <small>{t('Got on')}</small>}
           {stop.i === stops.length - 1 && <small>{t('Got off')}</small>}
+          {stop.i === 0 && onAt && <time>{onAt}</time>}
+          {stop.i === stops.length - 1 && offAt && <time>{offAt}</time>}
         </li>)}
     </ol>
     {long && all && <button type="button" className="trip-link" onClick={() => setAll(false)}>{t('Show fewer stops')}</button>}
@@ -321,44 +323,62 @@ export function TripRow({ trip, onOpenRoute }) {
       </div>
       <ChevronDown size={17} className="trip-chevron" aria-hidden="true" />
     </button>
+    <button type="button" className="trip-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={detailsId}>
+      <span className="trip-toggle-icon" aria-hidden="true"><ReceiptText size={16} /></span>
+      <span className="trip-toggle-text">
+        <b>{open ? t('Hide details') : t('View details')}</b>
+        <small>{open ? t('Back to the summary') : t('Fare, bus, time and every stop')}</small>
+      </span>
+      <span className="trip-toggle-arrow" aria-hidden="true"><ChevronRight size={16} /></span>
+    </button>
 
     {open && <div className="trip-details" id={detailsId}>
+      {/* The receipt: what the ride cost, how the fare was worked out, and what it earned. */}
+      <section className="trip-receipt" aria-label={t('Fare & rewards')}>
+        <div className="trip-receipt-top">
+          <div className="trip-receipt-fare">
+            {active ? <><small>{t('Fare')}</small><b>—</b><span>{t('Worked out when the trip ends')}</span></>
+              : <dl><div><dt>{t('Fare paid')}</dt><dd>{money(trip.fare)}</dd></div></dl>}
+            {!active && trip.perKmFare ? <span>{t('{rate} per km · minimum {min}', { rate: money(trip.perKmFare), min: money(trip.baseFare || 0) })}</span> : null}
+          </div>
+          <span className={`trip-receipt-badge${active ? ' is-active' : ''}`}>
+            {active ? <><i className="trip-live-dot" aria-hidden="true" /> {t('On the bus')}</> : <><CheckCircle2 size={14} aria-hidden="true" /> {t('Paid')}</>}
+          </span>
+        </div>
+        <dl className="trip-stats">
+          {fact('Distance', km > 0 ? t('{km} km', { km: formatNumber(km, { maximumFractionDigits: 1 }) }) : null)}
+          {fact('Time on the bus', duration)}
+          {fact('Gems earned', trip.gemsEarned > 0 ? `+${formatNumber(trip.gemsEarned)}` : null, 'is-gems')}
+        </dl>
+      </section>
+
       <div className="trip-details-grid">
-        <section>
-          <h4><BusFront size={14} aria-hidden="true" /> {t('Bus')}</h4>
-          <dl>
-            {fact('Bus name', t(trip.busName || 'Public transit'))}
+        <section className="trip-card">
+          <h4><BusFront size={15} aria-hidden="true" /> {t('Bus')}</h4>
+          <dl className="trip-facts">
+            {fact('Bus name', t(trip.busName || 'Public transit'), 'is-wide')}
             {fact('Route number', trip.routeNumber)}
-            {fact('Vehicle', trip.busCode)}
+            {fact('Vehicle', trip.busCode, 'is-code')}
             {fact('Bus type', trip.busType && t(trip.busType.charAt(0).toUpperCase() + trip.busType.slice(1)))}
             {fact('Operator', trip.operator && t(trip.operator))}
           </dl>
         </section>
-        <section>
-          <h4><Clock3 size={14} aria-hidden="true" /> {t('Time')}</h4>
-          <dl>
-            {fact('Date', formatDate(started, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}
+        <section className="trip-card">
+          <h4><Clock3 size={15} aria-hidden="true" /> {t('Time')}</h4>
+          <dl className="trip-facts">
+            {fact('Date', formatDate(started, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 'is-wide')}
             {fact('Got on', formatTime(started))}
             {fact('Got off', trip.endedAt ? formatTime(trip.endedAt) : active ? t('Still on the bus') : null)}
-            {fact('Time on the bus', duration)}
-          </dl>
-        </section>
-        <section>
-          <h4><Receipt size={14} aria-hidden="true" /> {t('Fare & rewards')}</h4>
-          <dl>
-            {fact('Distance', km > 0 ? t('{km} km', { km: formatNumber(km, { maximumFractionDigits: 1 }) }) : null)}
-            {fact('Fare paid', active ? null : money(trip.fare), 'is-strong')}
-            {fact('Rate', trip.perKmFare ? t('{rate} per km · minimum {min}', { rate: money(trip.perKmFare), min: money(trip.baseFare || 0) }) : null)}
-            {fact('Gems earned', trip.gemsEarned > 0 ? `+${formatNumber(trip.gemsEarned)}` : null, 'is-gems')}
           </dl>
         </section>
       </div>
-      {stops.length > 1 && <section className="trip-details-stops">
-        <h4><MapPin size={14} aria-hidden="true" /> {t('Stops on this ride')} <span>{t('{count} stops', { count: stops.length })}</span></h4>
-        <StopsTimeline stops={stops} />
+
+      {stops.length > 1 && <section className="trip-card trip-details-stops">
+        <h4><MapPin size={15} aria-hidden="true" /> {t('Stops on this ride')} <span>{t('{count} stops', { count: stops.length })}</span></h4>
+        <StopsTimeline stops={stops} onAt={formatTime(started)} offAt={trip.endedAt ? formatTime(trip.endedAt) : null} />
       </section>}
       {onOpenRoute && trip.routeNumber && <div className="trip-details-actions">
-        <button type="button" className="button button-outline button-small" onClick={() => onOpenRoute(trip.routeNumber)}><Route size={14} /> {t('View this bus route')}</button>
+        <button type="button" className="button button-outline" onClick={() => onOpenRoute(trip.routeNumber)}><Route size={15} /> {t('View this bus route')} <ArrowRight size={14} aria-hidden="true" /></button>
       </div>}
     </div>}
   </article>
