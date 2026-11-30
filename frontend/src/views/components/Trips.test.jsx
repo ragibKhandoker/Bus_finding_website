@@ -4,6 +4,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ActiveTripPanel, TripRow, tripDuration, useBoardControls } from './Trips'
 import { formatClock } from '../../controllers/useTrips'
+import { announceTripChange } from '../../models/trips'
 
 const bus = {
   _id: 'bus1', busName: 'Victor Classic', runsBothWays: false,
@@ -76,9 +77,96 @@ describe('Time on the bus', () => {
     await user.click(await screen.findByRole('button', { name: 'Getting off at' }))
     await user.click(screen.getByRole('option', { name: 'Badda' }))
     await user.click(screen.getByRole('button', { name: /End trip/ }))
+    await user.click(screen.getByRole('button', { name: 'Yes, end trip' }))
     const done = await screen.findByRole('status')
     expect(done.textContent).toContain('Trip completed!')
     expect(within(done).getByText('Time on the bus').nextSibling.textContent).toContain('1 hr 5 min')
+  })
+
+  it('shows the next trip, with its clock and End trip, after the last one is completed', async () => {
+    const user = userEvent.setup()
+    let active = () => activeReply(new Date().toISOString())
+    routeFetch({
+      'GET /trip/active': () => active(),
+      'POST /individual-bus/v1/end-trip': () => reply(200, {
+        data: { _id: 't1', status: 'completed', busName: 'Victor Classic', source: 'Malibagh', destination: 'Badda', fare: 20, distance: 4.2, gemsEarned: 10, startedAt, endedAt: '2026-11-08T09:05:00Z', durationMinutes: 65 },
+        wallet: { gems: 120 }, gemsEarned: 10,
+      }),
+    })
+    render(<ActiveTripPanel token="tok" signedIn notify={vi.fn()} />)
+    await user.click(await screen.findByRole('button', { name: 'Getting off at' }))
+    await user.click(screen.getByRole('option', { name: 'Badda' }))
+    active = () => reply(200, { success: true, data: null })
+    await user.click(screen.getByRole('button', { name: /End trip/ }))
+    await user.click(screen.getByRole('button', { name: 'Yes, end trip' }))
+    expect((await screen.findByRole('status')).textContent).toContain('Trip completed!')
+
+    // Boarding again: the new trip takes the panel's place.
+    active = () => reply(200, {
+      success: true, serverTime: new Date().toISOString(), route: bus,
+      data: { _id: 't2', status: 'active', busName: 'Victor Classic', busCode: 'R-11-03', individualBusId: 'v1', busId: 'bus1', source: 'Malibagh', destination: '', startedAt: new Date().toISOString() },
+    })
+    act(() => { announceTripChange() })
+    expect(await screen.findByTestId('trip-timer')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /End trip/ })).toBeTruthy()
+    expect(screen.queryByText('Trip completed!')).toBeNull()
+  })
+
+  it('asks before ending, and a stray tap on End trip changes nothing', async () => {
+    const user = userEvent.setup()
+    routeFetch({ 'GET /trip/active': () => activeReply(new Date().toISOString()) })
+    render(<ActiveTripPanel token="tok" signedIn notify={vi.fn()} />)
+    await user.click(await screen.findByRole('button', { name: 'Getting off at' }))
+    await user.click(screen.getByRole('option', { name: 'Badda' }))
+    const ended = () => fetch.mock.calls.some(([url]) => String(url).includes('/end-trip'))
+
+    await user.click(screen.getByRole('button', { name: /End trip/ }))
+    const ask = screen.getByRole('alertdialog', { name: 'End this trip?' })
+    expect(ask.textContent).toContain('Badda')
+    expect(document.activeElement.textContent).toBe('Keep riding') // Enter keeps riding
+    await user.click(within(ask).getByRole('button', { name: 'Keep riding' }))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: /End trip/ }))
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(ended()).toBe(false)
+    expect(screen.getByTestId('trip-timer')).toBeTruthy()
+  })
+
+  it('asks for the stop before asking to confirm', async () => {
+    const user = userEvent.setup()
+    routeFetch({ 'GET /trip/active': () => activeReply(new Date().toISOString()) })
+    render(<ActiveTripPanel token="tok" signedIn notify={vi.fn()} />)
+    await user.click(await screen.findByRole('button', { name: /End trip/ }))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(screen.getByRole('alert').textContent).toBe('Choose the stop where you got off.')
+  })
+
+  it('stops the clock the moment End trip is tapped, and restarts it if ending fails', async () => {
+    let fail
+    routeFetch({
+      'GET /trip/active': () => activeReply(new Date().toISOString()),
+      'POST /individual-bus/v1/end-trip': () => new Promise((_, reject) => { fail = () => reject(new Error('Network down')) }),
+    })
+    const user = userEvent.setup()
+    render(<ActiveTripPanel token="tok" signedIn notify={vi.fn()} />)
+    await user.click(await screen.findByRole('button', { name: 'Getting off at' }))
+    await user.click(screen.getByRole('option', { name: 'Badda' }))
+    const timer = screen.getByTestId('trip-timer')
+
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+    vi.setSystemTime(Date.now())
+    act(() => { screen.getByRole('button', { name: /End trip/ }).click() })
+    act(() => { screen.getByRole('button', { name: 'Yes, end trip' }).click() })
+    const stopped = timer.textContent
+    act(() => { vi.advanceTimersByTime(5000) }) // the server is still answering
+    expect(timer.textContent).toBe(stopped)
+
+    await act(async () => { fail() })
+    act(() => { vi.advanceTimersByTime(2000) })
+    expect(timer.textContent).not.toBe(stopped)
+    vi.useRealTimers()
   })
 })
 

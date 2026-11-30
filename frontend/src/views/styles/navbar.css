@@ -146,3 +146,20 @@ html[data-theme="dark"] .topbar .more-nav-menu,html[data-theme="night"] .topbar 
   .topbar .nav-display-themes button.selected{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(15,45,32,.12),inset 0 0 0 1px var(--nb-border)}
   .topbar .nav-display-lang{justify-content:flex-start;padding:0 12px;border:1px solid var(--nb-border);background:var(--surface);color:var(--ink)}
 }
+
+/* Notification bell: a plain bell like in everyday apps (no boxed button), with a small red count badge on its
+   shoulder. Still a 40px tap target; only a soft circle shows on hover/press. */
+html .topbar .top-actions>.icon-button.notification-bell{
+  width:40px;height:40px;border:0!important;border-radius:50%;background:transparent!important;box-shadow:none!important;color:var(--ink);
+}
+html .topbar .top-actions>.icon-button.notification-bell svg{width:23px;height:23px;stroke-width:1.9}
+html .topbar .top-actions>.icon-button.notification-bell:hover,
+html .topbar .top-actions>.icon-button.notification-bell:active{background:color-mix(in srgb,var(--green) 12%,transparent)!important;color:var(--green)}
+html .topbar .top-actions>.icon-button.notification-bell:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+html .topbar .notification-bell .notification-badge{
+  top:3px;right:-1px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;border:2px solid #fff;outline:0;
+  background:#e5383b;color:#fff;font:700 10px/1 system-ui,-apple-system,"Segoe UI",Roboto,"Hind Siliguri",sans-serif;letter-spacing:-.02em;
+  box-shadow:none;
+}
+html:is([data-theme="dark"],[data-theme="night"]) .topbar .top-actions>.icon-button.notification-bell{color:var(--au-hd-ink)!important}
+html:is([data-theme="dark"],[data-theme="night"]) .topbar .notification-bell .notification-badge{border-color:var(--au-hd-bar)}

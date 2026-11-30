@@ -189,19 +189,41 @@ public class IndividualBusController(BusService buses) : ApiControllerBase
     public async Task<IActionResult> Board(Guid id, BoardRequest? request, [FromServices] TripService trips) =>
         Answer(await trips.BoardAsync(CurrentUserId, id, request?.BoardingStop, request?.DestinationStop));
 
-    // Ends the rider's active trip on this vehicle: saves the fare and credits the gems, once. Then the reward
-    // engine (F15) works out the trip's cashback, first-trip and referral rewards and membership from the fare the
-    // server just recorded; if that fails, the trip still ends and the background job gives the rewards later.
+    // Ends the rider's active trip on this vehicle: saves the fare and credits the gems, once, and answers right
+    // away. The reward engine (F15) then works out the trip's cashback, first-trip and referral rewards and
+    // membership in the background: it takes a dozen database round trips, which used to keep the rider waiting on
+    // "Ending trip…". If it fails, the background job (RewardEngine.CatchUpAsync) gives the rewards later.
     [HttpPost("{id:guid}/end-trip")]
     public async Task<IActionResult> EndTrip(Guid id, EndTripRequest? request, [FromServices] TripService trips)
     {
         var result = await trips.EndAsync(CurrentUserId, id, request?.Destination, request?.Source);
-        TripRewardOutcome? outcome = null;
-        if (result.Ok && result.Trip is not null && HttpContext.RequestServices.GetService<RewardEngine>() is { } rewards)
+        if (result.Ok && result.Trip is not null)
         {
-            outcome = await rewards.ProcessTripSafelyAsync(result.Trip.Id);
+            ProcessRewardsLater(result.Trip.Id);
         }
-        return Answer(result, outcome);
+        return Answer(result);
+    }
+
+    // Runs the reward engine for a completed trip in its own scope (the request's database context is gone by then).
+    private void ProcessRewardsLater(Guid tripId)
+    {
+        var scopes = HttpContext.RequestServices.GetRequiredService<IServiceScopeFactory>();
+        var logger = HttpContext.RequestServices.GetRequiredService<ILogger<IndividualBusController>>();
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await using var scope = scopes.CreateAsyncScope();
+                if (scope.ServiceProvider.GetService<RewardEngine>() is { } rewards)
+                {
+                    await rewards.ProcessTripSafelyAsync(tripId);
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Rewards for trip {TripId} were not processed now; the background job will retry.", tripId);
+            }
+        });
     }
 
     // Older routes with the vehicle id in the body, kept for existing clients.

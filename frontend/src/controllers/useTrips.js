@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiRequest as request } from '../models/api'
 import { errorText } from '../models/messages'
-import { TRIP_CHANGED_EVENT } from '../models/trips'
+import { TRIP_CHANGED_EVENT, TRIP_ENDING_EVENT } from '../models/trips'
 import { formatNumber } from '../models/i18n'
 
 // Runs load now and again whenever a trip is boarded or ended anywhere in the app.
@@ -31,16 +31,24 @@ export function useActiveTrip(token, signedIn) {
 }
 
 // Milliseconds since `since`, by the server's clock, updated every second. null while there is no start time.
+// Stops dead when End trip is tapped (TRIP_ENDING_EVENT), and starts again if ending the trip failed.
 export function useElapsed(since, clockOffset = 0) {
   const start = since ? Date.parse(since) : NaN
-  const read = useCallback(() => (Number.isFinite(start) ? Math.max(0, Date.now() + clockOffset - start) : null), [start, clockOffset])
+  const [stoppedAt, setStoppedAt] = useState(null)
+  const read = useCallback(() => (Number.isFinite(start) ? Math.max(0, (stoppedAt ?? Date.now()) + clockOffset - start) : null), [start, clockOffset, stoppedAt])
   const [elapsed, setElapsed] = useState(read)
+  useEffect(() => { setStoppedAt(null) }, [start]) // a new trip gets a running clock
+  useEffect(() => {
+    const onEnding = (e) => setStoppedAt(e.detail?.at ?? null)
+    window.addEventListener(TRIP_ENDING_EVENT, onEnding)
+    return () => window.removeEventListener(TRIP_ENDING_EVENT, onEnding)
+  }, [])
   useEffect(() => {
     setElapsed(read())
-    if (!Number.isFinite(start)) return
+    if (!Number.isFinite(start) || stoppedAt !== null) return
     const timer = window.setInterval(() => setElapsed(read()), 1000)
     return () => window.clearInterval(timer)
-  }, [read, start])
+  }, [read, start, stoppedAt])
   return elapsed
 }
 

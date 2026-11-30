@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react'
-import { ArrowRight, BusFront, CheckCircle2, ChevronDown, Clock3, Gem, Lock, MapPin, Play, Receipt, Route, Square, Timer, X } from 'lucide-react'
+import React, { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { ArrowRight, BusFront, CheckCircle2, ChevronDown, Clock3, Gem, Lock, MapPin, Play, Receipt, Route, Square, Timer, TriangleAlert, X } from 'lucide-react'
 import { apiRequest as request } from '../../models/api'
 import { formatDate, formatNumber, formatTime, t } from '../../models/i18n'
 import { errorText } from '../../models/messages'
-import { announceTripChange, destinationsFrom, stopsOf } from '../../models/trips'
+import { announceTripChange, announceTripEnding, destinationsFrom, stopsOf } from '../../models/trips'
 import { formatClock, useActiveTrip, useElapsed } from '../../controllers/useTrips'
 import { SelectMenu } from './AuthModal'
 import { LiveRide } from './LiveRide'
@@ -43,15 +44,28 @@ export function ActiveTripPanel({ token, signedIn, notify, onCompleted }) {
   const [destination, setDestination] = useState('')
   const [ending, setEnding] = useState(false)
   const [error, setError] = useState('')
+  const [confirming, setConfirming] = useState(false) // "Are you sure?" is open
   const [finished, setFinished] = useState(null) // { trip, wallet } of the trip just completed
 
   const stops = stopsOf(route)
   const choices = trip ? destinationsFrom(stops, trip.source, route?.runsBothWays) : []
   useEffect(() => { setDestination(trip?.destination || ''); setError('') }, [trip?._id, trip?.destination])
+  // A new trip replaces the "Trip completed!" card, or its clock and End trip button would stay hidden behind it.
+  useEffect(() => {
+    if (trip && finished && trip._id !== finished.trip._id) setFinished(null)
+  }, [trip, finished])
+
+  // End trip asks first, so a stray tap does not finish the ride; the stop is checked before asking.
+  const askToEnd = () => {
+    if (!destination) { setError(t('Choose the stop where you got off.')); return }
+    setError(''); setConfirming(true)
+  }
 
   const end = async () => {
+    setConfirming(false)
     if (!destination) { setError(t('Choose the stop where you got off.')); return }
     setEnding(true); setError('')
+    announceTripEnding(Date.now()) // the clock stops on the tap, not when the server answers
     try {
       const data = await request(`/individual-bus/${encodeURIComponent(trip.individualBusId)}/end-trip`, { token, method: 'POST', body: JSON.stringify({ destination }) })
       // The ride is over: the live map switches off, so it does not start by itself on the next trip.
@@ -60,7 +74,7 @@ export function ActiveTripPanel({ token, signedIn, notify, onCompleted }) {
       notify?.(t('Trip completed! You earned {gems} gems.', { gems: data.gemsEarned ?? data.data.gemsEarned }))
       announceTripChange()
       onCompleted?.(data)
-    } catch (e) { setError(errorText(e)) } finally { setEnding(false) }
+    } catch (e) { announceTripEnding(null); setError(errorText(e)) } finally { setEnding(false) }
   }
 
   if (finished) {
@@ -103,13 +117,45 @@ export function ActiveTripPanel({ token, signedIn, notify, onCompleted }) {
       <LiveRide route={route} source={trip.source} destination={destination || trip.destination} />
       <div className="trip-panel-end">
         <StopSelect label={t('Getting off at')} value={destination} stops={choices} onChange={setDestination} tone="end" />
-        <button type="button" className={`button button-dark${ending ? ' is-loading' : ''}`} onClick={end} disabled={ending} aria-busy={ending}>
+        <button type="button" className={`button button-dark${ending ? ' is-loading' : ''}`} onClick={askToEnd} disabled={ending} aria-busy={ending} aria-haspopup="dialog">
           {ending ? <><span className="button-spinner" aria-hidden="true" /> {t('Ending trip…')}</> : <><Square size={14} /> {t('End trip')}</>}
         </button>
       </div>
       {error && <div className="inline-error" role="alert">{error}</div>}
     </div>
+    {confirming && <EndTripConfirm stop={destination} elapsed={elapsed} busName={trip.busName} onConfirm={end} onCancel={() => setConfirming(false)} />}
   </section>
+}
+
+// "End this trip?": a bottom sheet on phones, a small dialog on wider screens. "Keep riding" has the focus, so
+// Enter or a second stray tap never ends the trip by mistake; Escape or a tap outside also keeps riding.
+function EndTripConfirm({ stop, elapsed, busName, onConfirm, onCancel }) {
+  const keep = useRef(null)
+  useEffect(() => {
+    keep.current?.focus()
+    const onKey = (e) => { if (e.key === 'Escape') onCancel() }
+    document.addEventListener('keydown', onKey)
+    const scroll = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = scroll }
+  }, [onCancel])
+  return createPortal(<div className="trip-confirm-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
+    <div className="trip-confirm" role="alertdialog" aria-modal="true" aria-labelledby="trip-confirm-title" aria-describedby="trip-confirm-text">
+      <span className="trip-confirm-grip" aria-hidden="true" />
+      <span className="trip-confirm-icon" aria-hidden="true"><TriangleAlert size={24} /></span>
+      <h2 id="trip-confirm-title">{t('End this trip?')}</h2>
+      <p id="trip-confirm-text">{t('Make sure you have reached your stop. Once ended, the fare is charged and the trip cannot be restarted.')}</p>
+      <dl className="trip-confirm-facts">
+        <div><dt>{t('Bus')}</dt><dd>{t(busName)}</dd></div>
+        <div><dt>{t('Getting off at')}</dt><dd>{t(stop)}</dd></div>
+        {elapsed !== null && <div><dt>{t('Time on the bus')}</dt><dd>{tripDuration(elapsed / 60000)}</dd></div>}
+      </dl>
+      <div className="trip-confirm-actions">
+        <button type="button" ref={keep} className="button button-outline" onClick={onCancel}>{t('Keep riding')}</button>
+        <button type="button" className="button trip-confirm-yes" onClick={onConfirm}><Square size={14} /> {t('Yes, end trip')}</button>
+      </div>
+    </div>
+  </div>, document.body)
 }
 
 // Boarding from a bus search result: a Board button and the small form it opens (which vehicle, where you get on,

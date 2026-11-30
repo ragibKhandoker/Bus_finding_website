@@ -854,3 +854,38 @@ html[data-theme="dark"] .board-blocked-icon,html[data-theme="night"] .board-bloc
 .hp-photo-driver figcaption,.hp-photo-city figcaption{left:10px;bottom:10px;font-size:11.5px;padding:5px 10px}
 @media(max-width:1024px){.hp-photo-fleet{left:0}.hp-photo-city{right:0}}
 @media(max-width:700px){.hp-photo-fleet{bottom:48px;border-radius:20px}.hp-photo-driver,.hp-photo-city{width:48%;border-width:4px;border-radius:16px}.hp-photo-fleet figcaption{right:10px;top:10px;font-size:11.5px}.hp-photo-driver figcaption,.hp-photo-city figcaption{font-size:10.5px;padding:4px 8px;left:6px;bottom:6px}}
+
+/* ---- End trip: "Are you sure?" — a bottom sheet on phones, a centred dialog on wider screens ---- */
+.trip-confirm-backdrop{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(8,28,20,.55);animation:trip-confirm-fade .18s ease-out}
+.trip-confirm{position:relative;width:min(400px,100%);display:grid;justify-items:center;gap:10px;padding:26px 22px 20px;text-align:center;
+  border-radius:22px;background:#fff;color:#13281f;box-shadow:0 30px 70px -20px rgba(0,0,0,.55),0 0 0 1px rgba(10,40,28,.08);animation:trip-confirm-pop .22s cubic-bezier(.2,.9,.3,1.1)}
+.trip-confirm-grip{display:none}
+.trip-confirm-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fdecea;color:#c2412d;outline:7px solid #fdecea80}
+.trip-confirm h2{margin:6px 0 0;font:800 21px/1.25 var(--font-head);letter-spacing:-.01em;color:#13281f}
+.trip-confirm>p{margin:0;max-width:330px;font-size:14px;line-height:1.5;color:#5a6b63}
+.trip-confirm-facts{width:100%;display:grid;gap:0;margin:6px 0 4px;padding:4px 14px;border-radius:14px;background:#f3f7f4;border:1px solid #e2ebe5}
+.trip-confirm-facts>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0}
+.trip-confirm-facts>div+div{border-top:1px dashed #d9e3dc}
+.trip-confirm-facts dt{font-size:13px;color:#6b7c74}
+.trip-confirm-facts dd{margin:0;font-size:14px;font-weight:700;color:#13281f;text-align:right;overflow-wrap:anywhere}
+.trip-confirm-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.trip-confirm-actions .button{height:48px;justify-content:center;border-radius:14px;font-size:15px}
+.trip-confirm .trip-confirm-yes{background:#c2412d;border:1px solid #c2412d;color:#fff;gap:7px}
+.trip-confirm .trip-confirm-yes:hover{background:#a93524;border-color:#a93524}
+.trip-confirm .trip-confirm-yes:focus-visible,.trip-confirm .button-outline:focus-visible{outline:3px solid #19865e55;outline-offset:2px}
+@keyframes trip-confirm-fade{from{opacity:0}}
+@keyframes trip-confirm-pop{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes trip-confirm-up{from{transform:translateY(100%)}}
+@media(max-width:560px){
+  .trip-confirm-backdrop{place-items:end stretch;padding:0}
+  .trip-confirm{width:100%;border-radius:24px 24px 0 0;padding:12px 18px calc(18px + env(safe-area-inset-bottom));animation:trip-confirm-up .26s cubic-bezier(.2,.9,.3,1)}
+  .trip-confirm-grip{display:block;width:40px;height:5px;border-radius:3px;background:#d5ded8;margin-bottom:8px}
+  .trip-confirm-actions{grid-template-columns:1fr;gap:8px}
+  .trip-confirm-actions .trip-confirm-yes{order:-1}
+}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm{background:#1d2b26;color:#eef6f2;box-shadow:0 30px 70px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08)}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm h2,html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm-facts dd{color:#eef6f2}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm>p,html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm-facts dt{color:#a9bbb3}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm-facts{background:#24352f;border-color:#2f443c}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-confirm-icon{background:#e2563f26;color:#f07a66;outline:7px solid #e2563f14}
+@media(prefers-reduced-motion:reduce){.trip-confirm-backdrop,.trip-confirm{animation:none}}
