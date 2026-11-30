@@ -233,3 +233,11 @@ html body .bus-result .bus-title{display:grid;grid-template-columns:minmax(0,max
 html body .bus-result .bus-title>h3{grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body .bus-result .bus-title>.route-badge:not(.return-badge){grid-column:2;white-space:nowrap}
 html body .bus-result .bus-title>.return-badge{grid-row:2;grid-column:1/-1;justify-self:start;white-space:nowrap}
+
+/* Website: route map stays beside the bus list while it scrolls, so the right column is never empty */
+@media(min-width:981px){
+  html body .bus-page .results-with-map>.results-map:not(.is-full){position:sticky;top:88px;display:flex;flex-direction:column;max-height:calc(100vh - 108px);padding:14px;border:1px solid var(--bd-e2e9e4);border-radius:22px;background:var(--surface);box-shadow:0 18px 40px -28px rgba(0,0,0,.45)}
+  html body .bus-page .results-with-map>.results-map:not(.is-full) .gmap{flex:1 1 auto;height:auto;min-height:340px}
+  html body .bus-page .results-with-map>.results-map:not(.is-full) :is(.gmap-legend,.gmap-note){flex:none;margin:12px 2px 0}
+  html body .bus-page .results-with-map>.results-map:not(.is-full){height:calc(100vh - 108px)}
+}
