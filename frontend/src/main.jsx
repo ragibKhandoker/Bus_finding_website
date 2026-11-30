@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from 'react'
+import React, { Suspense, lazy, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 // The first screen's stylesheets; the rest follow once it is drawn (views/styles/fullStyles.js).
 import './views/styles/critical.js'
@@ -6,7 +6,8 @@ import { loadFullStyles } from './views/styles/fullStyles'
 import { whenPageShown } from './models/pageShown'
 import { App } from './views/App'
 import { PageErrorBoundary } from './views/components/PageErrorBoundary'
-import { NativeControlsEnhancer } from './views/components/NativeControlsEnhancer'
+// Styled pop-ups for native date and select fields: not needed for the first screen, so it downloads afterwards.
+const NativeControlsEnhancer = lazy(() => import('./views/components/NativeControlsEnhancer').then((module) => ({ default: module.NativeControlsEnhancer })))
 import { CursorTrail } from './views/components/CursorTrail'
 import { getLang, loadBangla } from './models/i18n'
 import { startContrastGuard } from './views/contrastGuard'
@@ -38,7 +39,7 @@ function render() {
   performance.mark?.('sc:render')
   // The outer boundary covers the header and footer too, so nothing can leave a blank white screen.
   createRoot(document.getElementById('root')).render(<React.StrictMode>
-    <PageErrorBoundary onHome={() => window.location.assign('/')}><App /><NativeControlsEnhancer /><CursorTrail /></PageErrorBoundary>
+    <PageErrorBoundary onHome={() => window.location.assign('/')}><App /><Suspense fallback={null}><NativeControlsEnhancer /></Suspense><CursorTrail /></PageErrorBoundary>
     <SplashRemover />
   </React.StrictMode>)
   // Start at the top once the app has drawn, in case anything moved the page while it loaded.

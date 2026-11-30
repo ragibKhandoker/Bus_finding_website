@@ -3,8 +3,8 @@ import { Radio, ArrowRight, BadgeCheck, Bell, BusFront, ChevronDown, CircleHelp,
 import { useUnreadCount } from '../controllers/useUnreadCount'
 import { ADMIN_FOCUS_EVENT, useAdminAlerts } from '../controllers/useAdminAlerts'
 import { AdminAlert } from './components/AdminAlert'
-import { NotificationBell, NotificationsPage } from './pages/Notifications'
-import { ForcePasswordModal, RESET_STORAGE_KEY, SupportPage } from './pages/Support'
+import { NotificationBell } from './components/NotificationBell'
+import { RESET_STORAGE_KEY } from '../models/passwordReset'
 import { UNAUTHORIZED_EVENT, apiRequest as request, isTokenExpired, tokenExpiry } from '../models/api'
 import { formatNumber, getLang, loadBangla, setLang, t } from '../models/i18n'
 import { loadFullStyles } from './styles/fullStyles'
@@ -13,12 +13,10 @@ import { continueLastSession, endSession, forgetLastSession, loadSession, saveSe
 import { ADMIN_FOCUS_KEY, NAVIGATE_EVENT, PAGE_LOADER_MS, PAGE_LOADER_NAMES, PAGE_PATHS, DRIVER_CONSOLE_PAGES, busPath, currentUrl, driverApplicationPath, driverTripPath, historyIndex, pageFromPath, paramFromPath, pushEntry, replaceEntry, ridePath } from '../controllers/router'
 import { THEME_OPTIONS, ThemeMenu } from './components/common'
 import { HomePage } from './pages/HomePage'
-import { AuthModal } from './components/AuthModal'
 import { PageErrorBoundary } from './components/PageErrorBoundary'
 import { Toaster, useToasts } from './components/Toaster'
 import { UpdateBanner } from './components/UpdateBanner'
 import { clearPersistentState } from '../controllers/usePersistentState'
-import { stopLiveShare } from '../models/liveLocation'
 import { captureReferralFromUrl } from '../models/promotions'
 import { useHeaderShadow, useRevealOnScroll } from '../controllers/useRevealOnScroll'
 // Last, so its motion layers on top of every page's own stylesheet.
@@ -30,6 +28,11 @@ import { useHeaderShadow, useRevealOnScroll } from '../controllers/useRevealOnSc
 // A page also waits for the full set of stylesheets (the first screen starts with only the ones it needs).
 const lazyPage = (load, name) => lazy(() => Promise.all([load(), loadFullStyles()]).then(([module]) => ({ default: module[name] })))
 const MapPage = lazyPage(() => import('./pages/MorePages'), 'MapPage')
+const NotificationsPage = lazyPage(() => import('./pages/Notifications'), 'NotificationsPage')
+const SupportPage = lazyPage(() => import('./pages/Support'), 'SupportPage')
+// Dialogs that only some visitors ever open: downloaded when they are first needed, not with the first screen.
+const AuthModal = lazy(() => import('./components/AuthModal').then((module) => ({ default: module.AuthModal })))
+const ForcePasswordModal = lazy(() => import('./pages/Support').then((module) => ({ default: module.ForcePasswordModal })))
 const GpayPage = lazyPage(() => import('./pages/Gpay'), 'GpayPage')
 const VerificationPage = lazyPage(() => import('./pages/Verification'), 'VerificationPage')
 const OffersPage = lazyPage(() => import('./pages/Offers'), 'OffersPage')
@@ -202,7 +205,7 @@ export function App() {
   // skipped when the server already rejected the token, and when this tab only borrowed another tab's session.
   const signOut = useCallback((message = t('You have been signed out.'), { revoke = true } = {}) => {
     // A driver sharing their location stops when they sign out (sent before the token is dropped).
-    stopLiveShare()
+    import('../models/liveLocation').then((module) => module.stopLiveShare()).catch(() => { /* nothing was being shared */ })
     const { token: current, owned } = endSession()
     // Work kept on pages (searches, drafts, forms) belongs to this account; the next person on this tab starts clean.
     clearPersistentState()
@@ -460,6 +463,7 @@ export function App() {
       <Toaster toasts={toasts} onDismiss={dismissToast} onRemove={removeToast} />
       <UpdateBanner />
       {isAdmin && <AdminAlert alert={adminAlert} onView={openAdminAlert} onClose={dismissAdminAlert} />}
+      <Suspense fallback={null}>
       {authMode && <AuthModal mode={authMode} onMode={setAuthMode} onClose={() => setAuthMode('')} onContinue={continueAs}
         onRegister={() => { setAuthMode(''); navigate('Register') }} onSuccess={(nextUser, nextToken, { admin = false, password = '' } = {}) => {
         // Signing in here changes only this tab; other tabs keep their own account.
@@ -484,6 +488,7 @@ export function App() {
           try { localStorage.removeItem(RESET_STORAGE_KEY) } catch { /* nothing saved */ }
           notify(t('Your new password is saved. Welcome back!'))
         }} />}
+      </Suspense>
     </div>
   )
 }

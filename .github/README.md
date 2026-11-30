@@ -152,18 +152,29 @@ These changes raised that:
   page is shown, and the cursor trail's canvas is only made when the mouse moves.
 - **The finished page is the first thing drawn.** The splash screen now only appears on slow loads (after 1.2 s),
   and the home hero no longer slides in.
+- **Dialogs and rarely used pages on demand.** The sign-in dialog, the forced password change, the Support and
+  Notifications pages, live-location sharing and the styled date/select pop-ups load when first needed (the bell in
+  the top bar is its own small file). Main JavaScript: 326 → 250 KB (gzip 99.6 → 78.3 KB).
 
 Lighthouse scores move between runs. On this version, desktop performance measured 93–100 in most runs (median
 about 97; the first run after a deploy, with cold caches, can be lower) and mobile 62–94. The reports above are
 single runs. Mobile performance swings the most, because a phone's slower processor
 magnifies the browser's one-off graphics work on the first frame.
 
+**Measured locally on 30 Nov 2026** (production build, Lighthouse 12.6, three runs each): mobile 78–92 and desktop
+82–99, with Accessibility, Best Practices and SEO at 100. Total Blocking Time varied from 18 to 554 ms between runs of
+the same build because the machine was also running an Android emulator, so measure on a quiet machine or with
+PageSpeed Insights. On mobile the first paint (about 2.2 s) is now held back by the first screen's stylesheet:
+235 KB (49 KB gzip), of which about 73 % is not used on the home page. Splitting the CSS per page is the next step
+towards a mobile score near 100. (A build-time pre-rendered home page was tried and dropped: it painted earlier, but
+React's redraw then counted as blocking time and the score went down.)
+
 ## Features
 
 | Area | What users can do |
 | --- | --- |
 | **Bus search & routes** | Search buses by stop or name, browse every Dhaka route, see stops, fares and occupancy |
-| **Trips** | Board a bus, track the active trip, see trip history |
+| **Trips** | Board a bus and watch the live trip clock; End trip asks *"End this trip?"* first (bus, stop and time shown), and the clock stops the moment it is tapped. Trip history shows one card per trip, grouped under day headings (Today, Yesterday, …) with each day's count and spend, month chips to jump to any month, and 10 trips per page with Newer / Older and page numbers. Each card's **View details** opens a ride receipt: fare and rate, distance / time / gems, bus, times and every stop ridden |
 | **Map & fares** | Find stops on the map and estimate distance-based fares |
 | **Ride share** | Post a shared ride, browse open rides, send and approve join requests (with gender preference) |
 | **Wallet & GPay** | Wallet balance and gems, in-app GPay balance with PIN, recharge and fare payment |
@@ -177,7 +188,7 @@ magnifies the browser's one-off graphics work on the first frame.
 | **Travel preferences** | Save several journeys (Home → University, Home → Office…) with the usual bus, time, days, bus type and purpose; view, edit and delete each one |
 | **Route & stop suggestions** | Suggest a missing route or stop, or report wrong information; follow, edit or delete it while pending. Admins see what approving would change and approve (updating the official routes and stops in one transaction) or reject with a reason |
 | **Admin** | Manage users, answer password requests, reply to user messages, review verification requests and route & stop suggestions, upload real photos of each route's bus |
-| **Experience** | Light, dark and night themes; English and Bangla; works on phones and desktops |
+| **Experience** | Light, dark and night themes; English and Bangla; works on phones and desktops. Every card, box, field and button has a visible edge, and in the dark and night themes each surface is a clear step lighter or darker than what it sits on. Pop-up messages look like a phone's own notification banners |
 | **Phone layout** | On phones the site behaves like an app: a bottom tab bar (Commute, Payments, Community), a menu with theme and language, swipeable photos, compact forms and smooth scrolling without rubber-band pull |
 
 > GPay is in-app stored value only — no real payment gateway is connected. SOS is an in-app alert and
@@ -389,8 +400,9 @@ with the link can use your local site and API while it runs, so keep the link to
 
 ## Tests
 
-383 frontend tests in 48 files (Vitest + Testing Library) and 582 backend tests (xUnit, including integration tests
-against PostgreSQL).
+399 frontend tests in 50 files (Vitest + Testing Library) and 582 backend tests (xUnit, including integration tests
+against PostgreSQL). A few frontend tests walk through several pages; on a heavily loaded machine (an emulator and
+browsers running) they can time out in a full run and pass when run on their own.
 
 ```sh
 # Frontend (Vitest)
@@ -533,6 +545,15 @@ Browsers only give GPS on secure pages: `http://localhost` works for development
   `frontend/src/views/styles/index.js` and in `full.css` (same place in the list), and also in `critical.js` if the
   home page or app shell needs it. The order matters: the theme overrides in `aurora.css` and `app-feel.css` come
   after the page styles.
+- **Dark and night contrast:** `contrast.css` (loaded last) gives the dark themes four distinct layers — page, panel,
+  tint, raised — by re-pointing the shared colour tokens (`theme.css` is generated, so it is not edited), and makes
+  boxed fields and dark buttons stand out. `src/views/contrastGuard.js` then checks the page as it is drawn: every
+  element with its own background and no visible border gets a thin edge (`cx-edge`, all themes), and in the dark
+  themes one too close in colour to what is behind it also gets a lighter fill (`cx-lift`). New content (pages,
+  dialogs, menus) is checked as it appears. Add the class `cx-noedge` to an element that should not get an edge.
+- **Ending a trip** answers as soon as the trip, fare and gems are saved; the reward engine (cashback, first-trip and
+  referral rewards, membership) runs right after in the background, and the catch-up job gives any reward that
+  failed. With a far-away database (each query a few hundred ms) this removes about 20 queries from the wait.
 - **Performance:** check the live home page with Lighthouse (Chrome DevTools → Lighthouse) after visual changes. Things
   that cost the most were full-screen animations or filters, work done during the first render, and anything
   downloaded before the first screen that it does not need.

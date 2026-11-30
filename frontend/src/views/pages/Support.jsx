@@ -16,7 +16,8 @@ export { usePolling } from '../../controllers/usePolling'
 export const MAX_SUPPORT_LENGTH = 2000
 
 // The browser keeps the waiting request here; the secret is the only way to read the temporary password.
-export const RESET_STORAGE_KEY = 'sc_password_request'
+import { RESET_STORAGE_KEY } from '../../models/passwordReset'
+export { RESET_STORAGE_KEY }
 
 export const errorText = (error) => t(error?.message || 'Something went wrong. Please try again.')
 

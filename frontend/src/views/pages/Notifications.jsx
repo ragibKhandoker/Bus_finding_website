@@ -20,15 +20,7 @@ export { useUnreadCount } from '../../controllers/useUnreadCount'
 
 export const idOf = (item) => String(item?._id || item?.id || '')
 
-export const badgeText = (count) => count > 99 ? '99+' : formatNumber(count)
-
-export function NotificationBell({ count, onOpen }) {
-  const label = count ? t('Notifications, {count} unread', { count }) : t('Notifications')
-  return <button type="button" className="icon-button notification-bell" onClick={onOpen} title={label} aria-label={label}>
-    <Bell size={18} aria-hidden="true" />
-    {count > 0 && <span className="notification-badge" data-testid="unread-badge">{badgeText(count)}</span>}
-  </button>
-}
+export { NotificationBell, badgeText } from '../components/NotificationBell'
 
 // Opens a page inside the app (e.g. "/friends") as normal navigation: one new history entry, so Back returns here.
 export const openInApp = openPath
