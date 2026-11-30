@@ -785,8 +785,8 @@ html[data-theme="dark"] .board-blocked-icon,html[data-theme="night"] .board-bloc
 .trip-details{--td-surface:#fff;--td-soft:#f2f7f4;--td-tile:#f4f9f6;--td-edge:rgba(13,70,48,.18);--td-lift:0 1px 2px rgba(10,40,28,.08),0 4px 10px -6px rgba(10,40,28,.2);--td-ink:#13281f;--td-muted:#64766d;--td-accent:#17915f;--td-accent-soft:#e3f4ea;--td-gems:#7a4fc0;
   display:grid;gap:12px;padding:2px 0 16px;animation:trip-open .2s ease-out}
 @keyframes trip-open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-html[data-theme="dark"] .trip-details{--td-surface:#326b56;--td-soft:#173a2e;--td-tile:#1a4033;--td-edge:rgba(127,240,194,.45);--td-lift:0 2px 6px rgba(0,0,0,.45);--td-ink:#eef7f2;--td-muted:#a9c7b9;--td-accent:#4fd9a0;--td-accent-soft:rgba(79,217,160,.16);--td-gems:#c9a8ff}
-html[data-theme="night"] .trip-details{--td-surface:#3b4f8c;--td-soft:#1c2747;--td-tile:#1f2b50;--td-edge:rgba(150,190,255,.48);--td-lift:0 2px 6px rgba(0,0,0,.45);--td-ink:#eef3ff;--td-muted:#aebde3;--td-accent:#7cb8ff;--td-accent-soft:rgba(124,184,255,.16);--td-gems:#c9a8ff}
+html[data-theme="dark"] .trip-details{--td-surface:#2b5e4b;--td-soft:#123227;--td-tile:#15392d;--td-edge:rgba(127,240,194,.5);--td-lift:0 2px 6px rgba(0,0,0,.45);--td-ink:#ffffff;--td-muted:#dcece4;--td-accent:#4fd9a0;--td-accent-soft:rgba(79,217,160,.16);--td-gems:#c9a8ff}
+html[data-theme="night"] .trip-details{--td-surface:#34467e;--td-soft:#18213f;--td-tile:#1b2547;--td-edge:rgba(150,190,255,.52);--td-lift:0 2px 6px rgba(0,0,0,.45);--td-ink:#ffffff;--td-muted:#dde5fb;--td-accent:#7cb8ff;--td-accent-soft:rgba(124,184,255,.16);--td-gems:#c9a8ff}
 
 .trip-details dl{margin:0}
 .trip-details dd{margin:0}
@@ -1046,3 +1046,23 @@ html[data-theme="night"] .trip-toggle{--tt-accent:#7cb8ff;--tt-soft:rgba(124,184
 html:is([data-theme="dark"],[data-theme="night"]) .trip-toggle[aria-expanded="true"] .trip-toggle-arrow{color:#0c1f18}
 @media(max-width:600px){.trip-toggle{width:calc(100% + 24px);margin:0 -12px;padding:10px 12px}.trip-toggle[aria-expanded="true"]{margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){.trip-toggle-arrow{transition:none}}
+
+/* Dark and night: the "Got on" / "Got off" tags are solid with dark text, and the receipt's top tint stays light, so
+   every word on the trip details reads clearly against its card. */
+html:is([data-theme="dark"],[data-theme="night"]) .trip-details .trip-timeline li small{background:var(--td-accent);color:#0b1a14;font-weight:800}
+html[data-theme="night"] .trip-details .trip-timeline li small{color:#0a1633}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-details .trip-timeline li.is-end small{background:#ff9a87;color:#2b0904}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-receipt{background:linear-gradient(160deg,color-mix(in srgb,var(--td-accent) 10%,var(--td-surface)),var(--td-surface) 70%)}
+html:is([data-theme="dark"],[data-theme="night"]) .trip-details h4 span{color:var(--td-ink);border:1px solid var(--td-edge)}
+
+/* Website only (wide screens): each day's trips sit in a grid of cards instead of one long full-width list. Cards in
+   a row share a height with "View details" kept at the bottom; an opened trip spans the whole row so its details have
+   room. Phones and the mobile app (900px and below) keep the single list unchanged. */
+@media(min-width:901px){
+  .trip-history .trip-day-list{grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px;align-items:stretch}
+  .trip-history .trip-day-list>.trip-row{display:flex;flex-direction:column;min-width:0}
+  .trip-history .trip-day-list>.trip-row>.trip-toggle{margin-top:auto}
+  .trip-history .trip-day-list>.trip-row.is-open{grid-column:1/-1}
+  .trip-history .trip-day-list>.trip-row:not(.is-open){transition:border-color .15s,box-shadow .15s,transform .15s}
+  .trip-history .trip-day-list>.trip-row:not(.is-open):hover{transform:translateY(-2px)}
+}

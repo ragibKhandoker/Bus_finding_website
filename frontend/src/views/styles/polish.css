@@ -67,6 +67,14 @@ html:is([data-theme="dark"],[data-theme="night"]) .toast-close:hover{background:
 html:is([data-theme="dark"],[data-theme="night"]) .toast-card.is-success{--toast-accent:#2fae78}
 html:is([data-theme="dark"],[data-theme="night"]) .toast-card.is-info{--toast-accent:#4a8fdc}
 html:is([data-theme="dark"],[data-theme="night"]) .toast-card.is-error{--toast-accent:#e2563f}
+/* Night is the blue theme: its banners are navy and a success is blue, matching the rest of the theme (dark stays
+   green). Info moves to violet so it still looks different from a success. */
+html[data-theme="night"] body .toast-stack .toast-card{background:#1b2547!important;color:#eef3ff}
+html[data-theme="night"] .toast-message{color:#eef3ff}
+html[data-theme="night"] .toast-close{color:#aebde3}
+html[data-theme="night"] .toast-card.is-success{--toast-accent:#60a5fa}
+html[data-theme="night"] .toast-card.is-info{--toast-accent:#a78bfa}
+html[data-theme="night"] .toast-card:is(.is-success,.is-info) .toast-icon{color:#0a1633}
 /* Phones turn big shadows off for smooth scrolling (app-feel.css); a banner is small, fixed and brief, so it keeps
    its shadow and edge — without them it melts into the card underneath. The :is() lifts this above that rule. */
 @media(max-width:760px){
