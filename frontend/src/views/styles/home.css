@@ -1103,3 +1103,11 @@ html[data-theme="night"] .trip-drawer-icon{color:#0a1633}
 .trip-details .trip-timeline li small{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;white-space:nowrap;
   font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1}
 .trip-details .trip-timeline time{flex:none;padding-left:8px}
+/* Each stop is a row of fixed columns (name | tag | time), so "Got on" and "Got off" are the same width and sit straight
+   above each other, and the times line up on the right. */
+.trip-details .trip-timeline li{display:grid;grid-template-columns:minmax(0,1fr) 80px 74px;align-items:center;column-gap:10px}
+.trip-details .trip-timeline li>span{grid-column:1}
+.trip-details .trip-timeline li small{grid-column:2;width:100%;justify-content:center;box-sizing:border-box}
+.trip-details .trip-timeline time{grid-column:3;justify-self:end;margin-left:0;padding-left:0}
+.trip-details .trip-timeline li.is-gap>*{grid-column:1/-1}
+@media(max-width:380px){.trip-details .trip-timeline li{grid-template-columns:minmax(0,1fr) 72px 66px;column-gap:8px}}
