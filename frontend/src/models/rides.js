@@ -8,7 +8,10 @@ export const GENDERS = ['Any', 'Male', 'Female']
 export const CONTACTS = ['chat', 'phone', 'both']
 export const SORTS = [['recent', 'Recently posted'], ['departure', 'Earliest departure'], ['cost', 'Lowest cost first'], ['seats', 'Most available seats']]
 export const REPORT_REASONS = [['unsafe', 'Unsafe behaviour'], ['harassment', 'Harassment'], ['fake', 'Fake or misleading ride'], ['spam', 'Spam'], ['no_show', 'Did not show up'], ['other', 'Something else']]
-export const MAX_PARTICIPANTS = 10
+// Most people one ride can be for, counting the host (RideShare:MaxParticipants on the server): the host plus up to
+// MAX_RIDERS riders. The form asks for riders only, from 1 to MAX_RIDERS.
+export const MAX_PARTICIPANTS = 6
+export const MAX_RIDERS = MAX_PARTICIPANTS - 1
 // Longest "Additional instructions" a ride can have (RideRules.MaxInstructionsLength on the server).
 export const MAX_INSTRUCTIONS = 260
 export const PAGE_SIZE = 12
@@ -16,6 +19,8 @@ export const PAGE_SIZE = 12
 export const GENDER_LABELS = { Any: 'Any gender', Male: 'Male only', Female: 'Female only' }
 export const CONTACT_LABELS = { chat: 'In-app chat only', phone: 'Phone call', both: 'Chat and phone' }
 export const VEHICLE_CAPACITY = { Car: MAX_PARTICIPANTS, Bike: 2, CNG: 4, Other: MAX_PARTICIPANTS }
+// Most riders a vehicle can take, not counting the host.
+export const ridersFor = (vehicleType) => Math.min(MAX_RIDERS, (VEHICLE_CAPACITY[vehicleType] || MAX_PARTICIPANTS) - 1)
 // Product names of the ride and request statuses, as the server sends them in `state`.
 export const STATE_LABELS = { OPEN: 'Open', FULL: 'Full', COMPLETED: 'Completed', CANCELLED: 'Cancelled', EXPIRED: 'Expired' }
 export const REQUEST_LABELS = { PENDING: 'Pending', APPROVED: 'Approved', REJECTED: 'Rejected', CANCELLED: 'Cancelled', REMOVED: 'Removed by host' }
@@ -127,7 +132,16 @@ export const inDhaka = (lat, lng) => lat >= DHAKA_BOUNDS.minLat && lat <= DHAKA_
 // "Dhanmondi 27, Dhanmondi, Dhaka, Dhaka Division, 1209, Bangladesh" → "Dhanmondi 27, Dhanmondi".
 export const shortPlace = (name = '') => name.split(',').map((part) => part.trim()).filter(Boolean).slice(0, 2).join(', ')
 
-export const EMPTY_FILTERS = { source: '', destination: '', date: '', gender: 'all', vehicle: 'all', minSeats: '', minCost: '', maxCost: '', sort: 'recent' }
+// Gender, vehicle, seats and sort start empty, so their boxes show a placeholder ("Select gender") until the rider
+// picks something. Picking "Any gender" / "All vehicles" / "Any seats" ('all' / 'any') filters nothing, like empty,
+// and an empty sort is "Recently posted", the server's default order.
+export const EMPTY_FILTERS = { source: '', destination: '', date: '', gender: '', vehicle: '', minSeats: '', minCost: '', maxCost: '', sort: '' }
+const ANY_CHOICE = ['', 'all', 'any']
+const chosen = (value) => !ANY_CHOICE.includes(String(value ?? ''))
+// Filters kept from before the placeholders (gender/vehicle 'all', sort 'recent' were the defaults then) shown as
+// placeholders again, instead of looking like a choice the rider made.
+export const freshFilters = (f) => ({ ...EMPTY_FILTERS, ...f,
+  gender: f?.gender === 'all' ? '' : f?.gender ?? '', vehicle: f?.vehicle === 'all' ? '' : f?.vehicle ?? '', sort: f?.sort === 'recent' ? '' : f?.sort ?? '' })
 
 export function searchQuery(filters, page = 1) {
   const params = new URLSearchParams()
@@ -135,18 +149,18 @@ export function searchQuery(filters, page = 1) {
   if (f.source.trim()) params.set('source', f.source.trim())
   if (f.destination.trim()) params.set('destination', f.destination.trim())
   if (f.date) params.set('date', f.date)
-  if (f.gender !== 'all') params.set('gender', f.gender)
-  if (f.vehicle !== 'all') params.set('vehicle', f.vehicle)
-  if (f.minSeats) params.set('minSeats', f.minSeats)
+  if (chosen(f.gender)) params.set('gender', f.gender)
+  if (chosen(f.vehicle)) params.set('vehicle', f.vehicle)
+  if (chosen(f.minSeats)) params.set('minSeats', f.minSeats)
   if (f.minCost !== '') params.set('minCost', f.minCost)
   if (f.maxCost !== '') params.set('maxCost', f.maxCost)
-  if (f.sort !== 'recent') params.set('sort', f.sort)
+  if (f.sort && f.sort !== 'recent') params.set('sort', f.sort)
   params.set('page', String(page))
   params.set('pageSize', String(PAGE_SIZE))
   return params.toString()
 }
 
-export const activeFilterCount = (filters) => Object.keys(EMPTY_FILTERS).filter((key) => key !== 'sort' && String(filters[key] ?? '') !== String(EMPTY_FILTERS[key])).length
+export const activeFilterCount = (filters) => Object.keys(EMPTY_FILTERS).filter((key) => key !== 'sort' && chosen(filters[key])).length
 
 // ---- Dhaka time ----
 
@@ -198,7 +212,7 @@ export function relativeDeparture(value, now = Date.now()) {
 // ---- Create and edit form ----
 
 export const EMPTY_RIDE = {
-  source: null, destination: null, date: '', time: '', maxParticipants: '4', genderPreference: 'Any', vehicleType: 'Car',
+  source: null, destination: null, date: '', time: '', riders: '1', genderPreference: 'Any', vehicleType: 'Car',
   costPerPerson: '', instructions: '', contactPreference: 'chat', pickupDetails: '',
 }
 
@@ -210,7 +224,7 @@ export function formFromRide(ride) {
     source: place(ride.source, ride.sourceLat, ride.sourceLng),
     destination: place(ride.destination, ride.destinationLat, ride.destinationLng),
     date: parts.date, time: parts.time,
-    maxParticipants: String(ride.maxParticipants), genderPreference: ride.genderPreference, vehicleType: ride.vehicleType || 'Car',
+    riders: String(Math.max(1, Math.min(MAX_RIDERS, (Number(ride.maxParticipants) || 2) - 1))), genderPreference: ride.genderPreference, vehicleType: ride.vehicleType || 'Car',
     costPerPerson: ride.costPerPerson == null ? '' : String(ride.costPerPerson), instructions: ride.instructions || '',
     contactPreference: ride.contactPreference || 'chat', pickupDetails: ride.pickupDetails || '',
   }
@@ -238,12 +252,12 @@ export function validateRideForm(form, now = new Date()) {
     else if (at.getTime() > now.getTime() + 60 * 24 * 3600 * 1000) errors.date = t('Rides can be posted at most 60 days ahead.')
   }
   if (!VEHICLES.includes(form.vehicleType)) errors.vehicleType = t('Choose a vehicle type.')
-  const max = Number(form.maxParticipants)
-  const cap = VEHICLE_CAPACITY[form.vehicleType] || MAX_PARTICIPANTS
-  if (!/^\d+$/.test(String(form.maxParticipants).trim()) || max < 2 || max > MAX_PARTICIPANTS) {
-    errors.maxParticipants = t('Choose a whole number from 2 to {max}, counting you.', { max: MAX_PARTICIPANTS })
-  } else if (max > cap) {
-    errors.maxParticipants = form.vehicleType === 'Bike' ? t('A bike takes one rider, so choose 2.') : t('A {vehicle} takes at most {max} people, counting you.', { vehicle: form.vehicleType, max: cap })
+  const riders = Number(form.riders)
+  const cap = ridersFor(form.vehicleType)
+  if (!/^\d+$/.test(String(form.riders).trim()) || riders < 1 || riders > MAX_RIDERS) {
+    errors.riders = t('Choose from 1 to {max} riders, not counting you.', { max: MAX_RIDERS })
+  } else if (riders > cap) {
+    errors.riders = form.vehicleType === 'Bike' ? t('A bike takes one rider, so choose 1.') : t('A {vehicle} takes at most {max} riders, not counting you.', { vehicle: form.vehicleType, max: cap })
   }
   if (!GENDERS.includes(form.genderPreference)) errors.genderPreference = t('Choose who can join.')
   const cost = String(form.costPerPerson).trim()
@@ -260,7 +274,7 @@ export const rideBody = (form) => ({
   source: form.source.name.trim(), sourceLat: form.source.lat, sourceLng: form.source.lng,
   destination: form.destination.name.trim(), destinationLat: form.destination.lat, destinationLng: form.destination.lng,
   departureDate: form.date, departureTime: form.time,
-  maxParticipants: Number(form.maxParticipants), genderPreference: form.genderPreference, vehicleType: form.vehicleType,
+  maxParticipants: Number(form.riders) + 1, genderPreference: form.genderPreference, vehicleType: form.vehicleType,
   costPerPerson: Number(form.costPerPerson), instructions: form.instructions.trim() || null,
   contactPreference: form.contactPreference, pickupDetails: form.pickupDetails.trim() || null,
 })

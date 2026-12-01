@@ -20,7 +20,7 @@ public class RideSharingRulesTests
         string? contact = null, string? instructions = null, string? pickup = null) =>
         new(source, null, null, destination, null, null, date, time, null, max, gender, vehicle, cost, instructions, contact, pickup);
 
-    private static (RideFields? Fields, string? Error) Check(RideInput input, RidePlace? source = null, RidePlace? destination = null, int configuredMax = 10) =>
+    private static (RideFields? Fields, string? Error) Check(RideInput input, RidePlace? source = null, RidePlace? destination = null, int configuredMax = 6) =>
         RideRules.Check(input, source ?? Mirpur, destination ?? Motijheel, Now, configuredMax, DhakaCityArea.Default);
 
     [Fact]
@@ -59,14 +59,23 @@ public class RideSharingRulesTests
         Assert.Contains(expected, Check(Input(date: date, time: time)).Error);
 
     [Theory]
-    [InlineData(1, "Car", "from 2 to 10")]
-    [InlineData(11, "Car", "from 2 to 10")]
-    [InlineData(null, "Car", "from 2 to 10")]
+    [InlineData(1, "Car", "from 1 to 5")]
+    [InlineData(7, "Car", "from 1 to 5")]
+    [InlineData(null, "Car", "from 1 to 5")]
     [InlineData(3, "Bike", "bike takes one rider")]
-    [InlineData(5, "CNG", "at most 4")]
+    [InlineData(5, "CNG", "at most 3 riders")]
     [InlineData(4, "Boat", "Car, Bike, CNG or Other")]
     public void Participants_must_fit_the_vehicle(int? max, string vehicle, string expected) =>
         Assert.Contains(expected, Check(Input(max: max, vehicle: vehicle)).Error);
+
+    // MaxParticipants counts the host, so 2 is one rider (the least) and 6 is five riders (the most).
+    [Theory]
+    [InlineData(2, "Car")]
+    [InlineData(6, "Car")]
+    [InlineData(2, "Bike")]
+    [InlineData(4, "CNG")]
+    public void One_to_five_riders_are_allowed(int max, string vehicle) =>
+        Assert.Null(Check(Input(max: max, vehicle: vehicle)).Error);
 
     [Theory]
     [InlineData(-1, "negative")]

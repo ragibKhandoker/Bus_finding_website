@@ -22,8 +22,9 @@ public class RewardOptions
 
 public class RideShareOptions
 {
-    // Most people one ride post can be for, counting the host. The database refuses anything above 20.
-    public int MaxParticipants { get; set; } = 10;
+    // Most people one ride post can be for, counting the host: 6 is the host plus up to 5 riders. The database
+    // refuses anything above 20.
+    public int MaxParticipants { get; set; } = 6;
 }
 
 public class VerificationOptions

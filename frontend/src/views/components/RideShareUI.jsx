@@ -6,8 +6,8 @@ import {
 import { formatDate, formatNumber, t } from '../../models/i18n'
 import { money } from '../helpers'
 import {
-  CONTACTS, CONTACT_LABELS, EMPTY_RIDE, GENDERS, GENDER_LABELS, MAX_INSTRUCTIONS, MAX_PARTICIPANTS, REPORT_REASONS, REQUEST_LABELS, STATE_LABELS,
-  VEHICLES, VEHICLE_CAPACITY, departureParts, loadStops, mergePlaces, dhakaToday, errorText, formFromRide, formatDeparture, idOf, relativeDeparture, rideApi, rideBody,
+  CONTACTS, CONTACT_LABELS, EMPTY_RIDE, GENDERS, GENDER_LABELS, MAX_INSTRUCTIONS, REPORT_REASONS, REQUEST_LABELS, STATE_LABELS,
+  VEHICLES, departureParts, ridersFor, loadStops, mergePlaces, dhakaToday, errorText, formFromRide, formatDeparture, idOf, relativeDeparture, rideApi, rideBody,
   searchPlaces, validateRideForm,
 } from '../../models/rides'
 
@@ -316,11 +316,12 @@ export function RideFormModal({ ride, token, onSaved, onClose }) {
   const [serverError, setServerError] = useState('')
   const [saving, setSaving] = useState(false)
   const set = (field) => (value) => { setForm((f) => ({ ...f, [field]: value })); setErrors((e) => ({ ...e, [field]: undefined })); setServerError('') }
+  // A smaller vehicle lowers the riders to what it can take (a bike takes one).
   const setVehicle = (vehicleType) => setForm((f) => {
-    const cap = VEHICLE_CAPACITY[vehicleType]
-    return { ...f, vehicleType, maxParticipants: Number(f.maxParticipants) > cap ? String(cap) : f.maxParticipants }
+    const cap = ridersFor(vehicleType)
+    return { ...f, vehicleType, riders: Number(f.riders) > cap ? String(cap) : f.riders }
   })
-  const cap = VEHICLE_CAPACITY[form.vehicleType] || MAX_PARTICIPANTS
+  const cap = ridersFor(form.vehicleType)
   const swap = () => setForm((f) => ({ ...f, source: f.destination, destination: f.source }))
 
   const submit = async (event) => {
@@ -364,9 +365,9 @@ export function RideFormModal({ ride, token, onSaved, onClose }) {
         <div className={`rs-field${errors.vehicleType ? ' invalid' : ''}`}><span>{t('Vehicle type')}</span>
           <Segmented label={t('Vehicle type')} options={VEHICLES} value={form.vehicleType} onChange={setVehicle} icons={VEHICLE_ICONS} /></div>
         <div className="rs-grid-2">
-          <div className={`rs-field${errors.maxParticipants ? ' invalid' : ''}`}><span>{t('Maximum participants')}</span>
-            <Stepper label={t('Maximum participants')} value={form.maxParticipants} min={2} max={cap} onChange={set('maxParticipants')} />
-            {errors.maxParticipants ? <em role="alert">{errors.maxParticipants}</em> : <small>{t('Counting you · {n} seats for riders', { n: Math.max(0, Number(form.maxParticipants) - 1 || 0) })}</small>}
+          <div className={`rs-field${errors.riders ? ' invalid' : ''}`}><span>{t('Maximum participants')}</span>
+            <Stepper label={t('Maximum participants')} value={form.riders} min={1} max={cap} onChange={set('riders')} />
+            {errors.riders ? <em role="alert">{errors.riders}</em> : <small>{t('Riders who can join, not counting you · 1 to {max}', { max: cap })}</small>}
           </div>
           {field('costPerPerson', t('Estimated cost per person'), <span className="rs-money"><b>৳</b><input inputMode="decimal" value={form.costPerPerson} onChange={(e) => set('costPerPerson')(e.target.value)} placeholder="80" /></span>, t('0 if it is free'))}
         </div>

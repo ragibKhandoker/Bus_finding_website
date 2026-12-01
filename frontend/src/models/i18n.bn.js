@@ -3450,4 +3450,13 @@ export default {
   'Minimum fare {min} applies': 'সর্বনিম্ন ভাড়া {min} প্রযোজ্য',
   'Choose where you get off to see the fare.': 'ভাড়া দেখতে কোথায় নামবেন বেছে নিন।',
   'Fare to pay': 'দিতে হবে',
+  'Choose from 1 to {max} riders, not counting you.': 'আপনাকে ছাড়া ১ থেকে {max} জন যাত্রী বেছে নিন।',
+  'A bike takes one rider, so choose 1.': 'বাইকে একজন যাত্রী নেওয়া যায়, তাই ১ বেছে নিন।',
+  'A {vehicle} takes at most {max} riders, not counting you.': 'একটি {vehicle}-এ আপনাকে ছাড়া সর্বোচ্চ {max} জন যাত্রী নেওয়া যায়।',
+  'Riders who can join, not counting you · 1 to {max}': 'আপনাকে ছাড়া কতজন যোগ দিতে পারবেন · ১ থেকে {max}',
+  'Select gender': 'লিঙ্গ বেছে নিন',
+  'Select vehicle': 'যানবাহন বেছে নিন',
+  'Select seats': 'আসন বেছে নিন',
+  'Select order': 'ক্রম বেছে নিন',
+  'Select date': 'তারিখ বেছে নিন',
 }

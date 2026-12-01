@@ -155,6 +155,11 @@ html[data-theme="dark"] .rs-search input[type="date"],html[data-theme="night"] .
 .rs-place input:hover,.rs-place select:hover{border-color:color-mix(in srgb,var(--green) 50%,transparent)}
 .rs-place input:focus,.rs-place select:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 3px var(--rs-soft)}
 .rs-place input::placeholder{color:var(--muted);opacity:.8}
+.rs-place select.is-placeholder{color:color-mix(in srgb,var(--muted) 80%,transparent);font-weight:400}
+.rs-place select.is-placeholder option{color:var(--ink);font-weight:600}
+.rs-place .rs-input-box>.rs-date-placeholder{position:absolute;left:36px;right:34px;font-size:14px;font-weight:400;letter-spacing:normal;text-transform:none;color:color-mix(in srgb,var(--muted) 80%,transparent);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-place input[type="date"].is-empty:not(:focus){color:transparent}
+.rs-place .rs-input-box:focus-within>.rs-date-placeholder{display:none}
 html[data-theme="dark"] .rs-place input[type="date"],html[data-theme="night"] .rs-place input[type="date"]{color-scheme:dark}
 .rs-place .rs-suggest{top:calc(100% + 6px)}
 .rs-input-clear{position:absolute;right:8px;display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:50%;background:var(--rs-inset);color:var(--muted)}

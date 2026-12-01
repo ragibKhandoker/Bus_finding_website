@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { RidePage, forgetRideResults } from './RideShare'
 import { RideDetailsPage } from './RideDetails'
 import { MyRidesPage } from './MyRides'
-import { searchQuery, validateRideForm, EMPTY_FILTERS, forgetPlaceCaches } from '../../models/rides'
+import { activeFilterCount, freshFilters, searchQuery, validateRideForm, EMPTY_FILTERS, EMPTY_RIDE, forgetPlaceCaches, formFromRide, rideBody } from '../../models/rides'
 
 const me = { id: 'me', name: 'Rafi Ahmed', gender: 'Male' }
 const future = new Date(Date.now() + 3 * 3600 * 1000).toISOString()
@@ -43,10 +43,16 @@ const props = (extra = {}) => ({ token: 'tok', user: me, signedIn: true, notify:
 describe('ride form checks', () => {
   const place = (name, lat = 23.8, lng = 90.4) => ({ name, lat, lng })
   const today = new Date(Date.now() + 6 * 3600 * 1000).toISOString().slice(0, 10)
-  const ok = { source: place('Mirpur 10'), destination: place('Motijheel', 23.73, 90.41), date: '2099-01-01', time: '08:30', maxParticipants: '4', genderPreference: 'Any',
+  const ok = { source: place('Mirpur 10'), destination: place('Motijheel', 23.73, 90.41), date: '2099-01-01', time: '08:30', riders: '3', genderPreference: 'Any',
     vehicleType: 'Car', costPerPerson: '80', instructions: '', contactPreference: 'chat', pickupDetails: '' }
   const now = new Date('2098-12-20T00:00:00Z')
   it('accepts a complete Dhaka ride', () => expect(validateRideForm(ok, now)).toEqual({}))
+  it.each(['1', '5'])('accepts %s riders, the least and the most', (riders) => expect(validateRideForm({ ...ok, riders }, now)).toEqual({}))
+  it('starts a new ride at 1 rider and sends the server the count with the host', () => {
+    expect(EMPTY_RIDE.riders).toBe('1')
+    expect(rideBody({ ...ok, riders: '5' }).maxParticipants).toBe(6)
+    expect(formFromRide({ maxParticipants: 6, departureAt: '2099-01-01T02:30:00Z' }).riders).toBe('5')
+  })
   it.each([
     [{ source: null }, 'source'],
     [{ source: { name: 'Typed only', lat: null, lng: null } }, 'source'],
@@ -54,14 +60,27 @@ describe('ride form checks', () => {
     [{ destination: place('mirpur 10') }, 'destination'],
     [{ date: '' }, 'date'],
     [{ date: today, time: '00:00' }, 'time'],
-    [{ maxParticipants: '1' }, 'maxParticipants'],
-    [{ vehicleType: 'Bike', maxParticipants: '3' }, 'maxParticipants'],
+    [{ riders: '0' }, 'riders'],
+    [{ riders: '6' }, 'riders'],
+    [{ riders: '' }, 'riders'],
+    [{ vehicleType: 'Bike', riders: '2' }, 'riders'],
+    [{ vehicleType: 'CNG', riders: '4' }, 'riders'],
     [{ costPerPerson: '' }, 'costPerPerson'],
     [{ costPerPerson: '-5' }, 'costPerPerson'],
     [{ costPerPerson: '12.345' }, 'costPerPerson'],
   ])('refuses %o', (change, field) => {
     const when = change.date === today ? new Date() : now
     expect(Object.keys(validateRideForm({ ...ok, ...change }, when))).toContain(field)
+  })
+  it('treats placeholders and "any" choices as no filter', () => {
+    expect(EMPTY_FILTERS).toMatchObject({ gender: '', vehicle: '', minSeats: '', sort: '' })
+    expect(searchQuery({ ...EMPTY_FILTERS, gender: 'all', vehicle: 'all', minSeats: 'any', sort: 'recent' }, 1)).toBe('page=1&pageSize=12')
+    expect(activeFilterCount({ ...EMPTY_FILTERS, gender: 'all', vehicle: 'all', minSeats: 'any' })).toBe(0)
+    expect(activeFilterCount({ ...EMPTY_FILTERS, gender: 'Female', minSeats: '2' })).toBe(2)
+  })
+  it('shows filters kept from before the placeholders as placeholders', () => {
+    expect(freshFilters({ ...EMPTY_FILTERS, gender: 'all', vehicle: 'all', sort: 'recent', source: 'Mirpur' })).toEqual({ ...EMPTY_FILTERS, source: 'Mirpur' })
+    expect(freshFilters({ ...EMPTY_FILTERS, gender: 'Female', sort: 'cost' })).toMatchObject({ gender: 'Female', sort: 'cost' })
   })
   it('builds the discovery query only from the filters in use', () => {
     expect(searchQuery(EMPTY_FILTERS, 1)).toBe('page=1&pageSize=12')
@@ -268,6 +287,11 @@ describe('Ride discovery', () => {
     await user.type(within(dialog).getByLabelText('Departure date'), tomorrow)
     await user.type(within(dialog).getByLabelText(/Departure time/), '08:30')
     await user.click(within(dialog).getByRole('radio', { name: /CNG/ }))
+    // Riders start at 1; a CNG takes 3 riders at most, so a third tap on + does nothing.
+    const riders = within(dialog).getByRole('spinbutton', { name: 'Maximum participants' })
+    expect(riders.value).toBe('1')
+    for (let i = 0; i < 3; i++) await user.click(within(dialog).getByRole('button', { name: 'More' }))
+    expect(riders.value).toBe('3')
     await user.type(within(dialog).getByLabelText(/Estimated cost per person/), '60')
     await user.click(within(dialog).getByRole('button', { name: /Publish ride/ }))
     await waitFor(() => expect(p.navigate).toHaveBeenCalledWith('Ride details', { route: 'new' }))

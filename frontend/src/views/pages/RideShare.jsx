@@ -6,7 +6,7 @@ import {
 import { formatNumber, t } from '../../models/i18n'
 import { apiRequest } from '../../models/api'
 import { usePersistentState } from '../../controllers/usePersistentState'
-import { EMPTY_FILTERS, GENDERS, GENDER_LABELS, SORTS, VEHICLES, activeFilterCount, dhakaToday, errorText, idOf, loadStops, rideApi, searchQuery } from '../../models/rides'
+import { EMPTY_FILTERS, GENDERS, freshFilters, GENDER_LABELS, SORTS, VEHICLES, activeFilterCount, dhakaToday, errorText, idOf, loadStops, rideApi, searchQuery } from '../../models/rides'
 
 // Results already loaded in this tab, by search, so coming back to the page or to a filter is instant.
 const resultCache = new Map()
@@ -40,27 +40,33 @@ function SearchForm({ filters, onChange, onSearch, onClear, places, onWantPlaces
       <button type="button" className="rs-search-swap" onClick={swap} aria-label={t('Swap source and destination')}><ArrowRightLeft size={15} /></button>
       <PlaceSearchInput id="rs-to" label={t('To')} dot="end" value={filters.destination} onChange={setText('destination')} onPick={pickText('destination')} placeholder={t('Going to, e.g. Motijheel')} extra={places.to} />
       <label className="rs-place rs-form-date"><span>{t('Departure date')}</span>
-        <span className="rs-input-box"><CalendarDays size={15} className="rs-input-start" /><input type="date" min={dhakaToday()} value={filters.date} onChange={set('date')} aria-label={t('Departure date')} /></span></label>
+        {/* Date fields ignore the placeholder attribute, so an empty one gets a grey "Select date" laid over it. */}
+        <span className="rs-input-box"><CalendarDays size={15} className="rs-input-start" /><input type="date" min={dhakaToday()} value={filters.date} onChange={set('date')} aria-label={t('Departure date')} className={filters.date ? '' : 'is-empty'} />
+          {!filters.date && <span className="rs-date-placeholder" aria-hidden="true">{t('Select date')}</span>}</span></label>
     </fieldset>
 
     <fieldset className="rs-form-row rs-form-prefs">
       <legend>{t('Ride preferences')}</legend>
       <label className="rs-place"><span>{t('Gender preference')}</span>
-        <select value={filters.gender} onChange={set('gender')} aria-label={t('Gender preference')}>
+        <select value={filters.gender} onChange={set('gender')} aria-label={t('Gender preference')} className={filters.gender ? '' : 'is-placeholder'}>
+          <option value="" hidden disabled>{t('Select gender')}</option>
           <option value="all">{t('Any gender')}</option>{GENDERS.filter((g) => g !== 'Any').map((g) => <option key={g} value={g}>{t(GENDER_LABELS[g])}</option>)}
           <option value="Any">{t('Open to everyone')}</option></select></label>
       <label className="rs-place"><span>{t('Vehicle type')}</span>
-        <select value={filters.vehicle} onChange={set('vehicle')} aria-label={t('Vehicle type')}>
+        <select value={filters.vehicle} onChange={set('vehicle')} aria-label={t('Vehicle type')} className={filters.vehicle ? '' : 'is-placeholder'}>
+          <option value="" hidden disabled>{t('Select vehicle')}</option>
           <option value="all">{t('All vehicles')}</option>{VEHICLES.map((v) => <option key={v} value={v}>{t(v)}</option>)}</select></label>
       <label className="rs-place"><span>{t('Available seats')}</span>
-        <select value={filters.minSeats} onChange={set('minSeats')} aria-label={t('Available seats')}>
-          <option value="">{t('Any seats')}</option>{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{t('{n}+ seats', { n })}</option>)}</select></label>
+        <select value={filters.minSeats} onChange={set('minSeats')} aria-label={t('Available seats')} className={filters.minSeats ? '' : 'is-placeholder'}>
+          <option value="" hidden disabled>{t('Select seats')}</option>
+          <option value="any">{t('Any seats')}</option>{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{t('{n}+ seats', { n })}</option>)}</select></label>
       <div className="rs-place rs-form-cost"><span>{t('Cost per person (৳)')}</span>
         <div><input inputMode="numeric" value={filters.minCost} onChange={set('minCost')} placeholder={t('Min')} aria-label={t('Minimum cost')} />
           <i aria-hidden="true">–</i>
           <input inputMode="numeric" value={filters.maxCost} onChange={set('maxCost')} placeholder={t('Max')} aria-label={t('Maximum cost')} /></div></div>
       <label className="rs-place"><span>{t('Sort by')}</span>
-        <select value={filters.sort} onChange={set('sort')} aria-label={t('Sort by')}>
+        <select value={filters.sort} onChange={set('sort')} aria-label={t('Sort by')} className={filters.sort ? '' : 'is-placeholder'}>
+          <option value="" hidden disabled>{t('Select order')}</option>
           {SORTS.map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}</select></label>
     </fieldset>
 
@@ -116,7 +122,8 @@ const validCosts = (f) => [f.minCost, f.maxCost].every((v) => v === '' || /^\d+(
   && !(f.minCost !== '' && f.maxCost !== '' && Number(f.minCost) > Number(f.maxCost))
 
 export function RidePage({ token, signedIn, notify, navigate, openAuth }) {
-  const [filters, setFilters] = usePersistentState('rides:filters', EMPTY_FILTERS)
+  const [kept, setFilters] = usePersistentState('rides:filters', EMPTY_FILTERS)
+  const filters = React.useMemo(() => freshFilters(kept), [kept])
   const [applied, setApplied] = useState(filters)
   const [page, setPage] = usePersistentState('rides:page', 1)
   const [state, setState] = useState({ status: 'loading', items: [], total: 0, totalPages: 0 })

@@ -87,15 +87,16 @@ public static class RideRules
             return (null, "Vehicle type must be Car, Bike, CNG or Other.");
         }
         var capacity = RideVehicleTypes.Capacity(vehicle, configuredMax);
+        // MaxParticipants counts the host; riders see and choose the number of riders (MaxParticipants - 1).
         if (input.MaxParticipants is not { } max || max < 2 || max > configuredMax)
         {
-            return (null, $"Maximum participants must be a whole number from 2 to {configuredMax}, counting you.");
+            return (null, $"Maximum participants must be a whole number of riders from 1 to {configuredMax - 1}, not counting you.");
         }
         if (max > capacity)
         {
             return (null, vehicle == RideVehicleTypes.Bike
-                ? "A bike takes one rider, so maximum participants is 2, counting you."
-                : $"A {vehicle} takes at most {capacity} people, counting you.");
+                ? "A bike takes one rider, so maximum participants is 1."
+                : $"A {vehicle} takes at most {capacity - 1} riders, not counting you.");
         }
         if (RideGenderPreference.Normalize(input.GenderPreference) is not { } preference)
         {
