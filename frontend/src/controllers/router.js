@@ -20,11 +20,13 @@ export const PAGE_PATHS = {
   'Driver statistics': '/driver/statistics', 'Driver operations': '/admin/driver-operations',
   // F23: commuters following a bus live.
   'Live tracking': '/live-tracking',
+  // On-demand bus pickup: the passenger's booking page, the crew's requests and the admin's bookings and cash.
+  'Book a bus': '/book-bus', 'Driver bookings': '/driver/bookings', 'Admin bookings': '/admin/bookings',
 }
 
 // The pages of the driver console (F22), all shown inside its sidebar layout.
 export const DRIVER_CONSOLE_PAGES = ['Driver dashboard', 'Driver bus', 'Driver schedule', 'Driver upcoming', 'Driver trips', 'Driver trip', 'Driver trip history',
-  'Driver routes', 'Driver working status', 'Driver statistics']
+  'Driver routes', 'Driver working status', 'Driver statistics', 'Driver bookings']
 
 // Each route also has its own page, e.g. /bus-routes/DBR-12.
 export const busPath = (routeNumber) => `/bus-routes/${encodeURIComponent(routeNumber)}`
@@ -117,6 +119,7 @@ export const PAGE_LOADER_NAMES = {
   'Driver trip history': 'Trip history', 'Driver routes': 'Assigned routes', 'Driver working status': 'Working status', 'Driver statistics': 'Performance & statistics',
   'Driver operations': 'Driver schedules & trips',
   'Live tracking': 'Live bus tracking',
+  'Book a bus': 'Book a bus', 'Driver bookings': 'Pickup bookings', 'Admin bookings': 'Bus bookings & cash',
 }
 
 // Which Admin page section a profile shortcut should scroll to.

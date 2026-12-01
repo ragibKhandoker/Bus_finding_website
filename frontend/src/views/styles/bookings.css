@@ -1,0 +1,298 @@
+/* ---- On-demand bus pickup (BookBus.jsx, DriverBookingsPage.jsx, AdminBookings.jsx; bk- classes) ----
+   Phone first, like a ride app: one column of cards, big clear buttons, the Booking ID large enough to show to a
+   conductor. Colours come from the theme tokens, so light, dark and night all work. */
+.bk-page{max-width:860px}
+.bk-hero{display:flex;align-items:flex-start;gap:14px;margin:6px 0 16px}
+.bk-hero-icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:14px;background:var(--green);color:#fff}
+.bk-hero small{display:block;font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--muted)}
+.bk-hero h1{margin:2px 0 4px;font:800 28px/1.15 var(--font-head);letter-spacing:-.6px;color:var(--ink)}
+.bk-hero p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+
+.bk-card{display:grid;gap:12px;padding:16px;margin-bottom:14px;border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(15,40,30,.08)}
+.bk-loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:600}
+.bk-spin{animation:bk-spin .9s linear infinite}
+@keyframes bk-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.bk-spin{animation:none}}
+
+/* Buttons */
+.bk-primary,.bk-secondary,.bk-danger,.bk-danger-outline,.bk-cash-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 18px;border-radius:12px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;border:1px solid transparent}
+.bk-primary{background:var(--green);color:#fff}
+.bk-primary:hover:not(:disabled){filter:brightness(1.07)}
+.bk-secondary{background:color-mix(in srgb,var(--ink) 6%,var(--surface));color:var(--ink);border-color:color-mix(in srgb,var(--ink) 16%,transparent)}
+.bk-danger{background:#c2412d;color:#fff}
+.bk-danger-outline{background:transparent;color:#c2412d;border-color:color-mix(in srgb,#c2412d 45%,transparent)}
+.bk-cash-button{background:#b7791f;color:#fff}
+:is(.bk-primary,.bk-secondary,.bk-danger,.bk-danger-outline,.bk-cash-button):disabled{opacity:.5;cursor:not-allowed}
+.bk-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer}
+.bk-link{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:var(--green);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.bk-chip{padding:7px 12px;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.bk-chip.is-on{background:var(--green);border-color:var(--green);color:#fff}
+
+/* Notes and messages */
+.bk-note,.bk-hint,.bk-cash,.bk-wait{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:13.5px;line-height:1.5}
+.bk-hint{color:var(--muted)}
+.bk-hint svg,.bk-note svg,.bk-cash svg{flex:none;margin-top:2px}
+.bk-note{padding:14px;border-radius:14px;background:color-mix(in srgb,var(--green) 9%,var(--surface))}
+.bk-cash{padding:11px 13px;border-radius:12px;background:color-mix(in srgb,#b7791f 12%,var(--surface));color:var(--ink);font-weight:600}
+.bk-wait{align-items:center;color:var(--muted);font-weight:700}
+.bk-error{margin:0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#c2412d 10%,var(--surface));color:#b4402f;font-size:13.5px;font-weight:600}
+html:is([data-theme="dark"],[data-theme="night"]) .bk-error{color:#ff9b8a}
+.bk-muted{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+.bk-center{text-align:center}
+.bk-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.5px}
+
+/* Pickup and destination */
+.bk-points{display:grid;gap:4px;position:relative}
+.bk-field{display:grid;gap:6px;position:relative}
+.bk-field>label{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.bk-input{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 12px;border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:13px;background:var(--surface)}
+.bk-input:focus-within{border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 18%,transparent)}
+.bk-input input{flex:1;width:100%;min-width:0;height:46px;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:15px}
+.bk-input input::placeholder{color:color-mix(in srgb,var(--muted) 80%,transparent)}
+.bk-dot{width:11px;height:11px;flex:none;border-radius:50%;background:var(--green)}
+.bk-field.is-end .bk-dot{border-radius:3px;background:#c2412d}
+.bk-clear{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);cursor:pointer}
+.bk-swap{justify-self:end;display:grid;place-items:center;width:38px;height:38px;margin:-2px 8px -2px 0;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:50%;background:var(--surface);color:var(--green);cursor:pointer;z-index:1}
+.bk-options{position:absolute;left:0;right:0;top:100%;z-index:30;max-height:260px;overflow:auto;margin:4px 0 0;padding:6px;list-style:none;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:13px;background:var(--surface);box-shadow:0 14px 30px -12px rgba(0,0,0,.35)}
+.bk-options li{display:flex;align-items:center;gap:8px;padding:10px;border-radius:9px;font-size:14.5px;cursor:pointer;color:var(--ink)}
+.bk-options li:hover,.bk-options li[aria-selected="true"]{background:color-mix(in srgb,var(--green) 10%,transparent)}
+.bk-gps{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:6px 2px;border:0;background:none;color:var(--green);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.bk-suggest{display:flex;gap:10px;padding:12px;border-radius:13px;background:color-mix(in srgb,#b7791f 11%,var(--surface));color:var(--ink);font-size:13.5px;line-height:1.45}
+.bk-suggest>svg{flex:none;margin-top:2px;color:#b7791f}
+.bk-suggest b{display:block}
+.bk-suggest-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bk-map{height:220px;border-radius:14px;overflow:hidden;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.bk-map>*{height:100%}
+.bk-planner>.bk-primary{width:100%;min-height:52px;font-size:16px}
+
+/* Buses */
+.bk-results h2,.bk-history h2,.bk-group h2,.bk-lookup h2{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font:800 19px var(--font-head);color:var(--ink)}
+.bk-results h2 span,.bk-group h2 span{min-width:24px;height:24px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font:800 12.5px/24px system-ui,sans-serif;text-align:center}
+.bk-empty{justify-items:center;text-align:center;padding:30px 18px;color:var(--muted)}
+.bk-empty b{color:var(--ink);font-size:16px}
+.bk-bus-top{display:flex;align-items:center;gap:12px}
+.bk-bus-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.bk-bus-name{flex:1;min-width:0}
+.bk-bus-name b{display:block;font-size:16px}
+.bk-bus-name small{color:var(--muted);font-size:12.5px;font-weight:600}
+.bk-fare{text-align:right}
+.bk-fare b{display:block;font:800 20px var(--font-head);color:var(--ink)}
+.bk-fare small{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.bk-fare small.is-paid{color:var(--green)}
+.bk-bus-facts{display:flex;flex-wrap:wrap;gap:6px}
+.bk-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font-size:12.5px;font-weight:700}
+.bk-pill.is-live{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.bk-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0}
+.bk-facts dt{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.bk-facts dd{margin:2px 0 0;font-size:14px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.bk-bus-actions,.bk-sheet-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+
+/* The active booking */
+.bk-active{gap:14px;border-width:1.5px}
+.bk-active.tone-go{border-color:color-mix(in srgb,var(--green) 55%,transparent)}
+.bk-active.tone-stop{border-color:color-mix(in srgb,#c2412d 45%,transparent)}
+.bk-active-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bk-status{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.bk-status.tone-wait{background:color-mix(in srgb,#b7791f 16%,transparent);color:#9a6512}
+.bk-status.tone-go{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.bk-status.tone-done{background:color-mix(in srgb,#2467d1 14%,transparent);color:#2467d1}
+.bk-status.tone-stop{background:color-mix(in srgb,#c2412d 14%,transparent);color:#b4402f}
+html:is([data-theme="dark"],[data-theme="night"]) .bk-status.tone-wait{color:#f0b65c}
+html:is([data-theme="dark"],[data-theme="night"]) .bk-status.tone-done{color:#8fb7f5}
+html:is([data-theme="dark"],[data-theme="night"]) .bk-status.tone-stop{color:#ff9b8a}
+.bk-pay{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:#9a6512}
+.bk-pay.is-paid{color:var(--green)}
+html:is([data-theme="dark"],[data-theme="night"]) .bk-pay:not(.is-paid){color:#f0b65c}
+.bk-code{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--green) 8%,var(--surface));border:1px dashed color-mix(in srgb,var(--green) 45%,transparent)}
+.bk-code small{grid-column:1/-1;font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.bk-code b{font:800 26px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;color:var(--ink);overflow-wrap:anywhere}
+.bk-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none}
+.bk-steps li{display:grid;justify-items:center;gap:5px;text-align:center;font-size:11.5px;font-weight:700;color:var(--muted);position:relative}
+.bk-steps li::before{content:"";position:absolute;top:13px;left:-50%;right:50%;height:2px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.bk-steps li:first-child::before{display:none}
+.bk-steps li.is-done::before,.bk-steps li.is-now::before{background:var(--green)}
+.bk-steps i{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--surface);border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);font-style:normal;font-size:12px}
+.bk-steps li.is-done i{background:var(--green);border-color:var(--green);color:#fff}
+.bk-steps li.is-now i{border-color:var(--green);color:var(--green)}
+.bk-steps li.is-now{color:var(--ink)}
+.bk-track{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:13px;background:color-mix(in srgb,var(--green) 10%,var(--surface));font-size:14px;line-height:1.4}
+.bk-track>svg{flex:none;color:var(--green)}
+.bk-track b{font-size:17px}
+.bk-track small{display:block;color:var(--muted);font-size:12px}
+
+/* Confirm sheet: a bottom sheet on phones, a dialog on wider screens */
+.bk-backdrop{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,20,16,.5)}
+.bk-sheet{display:grid;gap:14px;width:min(520px,100%);max-height:90vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--surface);color:var(--ink);box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+.bk-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bk-sheet-head h2{margin:0;font:800 20px var(--font-head)}
+@media(min-width:640px){.bk-backdrop{align-items:center}.bk-sheet{border-radius:20px}}
+
+/* History */
+.bk-history{margin-top:8px}
+.bk-history-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.bk-history-list li{grid-template-columns:minmax(0,1fr) auto;align-items:start;margin:0}
+.bk-history-list b{font-size:14.5px}
+.bk-history-list small{display:flex;align-items:center;gap:4px;margin-top:3px;color:var(--muted);font-size:12.5px}
+.bk-history-side{display:grid;justify-items:end;gap:5px}
+
+/* Crew dashboard */
+.bk-crew-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+/* Nothing on these pages may push them wider than the screen (a text box keeps a built-in width otherwise). */
+.bk-crew,.bk-page{min-width:0}
+.bk-crew{grid-template-columns:minmax(0,1fr)}
+.bk-card{min-width:0}
+.bk-lookup-form .bk-primary{flex:none}
+.bk-stat{grid-template-columns:auto 1fr;align-items:center;gap:10px;margin:0;padding:13px}
+.bk-stat>svg{color:var(--green)}
+.bk-stat small{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
+.bk-stat b{font:800 19px var(--font-head)}
+.bk-stat.tone-wait>svg{color:#b7791f}
+.bk-lookup-form{display:flex;gap:8px}
+.bk-lookup-form input{flex:1;width:100%;min-width:0;height:46px;padding:0 13px;border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:12px;background:var(--surface);color:var(--ink);font:700 15px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1px;text-transform:uppercase}
+.bk-lookup-form input:focus{outline:0;border-color:var(--green)}
+.bk-lookup-form input::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+.bk-lookup .bk-crew-item{margin:4px 0 0}
+.bk-group{margin-bottom:8px}
+.bk-crew-item{border-left:4px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.bk-crew-item.tone-wait{border-left-color:#b7791f}
+.bk-crew-item.tone-go{border-left-color:var(--green)}
+.bk-crew-code{font-size:15px;font-weight:800}
+.bk-passenger{display:flex;align-items:center;gap:11px}
+.bk-passenger>div:nth-child(2){flex:1;min-width:0}
+.bk-passenger b{display:flex;align-items:center;gap:5px;font-size:15.5px}
+.bk-passenger b svg{color:var(--green)}
+.bk-avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--green) 13%,transparent);color:var(--green)}
+.bk-reason{display:grid;gap:6px}
+.bk-reason label{font-size:13px;font-weight:700;color:var(--ink)}
+.bk-reason input{height:44px;padding:0 12px;border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:11px;background:var(--surface);color:var(--ink);font:inherit}
+.bk-reason input::placeholder{color:color-mix(in srgb,var(--muted) 80%,transparent)}
+
+/* Admin */
+.bk-admin{max-width:1100px}
+.bk-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.bk-tabs button{padding:9px 14px;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.bk-tabs button.is-on{background:var(--green);border-color:var(--green);color:#fff}
+.bk-filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.bk-filters label{display:grid;gap:5px}
+.bk-filters span{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--muted)}
+.bk-filters :is(select,input){height:42px;padding:0 11px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+.bk-table-wrap{overflow-x:auto;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:12px}
+.bk-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.bk-table th{padding:10px 12px;text-align:left;font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);background:color-mix(in srgb,var(--ink) 4%,transparent);white-space:nowrap}
+.bk-table td{padding:10px 12px;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent);vertical-align:top;color:var(--ink)}
+.bk-table td small{display:block;color:var(--muted);font-size:12px}
+.bk-table td small.is-paid{color:var(--green);font-weight:700}
+
+@media(max-width:640px){
+  .bk-hero h1{font-size:24px}
+  .bk-card{padding:14px;border-radius:16px}
+  .bk-crew-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bk-bus-actions>*,.bk-sheet-actions>*{flex:1 1 auto}
+  .bk-code b{font-size:22px}
+  .bk-map{height:190px}
+}
+
+/* =====================================================================================================
+   Book a bus, professional layout: a green hero, then on wide screens the planner and lists on the left and a
+   large map that stays in view on the right (ride-app style). Phones: one column, the map under the planner.
+   ===================================================================================================== */
+.bk-page{max-width:1180px}
+.bk-hero{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:4px 0 18px;padding:26px 28px;
+  border-radius:22px;overflow:hidden;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#2bb37e 0%,transparent 55%),linear-gradient(135deg,#0f5a40 0%,#14744f 55%,#1a8a5f 100%);
+  box-shadow:0 18px 40px -24px rgba(10,60,40,.7)}
+.bk-hero::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;border:38px solid rgba(255,255,255,.06);pointer-events:none}
+html:is([data-theme="dark"],[data-theme="night"]) .bk-hero{background:radial-gradient(120% 140% at 100% 0%,#1f7a58 0%,transparent 55%),linear-gradient(135deg,#0b3d2d 0%,#0f553d 60%,#136447 100%)}
+.bk-hero-text{position:relative;z-index:1;max-width:560px}
+.bk-eyebrow{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);font-size:11px;font-weight:800;letter-spacing:1.2px;color:#fff}
+.bk-hero h1{margin:10px 0 6px;font:800 34px/1.1 var(--font-head);letter-spacing:-1px;color:#fff}
+.bk-hero p{margin:0;font-size:15px;line-height:1.55;color:rgba(255,255,255,.88)}
+.bk-hero-points{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.bk-hero-points li{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:700;color:#fff}
+
+/* Two columns on wide screens */
+.bk-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media(min-width:980px){
+  .bk-layout.has-side{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .bk-side{position:sticky;top:88px}
+}
+.bk-main{display:grid;gap:14px;min-width:0}
+.bk-main>.bk-card,.bk-main>div>.bk-card{margin-bottom:0}
+
+/* The map panel */
+.bk-map-panel{display:grid;overflow:hidden;border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);border-radius:20px;background:var(--surface);box-shadow:0 10px 30px -18px rgba(10,40,28,.45)}
+.bk-map-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent);font-size:14px;color:var(--ink)}
+.bk-map-head svg{color:var(--green)}
+.bk-map-head span{margin-left:auto;color:var(--muted);font-weight:600;font-size:13px}
+.bk-map-panel .bk-map{height:min(560px,calc(100vh - 200px));border:0;border-radius:0}
+.bk-map-empty{display:grid;justify-items:center;align-content:center;gap:8px;min-height:min(560px,calc(100vh - 160px));padding:30px;text-align:center;color:var(--muted);
+  background:repeating-linear-gradient(0deg,transparent 0 38px,color-mix(in srgb,var(--ink) 4%,transparent) 38px 39px),repeating-linear-gradient(90deg,transparent 0 38px,color-mix(in srgb,var(--ink) 4%,transparent) 38px 39px),
+    color-mix(in srgb,var(--green) 4%,var(--surface))}
+.bk-map-empty>span{display:grid;place-items:center;width:64px;height:64px;border-radius:20px;background:color-mix(in srgb,var(--green) 14%,var(--surface));color:var(--green);box-shadow:0 10px 24px -14px rgba(10,60,40,.6)}
+.bk-map-empty b{font-size:17px;color:var(--ink)}
+.bk-map-empty small{max-width:300px;font-size:13.5px;line-height:1.5}
+
+/* The planner: pickup and destination joined by a rail, like a ride app */
+.bk-planner{gap:16px;padding:20px;border-radius:20px}
+.bk-planner-head h2{margin:0;font:800 21px var(--font-head);color:var(--ink)}
+.bk-planner-head small{display:block;margin-top:3px;color:var(--muted);font-size:13px}
+.bk-points{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:stretch;gap:0 10px}
+.bk-rail{display:flex;flex-direction:column;align-items:center;padding:40px 0 30px}
+.bk-rail i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 18%,transparent)}
+.bk-rail i.is-end{border-radius:3px;background:#c2412d;box-shadow:0 0 0 4px color-mix(in srgb,#c2412d 16%,transparent)}
+.bk-rail b{flex:1;width:2px;margin:6px 0;background:repeating-linear-gradient(180deg,color-mix(in srgb,var(--ink) 30%,transparent) 0 4px,transparent 4px 8px)}
+.bk-points-fields{display:grid;gap:12px;min-width:0}
+.bk-points .bk-dot{display:none}
+.bk-swap{align-self:center;margin:0}
+.bk-input{min-height:52px;border-radius:14px;background:color-mix(in srgb,var(--ink) 3%,var(--surface))}
+.bk-find{width:100%;min-height:54px;font-size:16px;border-radius:14px;box-shadow:0 10px 22px -12px color-mix(in srgb,var(--green) 80%,transparent)}
+
+/* How it works */
+.bk-how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bk-how-step{display:flex;align-items:flex-start;gap:11px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);background:var(--surface)}
+.bk-how-step>span{position:relative;display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--green) 13%,transparent);color:var(--green)}
+.bk-how-step>span i{position:absolute;top:-6px;right:-6px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;font:800 10.5px/1 system-ui,sans-serif;font-style:normal}
+.bk-how-step b{display:block;font-size:14px;color:var(--ink)}
+.bk-how-step small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+
+/* Bus cards: arrival time first, then the bus, then fare and Book */
+.bk-bus{gap:10px;padding:16px;border-radius:18px;transition:border-color .15s,box-shadow .15s}
+.bk-bus:hover{border-color:color-mix(in srgb,var(--green) 45%,transparent);box-shadow:0 14px 30px -20px rgba(10,60,40,.6)}
+.bk-bus.is-fastest{border-color:color-mix(in srgb,var(--green) 55%,transparent)}
+.bk-bus-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}
+.bk-eta{display:grid;place-items:center;align-content:center;width:66px;height:66px;border-radius:16px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted);text-align:center}
+.bk-eta b{font:800 26px/1 var(--font-head);color:var(--ink)}
+.bk-eta small{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;line-height:1.15}
+.bk-eta.is-live{background:color-mix(in srgb,var(--green) 13%,transparent)}
+.bk-eta.is-live b,.bk-eta.is-live small{color:var(--green)}
+.bk-bus-main{display:grid;gap:6px;min-width:0}
+.bk-bus-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bk-bus-name b{font-size:17px}
+.bk-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:var(--green);color:#fff;font-size:11.5px;font-weight:800}
+.bk-bus-sub{color:var(--muted);font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-pill.is-low{background:color-mix(in srgb,#b7791f 15%,transparent);color:#9a6512}
+html:is([data-theme="dark"],[data-theme="night"]) .bk-pill.is-low{color:#f0b65c}
+.bk-bus-side{display:grid;justify-items:end;gap:8px}
+.bk-bus-side .bk-primary{min-height:42px;padding:0 16px;font-size:14px}
+.bk-fare small{text-transform:none}
+.bk-bus-note{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.bk-more{justify-self:start;padding:0;border:0;background:none;color:var(--green);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+
+/* Lists */
+.bk-results h2,.bk-history h2{margin:4px 0 10px}
+.bk-results{display:grid;gap:12px}
+.bk-results .bk-card{margin:0}
+.bk-history{margin-top:4px}
+.bk-empty-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green)}
+
+@media(max-width:640px){
+  .bk-hero{padding:20px 18px;border-radius:18px}
+  .bk-hero h1{font-size:27px}
+  .bk-hero p{font-size:14px}
+  .bk-hero-points li{font-size:12px;padding:6px 10px}
+  .bk-planner{padding:16px}
+  .bk-how{grid-template-columns:minmax(0,1fr)}
+  .bk-bus-row{grid-template-columns:auto minmax(0,1fr)}
+  .bk-bus-side{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;justify-items:stretch}
+  .bk-bus-side .bk-fare{text-align:left}
+  .bk-eta{width:58px;height:58px}
+}

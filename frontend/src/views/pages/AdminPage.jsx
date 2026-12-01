@@ -60,6 +60,7 @@ export function AdminDriverVerificationCard({ navigate, pending }) {
       <span className="ad-buttons">
         <button type="button" className="button button-green" onClick={() => navigate('Driver verification')}>{t('Open driver verification')} <ArrowRight size={15} /></button>
         <button type="button" className="button button-outline" onClick={() => navigate('Driver operations')}>{t('Driver schedules & trips')} <ArrowRight size={15} /></button>
+        <button type="button" className="button button-outline" onClick={() => navigate('Admin bookings')}>{t('Bus bookings & cash')} <ArrowRight size={15} /></button>
       </span>
     </div>
   </section>

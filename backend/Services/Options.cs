@@ -177,6 +177,23 @@ public class DriverTripOptions
 }
 
 // F23: live bus locations.
+// On-demand bus pickup bookings (BusBookingService).
+public class BookingOptions
+{
+    // A GPS position counts as "at" a checkpoint within this distance; further away the nearest checkpoint is
+    // suggested instead. Also the tolerance when matching a chosen checkpoint to a route's stop by coordinates.
+    public int PickupToleranceMeters { get; set; } = 400;
+
+    // A request the crew has not answered in this time expires.
+    public int PendingExpiryMinutes { get; set; } = 10;
+
+    // An accepted booking whose passenger has not boarded in this time expires and frees its seat.
+    public int AcceptedExpiryMinutes { get; set; } = 60;
+
+    // The passenger is told "your bus is almost here" once the bus is this close to the pickup checkpoint.
+    public int ApproachMeters { get; set; } = 600;
+}
+
 public class LiveLocationOptions
 {
     // A fix this recent is "live"; up to DelayedSeconds old it is "delayed"; older it is "unavailable" (last known).

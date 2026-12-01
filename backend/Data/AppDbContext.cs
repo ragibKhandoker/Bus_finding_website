@@ -12,6 +12,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Bus> Buses => Set<Bus>();
     public DbSet<BusStop> BusStops => Set<BusStop>();
     public DbSet<IndividualBus> IndividualBuses => Set<IndividualBus>();
+    public DbSet<BusBooking> BusBookings => Set<BusBooking>();
     public DbSet<BusPhoto> BusPhotos => Set<BusPhoto>();
     public DbSet<BusBoarding> BusBoardings => Set<BusBoarding>();
     public DbSet<Wallet> Wallets => Set<Wallet>();
@@ -144,6 +145,33 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.HasIndex(x => x.BusCode).IsUnique();
             e.Property(x => x.Version).IsRowVersion();
+            // Reserved pickup seats never go negative; the service also keeps them within capacity.
+            e.ToTable(t => t.HasCheckConstraint("ck_individual_buses_reserved_seats", "reserved_seats >= 0"));
+        });
+
+        b.Entity<BusBooking>(e =>
+        {
+            e.HasIndex(x => x.Code).IsUnique();
+            // One active booking (pending, accepted or boarded) per passenger, enforced by the database.
+            e.HasIndex(x => x.PassengerId).IsUnique().HasFilter("status IN ('PENDING','ACCEPTED','BOARDED')")
+                .HasDatabaseName("ix_bus_bookings_one_active_per_passenger");
+            e.HasIndex(x => new { x.PassengerId, x.CreatedAt });
+            e.HasIndex(x => new { x.IndividualBusId, x.Status });
+            e.HasIndex(x => new { x.Status, x.ExpiresAt });
+            e.HasIndex(x => x.PaymentConfirmedAt);
+            e.HasOne(x => x.Passenger).WithMany().HasForeignKey(x => x.PassengerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.IndividualBus).WithMany().HasForeignKey(x => x.IndividualBusId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Bus).WithMany().HasForeignKey(x => x.BusId).OnDelete(DeleteBehavior.Restrict);
+            e.Property(x => x.Fare).HasPrecision(10, 2);
+            e.Property(x => x.Version).IsRowVersion();
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("ck_bus_bookings_status", "status IN ('PENDING','ACCEPTED','BOARDED','COMPLETED','REJECTED','CANCELLED','EXPIRED')");
+                t.HasCheckConstraint("ck_bus_bookings_payment_status", "payment_status IN ('PENDING','PAID')");
+                t.HasCheckConstraint("ck_bus_bookings_payment_method", "payment_method = 'CASH'");
+                t.HasCheckConstraint("ck_bus_bookings_fare", "fare >= 0");
+                t.HasCheckConstraint("ck_bus_bookings_direction", "pickup_order <> destination_order");
+            });
         });
 
         b.Entity<BusBoarding>(e =>
@@ -394,7 +422,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(x => new { x.UserId, x.IsRead, x.CreatedAt });
             e.HasIndex(x => new { x.UserId, x.CreatedAt });
             e.ToTable(t => t.HasCheckConstraint("ck_notifications_category",
-                "category IN ('general', 'account', 'friend', 'ride', 'reward', 'sos', 'bus-favourite', 'bus-fare', 'bus-availability', 'bus-reminder', 'bus-route')"));
+                "category IN ('general', 'account', 'friend', 'ride', 'reward', 'sos', 'bus-favourite', 'bus-fare', 'bus-availability', 'bus-reminder', 'bus-route', 'booking')"));
         });
 
         b.Entity<Chat>(e =>

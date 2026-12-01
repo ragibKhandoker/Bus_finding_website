@@ -64,6 +64,7 @@ builder.Services.Configure<GoogleMapsOptions>(builder.Configuration.GetSection("
 builder.Services.Configure<DriverVerificationOptions>(builder.Configuration.GetSection("DriverVerification"));
 builder.Services.Configure<DriverTripOptions>(builder.Configuration.GetSection("DriverTrips"));
 builder.Services.Configure<LiveLocationOptions>(builder.Configuration.GetSection("LiveLocation"));
+builder.Services.Configure<BookingOptions>(builder.Configuration.GetSection("Bookings"));
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -248,6 +249,7 @@ builder.Services.AddScoped<BusCrowdReportService>();
 builder.Services.AddScoped<GpayService>();
 builder.Services.AddScoped<WalletService>();
 builder.Services.AddScoped<TripService>();
+builder.Services.AddScoped<BusBookingService>();
 builder.Services.AddScoped<FareService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<ImageStorageService>();

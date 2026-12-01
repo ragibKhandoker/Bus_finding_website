@@ -179,6 +179,208 @@ namespace SmartCommute.Server.Data.Migrations
                     b.ToTable("bus_boardings", (string)null);
                 });
 
+            modelBuilder.Entity("SmartCommute.Server.Models.BusBooking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("accepted_at");
+
+                    b.Property<Guid?>("ActedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("acted_by");
+
+                    b.Property<DateTime?>("ApproachNotifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approach_notified_at");
+
+                    b.Property<DateTime?>("BoardedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("boarded_at");
+
+                    b.Property<Guid>("BusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bus_id");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<double>("DestinationLat")
+                        .HasColumnType("double precision")
+                        .HasColumnName("destination_lat");
+
+                    b.Property<double>("DestinationLng")
+                        .HasColumnType("double precision")
+                        .HasColumnName("destination_lng");
+
+                    b.Property<string>("DestinationName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("destination_name");
+
+                    b.Property<int>("DestinationOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("destination_order");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("direction");
+
+                    b.Property<double>("DistanceKm")
+                        .HasColumnType("double precision")
+                        .HasColumnName("distance_km");
+
+                    b.Property<Guid?>("DriverId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("driver_id");
+
+                    b.Property<DateTime?>("ExpiredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expired_at");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<decimal>("Fare")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("fare");
+
+                    b.Property<Guid>("IndividualBusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("individual_bus_id");
+
+                    b.Property<Guid>("PassengerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("passenger_id");
+
+                    b.Property<DateTime?>("PaymentConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("payment_confirmed_at");
+
+                    b.Property<Guid?>("PaymentConfirmedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_confirmed_by");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("payment_method");
+
+                    b.Property<string>("PaymentStatus")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("payment_status");
+
+                    b.Property<double>("PickupLat")
+                        .HasColumnType("double precision")
+                        .HasColumnName("pickup_lat");
+
+                    b.Property<double>("PickupLng")
+                        .HasColumnType("double precision")
+                        .HasColumnName("pickup_lng");
+
+                    b.Property<string>("PickupName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("pickup_name");
+
+                    b.Property<int>("PickupOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("pickup_order");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTime?>("RejectedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("rejected_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bus_bookings");
+
+                    b.HasIndex("BusId")
+                        .HasDatabaseName("ix_bus_bookings_bus_id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_bus_bookings_code");
+
+                    b.HasIndex("PassengerId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_bus_bookings_one_active_per_passenger")
+                        .HasFilter("status IN ('PENDING','ACCEPTED','BOARDED')");
+
+                    b.HasIndex("PaymentConfirmedAt")
+                        .HasDatabaseName("ix_bus_bookings_payment_confirmed_at");
+
+                    b.HasIndex("IndividualBusId", "Status")
+                        .HasDatabaseName("ix_bus_bookings_individual_bus_id_status");
+
+                    b.HasIndex("PassengerId", "CreatedAt")
+                        .HasDatabaseName("ix_bus_bookings_passenger_id_created_at");
+
+                    b.HasIndex("Status", "ExpiresAt")
+                        .HasDatabaseName("ix_bus_bookings_status_expires_at");
+
+                    b.ToTable("bus_bookings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bus_bookings_direction", "pickup_order <> destination_order");
+
+                            t.HasCheckConstraint("ck_bus_bookings_fare", "fare >= 0");
+
+                            t.HasCheckConstraint("ck_bus_bookings_payment_method", "payment_method = 'CASH'");
+
+                            t.HasCheckConstraint("ck_bus_bookings_payment_status", "payment_status IN ('PENDING','PAID')");
+
+                            t.HasCheckConstraint("ck_bus_bookings_status", "status IN ('PENDING','ACCEPTED','BOARDED','COMPLETED','REJECTED','CANCELLED','EXPIRED')");
+                        });
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.BusCrowdReport", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2268,6 +2470,10 @@ namespace SmartCommute.Server.Data.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("longitude");
 
+                    b.Property<int>("ReservedSeats")
+                        .HasColumnType("integer")
+                        .HasColumnName("reserved_seats");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -2294,7 +2500,10 @@ namespace SmartCommute.Server.Data.Migrations
                     b.HasIndex("BusId")
                         .HasDatabaseName("ix_individual_buses_bus_id");
 
-                    b.ToTable("individual_buses", (string)null);
+                    b.ToTable("individual_buses", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_individual_buses_reserved_seats", "reserved_seats >= 0");
+                        });
                 });
 
             modelBuilder.Entity("SmartCommute.Server.Models.LiveLocation", b =>
@@ -2785,7 +2994,7 @@ namespace SmartCommute.Server.Data.Migrations
 
                     b.ToTable("notifications", null, t =>
                         {
-                            t.HasCheckConstraint("ck_notifications_category", "category IN ('general', 'account', 'friend', 'ride', 'reward', 'sos', 'bus-favourite', 'bus-fare', 'bus-availability', 'bus-reminder', 'bus-route')");
+                            t.HasCheckConstraint("ck_notifications_category", "category IN ('general', 'account', 'friend', 'ride', 'reward', 'sos', 'bus-favourite', 'bus-fare', 'bus-availability', 'bus-reminder', 'bus-route', 'booking')");
                         });
                 });
 
@@ -5192,6 +5401,36 @@ namespace SmartCommute.Server.Data.Migrations
                     b.Navigation("IndividualBus");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SmartCommute.Server.Models.BusBooking", b =>
+                {
+                    b.HasOne("SmartCommute.Server.Models.Bus", "Bus")
+                        .WithMany()
+                        .HasForeignKey("BusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bus_bookings_buses_bus_id");
+
+                    b.HasOne("SmartCommute.Server.Models.IndividualBus", "IndividualBus")
+                        .WithMany()
+                        .HasForeignKey("IndividualBusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bus_bookings_individual_buses_individual_bus_id");
+
+                    b.HasOne("SmartCommute.Server.Models.User", "Passenger")
+                        .WithMany()
+                        .HasForeignKey("PassengerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_bus_bookings_users_passenger_id");
+
+                    b.Navigation("Bus");
+
+                    b.Navigation("IndividualBus");
+
+                    b.Navigation("Passenger");
                 });
 
             modelBuilder.Entity("SmartCommute.Server.Models.BusCrowdReport", b =>

@@ -60,6 +60,9 @@ public class IndividualBus
 
     public int TotalPassengerCapacity { get; set; }
     public int CurrentPassengerCount { get; set; }
+    // Seats held for accepted pickup bookings (BusBooking) whose passengers have not boarded yet. A seat is free
+    // when CurrentPassengerCount + ReservedSeats < TotalPassengerCapacity.
+    public int ReservedSeats { get; set; }
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public double AverageSpeedKmh { get; set; } = 25;

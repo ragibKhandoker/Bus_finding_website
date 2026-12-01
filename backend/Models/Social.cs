@@ -27,9 +27,11 @@ public static class NotificationCategories
     public const string BusAvailability = "bus-availability";
     public const string BusReminder = "bus-reminder";
     public const string BusRoute = "bus-route";
+    // On-demand bus pickup bookings: accepted, rejected, bus approaching, boarded, paid, completed.
+    public const string Booking = "booking";
     public static readonly string[] Bus = [BusFavourite, BusFare, BusAvailability, BusReminder, BusRoute];
 
-    public static readonly string[] All = [General, Account, Friend, Ride, Reward, Sos, .. Bus];
+    public static readonly string[] All = [General, Account, Friend, Ride, Reward, Sos, Booking, .. Bus];
 }
 
 public class Notification

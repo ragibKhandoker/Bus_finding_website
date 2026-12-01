@@ -372,7 +372,7 @@ html[data-theme="dark"] .do-sidebar nav button.current svg,html[data-theme="nigh
   .do-admin-list ul{max-height:300px}
 }
 @media(max-width:960px){
-  .do-shell{grid-template-columns:1fr}
+  .do-shell{grid-template-columns:minmax(0,1fr)}
   .do-sidebar{position:fixed;top:0;left:0;bottom:0;z-index:90;width:min(290px,86vw);border-radius:0 20px 20px 0;overflow-y:auto;transform:translateX(-105%);transition:transform .25s ease;align-content:start}
   .do-sidebar.open{transform:none}
   .do-sidebar-close{display:grid}
