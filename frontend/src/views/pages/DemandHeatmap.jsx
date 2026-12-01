@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Activity, BusFront, Check, Clock3, RotateCcw, SlidersHorizontal, Crosshair, Flame, Info, Loader2, MapPin, Navigation, Radio, Route as RouteIcon, Search, TrendingUp, X } from 'lucide-react'
+import { Activity, BusFront, Check, Clock3, MousePointerClick, RotateCcw, SlidersHorizontal, Crosshair, Flame, Info, Loader2, MapPin, Navigation, Radio, Route as RouteIcon, Search, TrendingUp, X } from 'lucide-react'
 import DemandMap from '../components/DemandMap'
 import { RequireSignIn } from '../components/PageParts'
 import { useBusRoutes } from '../../controllers/useBusRoutes'
 import { formatDateTime, formatNumber, formatTime, t } from '../../models/i18n'
 import { errorText } from '../../models/messages'
-import { LEVELS, LEVEL_LABEL, RANGE_FILTERS, TIME_FILTERS, demandApi, hourLabel, hourRange, inDhaka, levelColor, locate } from '../../models/demand'
+import { LEVELS, LEVEL_LABEL, MARKS, RANGE_FILTERS, TIME_FILTERS, demandApi, hourLabel, hourRange, inDhaka, levelColor, locate } from '../../models/demand'
 
 // Bus demand heatmap (passengers) and Passenger demand (drivers): where people want buses, from real pickup bookings
 // and boardings. GPS is optional: with it the map opens around the user; without it, all of Dhaka, and search always
@@ -72,23 +72,22 @@ function PlaceSearch({ token, onPick }) {
 
 // ---------------------------------------------------------------- small pieces
 
-const DEFAULT_RANGE = '7d'
 const filterLabel = (list, id) => t(list.find(([key]) => key === id)?.[1] || '')
 
-// The map filters, in the order people decide: when, which days, which route. Time of day is optional: tap a chosen time
-// again to unselect it (then the whole day counts). Dates always have exactly one choice. A line underneath says in
-// words what the map is showing, and Reset puts everything back.
+// The map filters, in the order people decide: when, which days, which route. Nothing is picked at first, and each one
+// is optional: tap a chosen time or date again to unselect it (no time = the whole day, no date = every record), and
+// the route has its own clear button. A line underneath says in words what the map is showing, and Reset clears all.
 function Filters({ time, onTime, range, onRange, routeId, onRoute, routeOptions, driver }) {
   const route = routeOptions.find((r) => r.id === routeId)
-  const changed = Boolean(time) || range !== DEFAULT_RANGE || Boolean(routeId)
+  const changed = Boolean(time) || Boolean(range) || Boolean(routeId)
   const when = time ? filterLabel(TIME_FILTERS, time) : t('All day')
-  const days = time === 'current' ? t('the last 2 hours') : filterLabel(RANGE_FILTERS, range)
+  const days = time === 'current' ? t('the last 2 hours') : range ? filterLabel(RANGE_FILTERS, range) : t('All dates')
   const where = route ? route.label : driver ? t('All Dhaka') : t('All routes')
   return <section className="dm-filters" aria-label={t('Map filters')}>
     <header className="dm-filter-head">
       <span className="dm-filter-icon" aria-hidden="true"><SlidersHorizontal size={16} /></span>
-      <div><b>{t('Filter the map')}</b><small>{t('Choose a time, dates and a route. Tap a chosen time again to unselect it.')}</small></div>
-      {changed && <button type="button" className="dm-reset" onClick={() => { onTime(''); onRange(DEFAULT_RANGE); onRoute('') }}><RotateCcw size={14} /> {t('Reset filters')}</button>}
+      <div><b>{t('Filter the map')}</b><small>{t('Choose a time, dates and a route. Tap a chosen button again to unselect it.')}</small></div>
+      {changed && <button type="button" className="dm-reset" onClick={() => { onTime(''); onRange(''); onRoute('') }}><RotateCcw size={14} /> {t('Reset filters')}</button>}
     </header>
 
     <div className="dm-filter-group">
@@ -101,12 +100,13 @@ function Filters({ time, onTime, range, onRange, routeId, onRoute, routeOptions,
     </div>
 
     <div className="dm-filter-group">
-      <span className="dm-step"><i>2</i> {t('Dates')}</span>
+      <span className="dm-step"><i>2</i> {t('Dates')} <em>{t('optional')}</em></span>
       {time === 'current'
         ? <p className="dm-filter-note"><Clock3 size={13} /> {t('“Right now” always uses the last 2 hours, so no date is needed.')}</p>
-        : <div className="dm-segment" role="radiogroup" aria-label={t('Dates')}>
-          {RANGE_FILTERS.map(([id, text]) => <button key={id} type="button" role="radio" aria-checked={range === id} className={range === id ? 'is-on' : ''}
-            onClick={() => onRange(id)}>{t(text)}</button>)}
+        : <div className="dm-chips" role="group" aria-label={t('Dates')}>
+          {RANGE_FILTERS.map(([id, text]) => <button key={id} type="button" className={range === id ? 'is-on' : ''} aria-pressed={range === id}
+            title={range === id ? t('Tap again to unselect') : undefined} onClick={() => onRange(range === id ? '' : id)}>
+            {range === id && <Check size={14} aria-hidden="true" />}{t(text)}{range === id && <X size={13} className="dm-chip-x" aria-hidden="true" />}</button>)}
         </div>}
     </div>
 
@@ -129,9 +129,35 @@ function Filters({ time, onTime, range, onRange, routeId, onRoute, routeOptions,
 
 const Level = ({ level }) => <span className={`dm-level is-${level}`}><i style={{ background: levelColor(level) }} aria-hidden="true" />{t(LEVEL_LABEL[level] || level)}</span>
 
-export const Legend = () => <ul className="dm-legend" aria-label={t('Demand levels')}>
-  {LEVELS.map(([id, label]) => <li key={id}><i className={`is-${id}`} style={{ background: levelColor(id) }} aria-hidden="true" />{t(label)}</li>)}
-</ul>
+// How to read the map, in plain words, right above it: what a circle is, what its size and colour mean, what to tap.
+const MapGuide = () => <div className="dm-guide">
+  <b className="dm-guide-title"><Info size={15} aria-hidden="true" /> {t('How to read this map')}</b>
+  <ol>
+    <li><i className="dm-guide-dot" style={{ background: MARKS.quietFill, borderColor: MARKS.quietStroke }} aria-hidden="true" />{t('Each circle is a bus stop.')}</li>
+    <li><i className="dm-guide-dot is-big" style={{ background: levelColor('very-high') }} aria-hidden="true" />{t('A bigger, redder circle means more people booked a bus there.')}</li>
+    <li><i className="dm-guide-tap" aria-hidden="true"><MousePointerClick size={13} /></i>{t('Tap a circle to see its numbers.')}</li>
+  </ol>
+</div>
+
+// Under the map: every mark the map draws, in two labelled groups, each drawn exactly as on the map (see MARKS).
+const PlacePinIcon = () => <svg width="12" height="16" viewBox="0 0 28 38" aria-hidden="true"><path d="M14 1C7 1 1.5 6.4 1.5 13.3 1.5 22.6 14 37 14 37s12.5-14.4 12.5-23.7C26.5 6.4 21 1 14 1z" fill={MARKS.place} /><circle cx="14" cy="13.5" r="5" fill="#fff" /></svg>
+export const Legend = () => <div className="dm-key">
+  <div className="dm-key-group">
+    <small className="dm-key-title">{t('Bus stops, by how many people want a bus')}</small>
+    <ul className="dm-legend" aria-label={t('Demand levels')}>
+      {LEVELS.map(([id, label]) => <li key={id}><i className={`is-${id}`} style={{ background: levelColor(id) }} aria-hidden="true" />{t(label)}</li>)}
+      <li><i className="is-none" style={{ background: MARKS.quietFill, borderColor: MARKS.quietStroke }} aria-hidden="true" />{t('No bookings yet')}</li>
+    </ul>
+  </div>
+  <div className="dm-key-group">
+    <small className="dm-key-title">{t('Other marks')}</small>
+    <ul className="dm-legend" aria-label={t('Map symbols')}>
+      <li><i className="is-selected" style={{ borderColor: MARKS.selected }} aria-hidden="true" />{t('The stop you tapped')}</li>
+      <li><i className="is-me" style={{ background: MARKS.me }} aria-hidden="true" />{t('You are here')}</li>
+      <li><PlacePinIcon />{t('The place you searched')}</li>
+    </ul>
+  </div>
+</div>
 
 // Demand by hour of day: one series, so no legend box; each bar has its own tooltip and the numbers are also in a
 // table for screen readers.
@@ -191,7 +217,9 @@ export function DemandExplorer({ token, routeOptions, driver = false, onLocated,
   // No time of day picked means all day. The date choice always has one option picked.
   const [pickedTime, setPickedTime] = useState('')
   const time = pickedTime || 'all'
-  const [range, setRange] = useState(DEFAULT_RANGE)
+  // No date picked means every record (the server's 'all').
+  const [pickedRange, setPickedRange] = useState('')
+  const range = pickedRange || 'all'
   const [routeId, setRouteId] = useState('')
   const [bounds, setBounds] = useState(null)
   const [map, setMap] = useState({ status: 'loading', data: null })
@@ -269,17 +297,20 @@ export function DemandExplorer({ token, routeOptions, driver = false, onLocated,
 
   return <div className="dm-explorer">
     <PlaceSearch token={token} onPick={pick} />
-    <Filters time={pickedTime} onTime={setPickedTime} range={range} onRange={setRange} routeId={routeId} onRoute={setRouteId}
+    <Filters time={pickedTime} onTime={setPickedTime} range={pickedRange} onRange={setPickedRange} routeId={routeId} onRoute={setRouteId}
       routeOptions={routeOptions} driver={driver} />
 
     <div className="dm-layout">
       <div className="dm-map-wrap">
-        <DemandMap points={shown} selected={selected} onSelect={setSelected} me={me} place={place} focus={focus} onView={setBounds} />
-        <button type="button" className={`dm-mylocation${gps.status === 'on' ? ' is-on' : ''}`} onClick={() => useMyLocation(true)} disabled={gps.status === 'asking'}>
-          {gps.status === 'asking' ? <Loader2 size={16} className="dm-spin" /> : <Crosshair size={16} />} {t('My location')}</button>
+        <MapGuide />
+        <div className="dm-map-area">
+          <DemandMap points={shown} selected={selected} onSelect={setSelected} me={me} place={place} focus={focus} onView={setBounds} />
+          <button type="button" className={`dm-mylocation${gps.status === 'on' ? ' is-on' : ''}`} onClick={() => useMyLocation(true)} disabled={gps.status === 'asking'}>
+            {gps.status === 'asking' ? <Loader2 size={16} className="dm-spin" /> : <Crosshair size={16} />} {t('My location')}</button>
+          {map.status === 'loading' && <div className="dm-map-loading"><Loader2 size={18} className="dm-spin" /> {t('Loading demand…')}</div>}
+        </div>
         <div className="dm-map-foot"><Legend />
           <span className="dm-updated">{map.status === 'refreshing' ? <Loader2 size={12} className="dm-spin" /> : <Clock3 size={12} />} {map.data ? t('Updated {time}', { time: formatTime(map.data.updatedAt) }) : t('Loading…')}</span></div>
-        {map.status === 'loading' && <div className="dm-map-loading"><Loader2 size={18} className="dm-spin" /> {t('Loading demand…')}</div>}
       </div>
 
       <aside className="dm-side">
@@ -293,18 +324,21 @@ export function DemandExplorer({ token, routeOptions, driver = false, onLocated,
         </div>
 
         {selected ? <CheckpointPanel detail={detail} point={selectedPoint} onClose={() => setSelected(null)} />
-          : <p className="dm-hint"><MapPin size={15} /> {t('Tap a checkpoint on the map to see its demand.')}</p>}
+          : <p className="dm-hint"><MapPin size={15} /> {t('Tap any circle on the map to see how busy that bus stop is.')}</p>}
 
         {routeId && <RoutePanel state={route} />}
         {children}
       </aside>
-    </div>
 
-    <div className="dm-lower">
-      <section className="dm-card"><h3><BarIcon /> {t('Actual demand')} <span className="dm-tag is-actual">{t('Actual')}</span></h3>
-        {trend ? <HourChart hours={trend.hours} peak={trend.peakHour} /> : <p className="dm-muted">{t('Loading…')}</p>}
-      </section>
-      <Predictions token={token} routeId={routeId || undefined} checkpoint={selected && selectedPoint ? { id: selected, name: selectedPoint.name } : null} />
+      {/* Under the map, in the same grid, so a tall side panel never leaves an empty space below the map. */}
+      <div className="dm-lower">
+        <section className="dm-card"><h3><BarIcon /> {t('Actual demand')} <span className="dm-tag is-actual">{t('Actual')}</span></h3>
+          {trend ? <HourChart hours={trend.hours} peak={trend.peakHour} /> : <p className="dm-muted">{t('Loading…')}</p>}
+        </section>
+        {/* The server predicts for one scope: a tapped checkpoint wins over the route filter. */}
+        <Predictions token={token} routeId={selected && selectedPoint ? undefined : routeId || undefined}
+          checkpoint={selected && selectedPoint ? { id: selected, name: selectedPoint.name } : null} />
+      </div>
     </div>
     <p className="dm-method"><Info size={13} /> {t('Demand counts real pickup bookings and real boardings. Levels compare each checkpoint with the busiest one for the same filters. Individual passengers are never shown.')}</p>
   </div>

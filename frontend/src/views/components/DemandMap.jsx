@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { t } from '../../models/i18n'
-import { DHAKA_CENTER, LEVEL_LABEL, LEVEL_RADIUS, levelColor } from '../../models/demand'
+import { DHAKA_CENTER, LEVEL_LABEL, LEVEL_RADIUS, MARKS, levelColor } from '../../models/demand'
 import { cooperativeTouchHint, isTouchScreen, watchLeafletResize } from './mapResponsive'
 
 // The demand heatmap on the project's OpenStreetMap/Leaflet map (no API key needed). Each checkpoint is a circle
@@ -19,7 +19,11 @@ const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" ta
 const DHAKA_BOUNDS = [[23.55, 90.15], [24.0, 90.65]]
 const GLOW_METERS = { 'very-high': 420, high: 330, medium: 240 }
 
-const pin = (className, label) => L.divIcon({ className: '', html: `<div class="dm-pin ${className}" aria-hidden="true">${label}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] })
+// The searched place: a teardrop pin whose tip touches the spot.
+const PLACE_PIN_SVG = `<svg width="28" height="38" viewBox="0 0 28 38" aria-hidden="true"><path d="M14 1C7 1 1.5 6.4 1.5 13.3 1.5 22.6 14 37 14 37s12.5-14.4 12.5-23.7C26.5 6.4 21 1 14 1z" fill="${MARKS.place}" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13.5" r="4.6" fill="#fff"/></svg>`
+const placePin = L.divIcon({ className: 'dm-place-pin', html: PLACE_PIN_SVG, iconSize: [28, 38], iconAnchor: [14, 37] })
+
+const pin = (className, label) =>L.divIcon({ className: '', html: `<div class="dm-pin ${className}" aria-hidden="true">${label}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] })
 
 export default function DemandMap({ points = [], selected, onSelect, me, place, focus, onView }) {
   const box = useRef(null)
@@ -65,13 +69,21 @@ export default function DemandMap({ points = [], selected, onSelect, me, place, 
     const ordered = [...points].sort((a, b) => a.score - b.score) // busiest drawn last, on top
     ordered.forEach((p) => {
       const color = levelColor(p.level)
+      const quiet = p.level === 'none' || !LEVEL_RADIUS[p.level]
       if (GLOW_METERS[p.level]) L.circle([p.lat, p.lng], { radius: GLOW_METERS[p.level], stroke: false, fillColor: color, fillOpacity: 0.16, interactive: false }).addTo(heat.current)
       const isSelected = p.id === selected
-      const circle = L.circleMarker([p.lat, p.lng], {
-        radius: (LEVEL_RADIUS[p.level] || 4) + (isSelected ? 3 : 0), color: isSelected ? '#0b1f17' : 'rgba(10,25,18,.75)', weight: isSelected ? 3 : 1.5,
-        fillColor: color, fillOpacity: p.level === 'none' ? 0.55 : 0.88,
-      })
-      circle.bindTooltip(`<b>${t(p.name)}</b><br>${t(LEVEL_LABEL[p.level])}${p.score ? ` · ${p.score}` : ''}`, { direction: 'top', offset: [0, -6] })
+      const radius = (quiet ? 3.5 : LEVEL_RADIUS[p.level]) + (isSelected ? 4 : 0)
+      // The tapped stop: a white halo under a black ring, and its name stays on screen.
+      if (isSelected) L.circleMarker([p.lat, p.lng], { radius: radius + 4, color: '#fff', weight: 5, fill: false, interactive: false }).addTo(marks.current)
+      // Stops with no bookings are small hollow dots, so they read as plain bus stops, not as demand.
+      const circle = L.circleMarker([p.lat, p.lng], isSelected
+        ? { radius, color: MARKS.selected, weight: 3, fillColor: quiet ? MARKS.quietFill : color, fillOpacity: 1 }
+        : quiet ? { radius, color: MARKS.quietStroke, weight: 1.5, fillColor: MARKS.quietFill, fillOpacity: 1 }
+          : { radius, color: 'rgba(10,25,18,.75)', weight: 1.5, fillColor: color, fillOpacity: 0.9 })
+      // In words: the stop, how busy it is, how many people that is, and what a tap does.
+      const count = p.score ? `<br>${t('{n} bookings and boardings', { n: p.score })}` : ''
+      if (isSelected) circle.bindTooltip(`<b>${t(p.name)}</b>`, { permanent: true, direction: 'top', offset: [0, -radius - 4], className: 'dm-selected-label' })
+      else circle.bindTooltip(`<b>${t(p.name)}</b><br>${t(quiet ? 'Bus stop · no bookings yet' : LEVEL_LABEL[p.level])}${count}<br><small>${t('Tap for details')}</small>`, { direction: 'top', offset: [0, -6] })
       circle.on('click', () => selectRef.current?.(p.id))
       circle.addTo(marks.current)
     })
@@ -90,7 +102,9 @@ export default function DemandMap({ points = [], selected, onSelect, me, place, 
     const map = mapRef.current
     if (!map) return
     if (placeMarker.current) { placeMarker.current.remove(); placeMarker.current = null }
-    if (place) placeMarker.current = L.marker([place.lat, place.lng], { icon: pin('is-place', '●'), keyboard: false, zIndexOffset: 800 }).bindTooltip(t(place.name)).addTo(map)
+    // A purple map pin, shaped unlike any circle on the map, with the place's name on it.
+    if (place) placeMarker.current = L.marker([place.lat, place.lng], { icon: placePin, keyboard: false, zIndexOffset: 800 })
+      .bindTooltip(`<b>${t(place.name)}</b><br><small>${t('The place you searched')}</small>`, { direction: 'top', offset: [0, -34] }).addTo(map)
   }, [place])
 
   useEffect(() => {

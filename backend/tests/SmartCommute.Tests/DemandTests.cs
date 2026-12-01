@@ -27,6 +27,10 @@ public class DemandRulesTests
         Assert.Equal(new DateTime(2026, 11, 30, 18, 0, 0, DateTimeKind.Utc), today!.FromUtc);
         Assert.Null(today.HourFrom);
 
+        // No date picked: every record counts.
+        var (allDates, _) = DemandFilter.Parse("all", "all", null, Now);
+        Assert.True(allDates!.FromUtc < Now.AddYears(-20));
+
         // "Current" is the last two hours, whatever the date range.
         var (current, _) = DemandFilter.Parse("current", "30d", null, Now);
         Assert.Equal(Now.AddHours(-2), current!.FromUtc);

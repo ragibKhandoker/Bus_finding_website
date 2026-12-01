@@ -44,6 +44,13 @@ const isDark = () => typeof document !== 'undefined' && ['dark', 'night'].includ
 export const levelColor = (level) => (isDark() ? DARK : LIGHT)[level] || LIGHT.none
 // Circle size on the map grows with the level, so the heatmap still reads without colour.
 export const LEVEL_RADIUS = { 'very-high': 15, high: 12, medium: 9, low: 7, none: 4 }
+// Every other kind of mark has its own look, so nothing on the map is mistaken for something else. The map
+// (DemandMap.jsx) and its legend (DemandHeatmap.jsx) both use these.
+//   quiet stop: a small hollow white dot (a bus stop with no bookings yet)
+//   selected:   the stop you tapped, ringed in black with its name shown
+//   me:         a blue dot (your GPS position)
+//   place:      a purple map pin (the place you searched)
+export const MARKS = { quietFill: '#ffffff', quietStroke: '#56665e', selected: '#111827', me: '#2467d1', place: '#7c3aed' }
 
 export const hourLabel = (h) => (h == null ? null : `${((h + 11) % 12) + 1} ${h < 12 ? 'AM' : 'PM'}`)
 export const hourRange = (h) => (h == null ? null : `${hourLabel(h)}–${hourLabel((h + 1) % 24)}`)

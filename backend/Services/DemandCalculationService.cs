@@ -9,11 +9,13 @@ namespace SmartCommute.Server.Services;
 
 // The time and date filters of the demand heatmap, resolved to a UTC range and an optional Dhaka hour window.
 //   time:  current (the last 2 hours), all (whole day), morning 6–10, midday 10–16, evening 16–20, night 20–24
-//   range: today (since Dhaka midnight), 7d, 30d (ignored for "current")
+//   range: today (since Dhaka midnight), 7d, 30d, all (every record, when no date is picked; ignored for "current")
 public record DemandFilter(string Time, string Range, DateTime FromUtc, DateTime ToUtc, int? HourFrom, int? HourTo, Guid? RouteId)
 {
     public static readonly string[] Times = ["current", "all", "morning", "midday", "evening", "night"];
-    public static readonly string[] Ranges = ["today", "7d", "30d"];
+    public static readonly string[] Ranges = ["today", "7d", "30d", "all"];
+    // Earlier than any booking or boarding the app can hold.
+    private static readonly DateTime AllTimeUtc = new(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
     public static (DemandFilter? Filter, string? Error) Parse(string? time, string? range, Guid? routeId, DateTime nowUtc)
     {
@@ -25,7 +27,7 @@ public record DemandFilter(string Time, string Range, DateTime FromUtc, DateTime
         }
         if (!Ranges.Contains(r))
         {
-            return (null, "range must be today, 7d or 30d.");
+            return (null, "range must be today, 7d, 30d or all.");
         }
         if (t == "current")
         {
@@ -35,6 +37,7 @@ public record DemandFilter(string Time, string Range, DateTime FromUtc, DateTime
         {
             "today" => DhakaTime.ToUtc(DhakaTime.FromUtc(nowUtc).Date),
             "30d" => nowUtc.AddDays(-30),
+            "all" => AllTimeUtc,
             _ => nowUtc.AddDays(-7),
         };
         var (h1, h2) = t switch

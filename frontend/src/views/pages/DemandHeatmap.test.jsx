@@ -125,7 +125,7 @@ describe('Bus demand heatmap (passenger)', () => {
     const user = userEvent.setup()
     render(<DemandHeatmapPage {...passenger} />)
     await user.click(await screen.findByRole('button', { name: 'Morning (6–10 AM)' }))
-    await user.click(screen.getByRole('radio', { name: 'Last 30 days' }))
+    await user.click(screen.getByRole('button', { name: 'Last 30 days' }))
     await waitFor(() => expect(lastHeatmap().get('time')).toBe('morning'))
     expect(lastHeatmap().get('range')).toBe('30d')
     expect(await screen.findAllByText('Insufficient historical data for reliable demand prediction.')).toHaveLength(4)
@@ -134,12 +134,23 @@ describe('Bus demand heatmap (passenger)', () => {
     await waitFor(() => expect(lastHeatmap().get('routeId')).toBe('r1'))
   })
 
-  it('lets every filter be undone: a chosen time unselects on a second tap, the route clears, and Reset restores all', async () => {
+  it('lets every filter be undone: nothing is picked at first, a chosen time or date unselects on a second tap, the route clears, and Reset clears all', async () => {
     gps((_, fail) => fail({ code: 3 }))
     const user = userEvent.setup()
     render(<DemandHeatmapPage {...passenger} />)
     const night = await screen.findByRole('button', { name: 'Night (8 PM–12 AM)' })
-    expect(screen.getByText(/Showing demand for/).textContent).toMatch(/All day · Last 7 days · All routes/)
+    expect(screen.getByText(/Showing demand for/).textContent).toMatch(/All day · All dates · All routes/)
+    // No date button starts pressed; the server is asked for every record.
+    for (const name of ['Today', 'Last 7 days', 'Last 30 days']) expect(screen.getByRole('button', { name }).getAttribute('aria-pressed')).toBe('false')
+    await waitFor(() => expect(lastHeatmap().get('range')).toBe('all'))
+    const week = screen.getByRole('button', { name: 'Last 7 days' })
+    await user.click(week)
+    await waitFor(() => expect(lastHeatmap().get('range')).toBe('7d'))
+    expect(week.getAttribute('aria-pressed')).toBe('true')
+    await user.click(week) // tapped again: unselected
+    await waitFor(() => expect(lastHeatmap().get('range')).toBe('all'))
+    expect(week.getAttribute('aria-pressed')).toBe('false')
+
     await user.click(night)
     await waitFor(() => expect(lastHeatmap().get('time')).toBe('night'))
     expect(night.getAttribute('aria-pressed')).toBe('true')
@@ -156,7 +167,7 @@ describe('Bus demand heatmap (passenger)', () => {
     expect(screen.getByText(/no date is needed/)).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Reset filters' }))
     await waitFor(() => expect(lastHeatmap().get('time')).toBe('all'))
-    expect(lastHeatmap().get('range')).toBe('7d')
+    expect(lastHeatmap().get('range')).toBe('all')
     expect(screen.queryByRole('button', { name: 'Reset filters' })).toBeNull()
   })
 })
