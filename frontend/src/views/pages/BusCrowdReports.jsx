@@ -103,7 +103,11 @@ function LiveDashboard({ live, now, onPick, onReport, onRefresh }) {
 
 // ---- Recent reports with filters ----
 
-const emptyFilters = { bus: '', busId: '', busLabel: '', stop: '', crowdLevel: '', seatAvailability: '', date: '', freshness: 'current', sort: 'recent' }
+// Every choice starts empty, so its box shows a grey placeholder until the rider picks something. Empty (or "Any …",
+// 'any') filters nothing; empty freshness is the last hour and empty sort is most recent first, as before.
+const emptyFilters = { bus: '', busId: '', busLabel: '', stop: '', crowdLevel: '', seatAvailability: '', date: '', freshness: '', sort: '' }
+const anyToEmpty = (value) => (value === 'any' ? '' : value)
+const placeholderClass = (value) => (value ? undefined : 'is-placeholder')
 
 function useDebounced(value, ms = 350) {
   const [debounced, setDebounced] = useState(value)
@@ -113,7 +117,7 @@ function useDebounced(value, ms = 350) {
 
 function ReportFilters({ filters, onChange, busNames }) {
   const set = (key, value) => onChange({ ...filters, [key]: value })
-  const active = ['bus', 'busId', 'stop', 'crowdLevel', 'seatAvailability', 'date'].some((k) => filters[k]) || filters.freshness !== 'current' || filters.sort !== 'recent'
+  const active = Object.keys(emptyFilters).some((k) => filters[k] !== emptyFilters[k])
   return <div className="cr-filters" role="search" aria-label={t('Filter crowd reports')}>
     <label className="cr-filter wide"><span><Search size={13} /> {t('Bus name')}</span>
       <input list="cr-bus-names" value={filters.bus} onChange={(e) => onChange({ ...filters, bus: e.target.value, busId: '', busLabel: '' })} placeholder={t('e.g. Raida or 36')} />
@@ -121,17 +125,23 @@ function ReportFilters({ filters, onChange, busNames }) {
     <label className="cr-filter"><span><MapPin size={13} /> {t('Bus stop')}</span>
       <input value={filters.stop} onChange={(e) => set('stop', e.target.value)} placeholder={t('e.g. Farmgate')} /></label>
     <label className="cr-filter"><span>{t('Crowd level')}</span>
-      <select value={filters.crowdLevel} onChange={(e) => set('crowdLevel', e.target.value)}><option value="">{t('Any crowd')}</option>
+      <select value={filters.crowdLevel} onChange={(e) => set('crowdLevel', e.target.value)} className={placeholderClass(filters.crowdLevel)}>
+        <option value="" hidden disabled>{t('Select level')}</option><option value="any">{t('Any crowd')}</option>
         {CROWD_LEVELS.map((c) => <option key={c.value} value={c.value}>{t(c.label)}</option>)}</select></label>
     <label className="cr-filter"><span>{t('Seats')}</span>
-      <select value={filters.seatAvailability} onChange={(e) => set('seatAvailability', e.target.value)}><option value="">{t('Any seats')}</option>
+      <select value={filters.seatAvailability} onChange={(e) => set('seatAvailability', e.target.value)} className={placeholderClass(filters.seatAvailability)}>
+        <option value="" hidden disabled>{t('Select seats')}</option><option value="any">{t('Any seats')}</option>
         {SEAT_OPTIONS.map((s) => <option key={s.value} value={s.value}>{t(s.label)}</option>)}</select></label>
     <label className="cr-filter"><span>{t('Observation date')}</span>
-      <input type="date" value={filters.date} onChange={(e) => set('date', e.target.value)} /></label>
+      {/* Date fields ignore the placeholder attribute, so an empty one gets a grey "Select date" laid over it. */}
+      <span className="cr-date-box"><input type="date" value={filters.date} onChange={(e) => set('date', e.target.value)} className={filters.date ? undefined : 'is-empty'} />
+        {!filters.date && <span className="cr-date-placeholder" aria-hidden="true">{t('Select date')}</span>}</span></label>
     <label className="cr-filter"><span>{t('Freshness')}</span>
-      <select value={filters.freshness} onChange={(e) => set('freshness', e.target.value)}>{FRESHNESS_FILTERS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}</select></label>
+      <select value={filters.freshness} onChange={(e) => set('freshness', e.target.value)} className={placeholderClass(filters.freshness)}>
+        <option value="" hidden disabled>{t('Select time')}</option>{FRESHNESS_FILTERS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}</select></label>
     <label className="cr-filter"><span>{t('Sort by')}</span>
-      <select value={filters.sort} onChange={(e) => set('sort', e.target.value)}>{SORTS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}</select></label>
+      <select value={filters.sort} onChange={(e) => set('sort', e.target.value)} className={placeholderClass(filters.sort)}>
+        <option value="" hidden disabled>{t('Select order')}</option>{SORTS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}</select></label>
     {active && <button type="button" className="cr-btn ghost small cr-clear" onClick={() => onChange(emptyFilters)}><X size={14} /> {t('Clear filters')}</button>}
   </div>
 }
@@ -144,8 +154,8 @@ function RecentReports({ token, now, refreshKey, filters, setFilters, onOpen, li
   const bus = useDebounced(filters.bus)
   const stop = useDebounced(filters.stop)
   const params = useMemo(() => ({
-    bus: filters.busId ? '' : bus.trim(), stop: stop.trim(), crowdLevel: filters.crowdLevel, seatAvailability: filters.seatAvailability, date: filters.date,
-    freshness: filters.freshness, sort: filters.sort, pageSize: 12,
+    bus: filters.busId ? '' : bus.trim(), stop: stop.trim(), crowdLevel: anyToEmpty(filters.crowdLevel), seatAvailability: anyToEmpty(filters.seatAvailability), date: filters.date,
+    freshness: filters.freshness || 'current', sort: filters.sort || 'recent', pageSize: 12,
   }), [bus, stop, filters.busId, filters.crowdLevel, filters.seatAvailability, filters.date, filters.freshness, filters.sort])
   useEffect(() => { setPage(1) }, [params, filters.busId])
   const load = useCallback(async (quiet = false) => {
@@ -169,7 +179,7 @@ function RecentReports({ token, now, refreshKey, filters, setFilters, onOpen, li
     {state.status === 'loading' && !state.items.length ? <div className="cr-skeletons">{[0, 1, 2].map((i) => <i key={i} />)}</div>
       : state.status === 'error' ? <p className="cr-form-error" role="alert"><CircleAlert size={15} /> {state.error} <button type="button" className="cr-link" onClick={() => load()}>{t('Try again')}</button></p>
         : !state.items.length ? <div className="cr-empty"><Filter size={26} /><b>{t('No reports match')}</b>
-          <span>{filters.freshness === 'current' ? t('Nobody has reported a matching bus in the last hour. Try "All reports" to see older ones.') : t('Try other filters.')}</span></div>
+          <span>{(filters.freshness || 'current') === 'current' ? t('Nobody has reported a matching bus in the last hour. Try "All reports" to see older ones.') : t('Try other filters.')}</span></div>
           : <div className={`cr-cards${state.status === 'loading' ? ' is-refreshing' : ''}`}>{state.items.map((r) => <CrowdReportCard key={r.id} report={r} now={now} onOpen={onOpen} />)}</div>}
     <Pager page={page} totalPages={state.totalPages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }) }} />
   </section>

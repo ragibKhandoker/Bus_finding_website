@@ -3459,4 +3459,6 @@ export default {
   'Select seats': 'আসন বেছে নিন',
   'Select order': 'ক্রম বেছে নিন',
   'Select date': 'তারিখ বেছে নিন',
+  'Select level': 'মাত্রা বেছে নিন',
+  'Select time': 'সময় বেছে নিন',
 }
