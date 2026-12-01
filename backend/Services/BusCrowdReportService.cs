@@ -35,7 +35,7 @@ public class BusCrowdReportService(AppDbContext db, BusRouteCache routes)
     // A phone clock a little ahead of the server is not "the future".
     public const int FutureToleranceMinutes = 5;
     public const int DuplicateWindowMinutes = 10;
-    public const int MaxComments = 500;
+    public const int MaxComments = 260;
 
     // ---- Reading ----
 

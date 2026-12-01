@@ -7,7 +7,7 @@ import { useBusRoutes } from '../../controllers/useBusRoutes'
 import { formatNumber, t } from '../../models/i18n'
 import {
   CROWD_BY_VALUE, CROWD_LEVELS, FRESHNESS, SEATS_BY_VALUE, SEAT_OPTIONS, agoText, clock, crowdApi, crowdProblems, dayTime, dhakaDate, dhakaTime, dhakaToMillis,
-  editMinutesLeft, emptyCrowdForm, formFromReport, freshnessOf, groupBuses, toCrowdBody,
+  MAX_COMMENTS, editMinutesLeft, emptyCrowdForm, formFromReport, freshnessOf, groupBuses, toCrowdBody,
 } from '../../models/crowdReports'
 import { searchKey } from './BusNameSearch'
 
@@ -201,6 +201,15 @@ const metres = (a, b) => {
 
 const TIME_CHIPS = [[0, 'Just now'], [5, '5 min ago'], [15, '15 min ago'], [30, '30 min ago']]
 
+// A date or time box with a grey placeholder. Date and time fields ignore the placeholder attribute, so an empty one
+// gets the text laid over it, and its own "mm/dd/yyyy" / "--:--" is hidden until it is used.
+function PickerBox({ placeholder, ...input }) {
+  return <span className="cr-date-box">
+    <input {...input} className={`cr-text${input.value ? '' : ' is-empty'}`} />
+    {!input.value && <span className="cr-date-placeholder" aria-hidden="true">{placeholder}</span>}
+  </span>
+}
+
 // A number box with − and + buttons, never below 0.
 function Stepper({ id, value, onChange, max, disabled, placeholder, label }) {
   const n = String(value ?? '').trim() === '' ? null : Number(value)
@@ -326,16 +335,16 @@ export function BusCrowdReportForm({ token, report = null, onDone, onCancel }) {
           <BusPicker buses={buses} status={routes.status} value={form.busName} onPick={pickBus} invalid={Boolean(problems.busName)} />
         </Field>
         <Field label={t('Bus route')} htmlFor="cr-route" error={problems.busId}>
-          <select id="cr-route" className="cr-text" value={form.busId} disabled={!bus} onChange={(e) => pickRoute(e.target.value)}>
-            <option value="">{bus ? t('Choose the route') : t('Choose a bus first')}</option>
+          <select id="cr-route" className={`cr-text${form.busId ? '' : ' is-placeholder'}`} value={form.busId} disabled={!bus} onChange={(e) => pickRoute(e.target.value)}>
+            <option value="" hidden={Boolean(bus)}>{bus ? t('Choose the route') : t('Choose a bus first')}</option>
             {bus?.routes.map((r) => <option key={r.id} value={r.id}>{r.label || t('Route')}</option>)}
           </select>
         </Field>
         <Field label={t('Current bus stop')} htmlFor="cr-stop" error={problems.busStopId}
           hint={locateNote || (canLocate ? <button type="button" className="cr-link cr-locate" onClick={nearestStop} disabled={locating}>
             {locating ? <Loader2 size={12} className="cr-spin" /> : <LocateFixed size={12} />} {locating ? t('Finding you…') : t('Use my nearest stop')}</button> : t('Where you saw the bus.'))}>
-          <select id="cr-stop" className="cr-text" value={form.busStopId} disabled={!route} onChange={(e) => { set('busStopId', e.target.value); setLocateNote('') }}>
-            <option value="">{route ? (route.stops.length ? t('Choose the stop') : t('Loading stops…')) : t('Choose a route first')}</option>
+          <select id="cr-stop" className={`cr-text${form.busStopId ? '' : ' is-placeholder'}`} value={form.busStopId} disabled={!route} onChange={(e) => { set('busStopId', e.target.value); setLocateNote('') }}>
+            <option value="" hidden={Boolean(route?.stops.length)}>{route ? (route.stops.length ? t('Choose the stop') : t('Loading stops…')) : t('Choose a route first')}</option>
             {route?.stops.map((s) => <option key={s.id} value={s.id}>{t(s.name)}</option>)}
           </select>
         </Field>
@@ -371,10 +380,10 @@ export function BusCrowdReportForm({ token, report = null, onDone, onCancel }) {
       </div>
       <div className="cr-grid">
         <Field label={t('Observation date')} htmlFor="cr-date" error={problems.observationDate}>
-          <input id="cr-date" type="date" className="cr-text" value={form.observationDate} max={dhakaDate()} onChange={(e) => set('observationDate', e.target.value)} />
+          <PickerBox id="cr-date" type="date" value={form.observationDate} max={dhakaDate()} onChange={(e) => set('observationDate', e.target.value)} placeholder={t('Select date')} />
         </Field>
         <Field label={t('Observation time')} htmlFor="cr-time" error={problems.observationTime} hint={t('Or pick a quick time above.')}>
-          <input id="cr-time" type="time" className="cr-text" value={form.observationTime} onChange={(e) => set('observationTime', e.target.value)} />
+          <PickerBox id="cr-time" type="time" value={form.observationTime} onChange={(e) => set('observationTime', e.target.value)} placeholder={t('Select time')} />
         </Field>
       </div>
       <details className="cr-extra" open={Boolean(report && (form.availableSeatCount !== '' || form.standingPassengerCount !== '' || form.additionalComments)) || undefined}>
@@ -388,8 +397,11 @@ export function BusCrowdReportForm({ token, report = null, onDone, onCancel }) {
             <Stepper id="cr-standing" label={t('Standing passengers')} value={form.standingPassengerCount} max={200} placeholder={t('e.g. 10')} onChange={(v) => set('standingPassengerCount', v)} />
           </Field>
           <Field label={t('Additional comments')} htmlFor="cr-comments" optional wide error={problems.additionalComments}
-            hint={`${formatNumber(form.additionalComments.trim().length)}/500 · ${t('e.g. ladies seats full, AC not working, bus moving slowly.')}`}>
-            <textarea id="cr-comments" className="cr-text" rows={3} maxLength={500} value={form.additionalComments} onChange={(e) => set('additionalComments', e.target.value)}
+            hint={<>{t('e.g. ladies seats full, AC not working, bus moving slowly.')}
+              <span className={`cr-textcount${form.additionalComments.length >= MAX_COMMENTS ? ' is-full' : ''}`} aria-live="polite">
+                {t('{count}/{max} characters', { count: formatNumber(form.additionalComments.length), max: formatNumber(MAX_COMMENTS) })}</span></>}>
+            {/* A fixed-size box that fits the 260-character limit: it cannot be dragged taller. */}
+            <textarea id="cr-comments" className="cr-text cr-comments" rows={4} maxLength={MAX_COMMENTS} value={form.additionalComments} onChange={(e) => set('additionalComments', e.target.value)}
               placeholder={t('Anything else other commuters should know?')} />
           </Field>
         </div>

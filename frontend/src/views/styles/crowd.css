@@ -131,7 +131,11 @@ html[data-theme="dark"] .cr-hero,html[data-theme="night"] .cr-hero{background:ra
 /* The empty date box: its own "mm/dd/yyyy" is hidden behind a grey "Select date" until it is used. */
 .cr-date-box{position:relative;display:flex;align-items:center;min-width:0}
 .cr-date-box>.cr-date-placeholder{position:absolute;left:11px;right:30px;font-size:13.5px;font-weight:400;letter-spacing:normal;text-transform:none;color:color-mix(in srgb,var(--muted) 80%,transparent);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cr-filter input[type="date"].is-empty:not(:focus){color:transparent}
+.cr-date-box>input.is-empty:not(:focus){color:transparent}
+.cr-field .cr-date-box>.cr-date-placeholder{left:13px;right:34px;font-size:14px}
+.cr-text::placeholder{color:color-mix(in srgb,var(--muted) 80%,transparent);opacity:1}
+.cr-text.is-placeholder{color:color-mix(in srgb,var(--muted) 80%,transparent)}
+.cr-text.is-placeholder option{color:var(--ink)}
 .cr-date-box:focus-within>.cr-date-placeholder{display:none}
 .cr-filter input:focus,.cr-filter select:focus{outline:0;border-color:var(--cr-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--cr-accent) 20%,transparent)}
 .cr-clear{align-self:end;height:40px}
@@ -206,6 +210,12 @@ html[data-theme="dark"] .cr-form-section h3>span,html[data-theme="night"] .cr-fo
 .cr-field>label em{font-style:normal;font-weight:600;color:var(--muted)}
 .cr-text,.cr-input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--cr-border-strong);border-radius:11px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
 textarea.cr-text{resize:vertical;line-height:1.5;min-height:84px}
+/* "Additional comments": a fixed-size box that fits the 260-character limit, with a counter under it. */
+textarea.cr-text.cr-comments{resize:none;height:calc(4 * 1.5em + 22px);min-height:0;overflow-y:auto}
+@media (max-width:600px){textarea.cr-text.cr-comments{height:calc(7 * 1.5em + 22px)}}
+.cr-hint:has(.cr-textcount){display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cr-textcount{flex:none;font-weight:600;white-space:nowrap}
+.cr-textcount.is-full{color:var(--cr-bad)}
 .cr-text:disabled{opacity:.6;cursor:not-allowed}
 .cr-text:focus,.cr-input:focus-within{outline:0;border-color:var(--cr-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--cr-accent) 22%,transparent)}
 .cr-field.has-error .cr-text,.cr-input.invalid{border-color:var(--cr-bad)}

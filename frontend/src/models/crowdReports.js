@@ -40,6 +40,8 @@ export const FRESHNESS_FILTERS = [
 
 // ---- Freshness ----
 // Always from the observation time. Matches CrowdFreshness on the server.
+// Longest "Additional comments" a report can have (BusCrowdReportService.MaxComments on the server).
+export const MAX_COMMENTS = 260
 export const EDIT_WINDOW_MINUTES = 15
 export const MAX_HOURS_BACK = 24
 
@@ -109,9 +111,11 @@ export function groupBuses(routes) {
 
 // ---- The form ----
 
-export const emptyCrowdForm = (now = Date.now()) => ({
+// Everything starts empty, the date and time too: the rider picks when they saw the bus (a quick-time chip such as
+// "Just now" fills both), so the form never claims a time nobody chose.
+export const emptyCrowdForm = () => ({
   busName: '', busId: '', busStopId: '', travelDirection: '', crowdLevel: '', seatAvailability: '',
-  observationDate: dhakaDate(now), observationTime: dhakaTime(now), availableSeatCount: '', standingPassengerCount: '', additionalComments: '',
+  observationDate: '', observationTime: '', availableSeatCount: '', standingPassengerCount: '', additionalComments: '',
 })
 
 // A saved report back into the form, for editing.
@@ -154,7 +158,7 @@ export function crowdProblems(form, now = Date.now()) {
     if (!wholeNumber(standing)) p.standingPassengerCount = t('Enter a whole number, 0 or more.')
     else if (Number(standing) > 200) p.standingPassengerCount = t('Enter at most 200 passengers.')
   }
-  if ((form.additionalComments || '').trim().length > 500) p.additionalComments = t('Use at most 500 characters.')
+  if ((form.additionalComments || '').trim().length > MAX_COMMENTS) p.additionalComments = t('At most {max} characters.', { max: MAX_COMMENTS })
   return p
 }
 

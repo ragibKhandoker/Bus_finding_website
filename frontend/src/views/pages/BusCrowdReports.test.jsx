@@ -12,7 +12,7 @@ vi.mock('../../controllers/useBusRoutes', () => ({
 }))
 
 const { BusCrowdReportPage, MyCrowdReportsPage, CROWD_NOTICE } = await import('./BusCrowdReports')
-const { agoText, crowdProblems, emptyCrowdForm, freshnessOf } = await import('../../models/crowdReports')
+const { agoText, crowdProblems, emptyCrowdForm, freshnessOf, toDhakaFields } = await import('../../models/crowdReports')
 
 const minutesAgo = (m) => new Date(Date.now() - m * 60_000).toISOString()
 const report = (x = {}) => ({
@@ -65,17 +65,18 @@ async function fillForm(user, dialog) {
   await user.click(within(dialog).getByRole('radio', { name: /^Medium/ }))
   await user.click(within(dialog).getByRole('radio', { name: /^Limited/ }))
   await user.type(within(dialog).getByLabelText(/^Available seats/), '3')
+  await user.click(within(dialog).getByRole('button', { name: /Just now/ }))
 }
 
 describe('crowd report rules', () => {
   it('lists every missing field', () => {
-    expect(Object.keys(crowdProblems({ ...emptyCrowdForm(), observationDate: '', observationTime: '' })).sort())
+    expect(Object.keys(crowdProblems(emptyCrowdForm())).sort())
       .toEqual(['busId', 'busName', 'busStopId', 'crowdLevel', 'observationDate', 'observationTime', 'seatAvailability', 'travelDirection'])
   })
 
   it('refuses negative or inconsistent seat counts, future times and old sightings', () => {
     const now = Date.parse('2026-11-10T06:00:00Z') // 12:00 in Dhaka
-    const base = { ...emptyCrowdForm(now), busName: 'Raida', busId: 'b3', busStopId: 's6', travelDirection: 'FORWARD', crowdLevel: 'LOW', seatAvailability: 'AVAILABLE' }
+    const base = { ...emptyCrowdForm(), ...toDhakaFields(new Date(now).toISOString()), busName: 'Raida', busId: 'b3', busStopId: 's6', travelDirection: 'FORWARD', crowdLevel: 'LOW', seatAvailability: 'AVAILABLE' }
     expect(crowdProblems(base, now)).toEqual({})
     expect(crowdProblems({ ...base, availableSeatCount: '-2' }, now)).toHaveProperty('availableSeatCount')
     expect(crowdProblems({ ...base, availableSeatCount: '2.5' }, now)).toHaveProperty('availableSeatCount')
@@ -179,7 +180,10 @@ describe('BusCrowdReportPage', () => {
     renderPage()
     await user.click(screen.getByRole('button', { name: /Submit Crowd Report/ }))
     const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByText('1 of 4 steps done')).toBeTruthy() // the time is already filled in
+    expect(within(dialog).getByText('0 of 4 steps done')).toBeTruthy() // nothing is filled in for the rider, not even the time
+    expect(within(dialog).getByLabelText('Observation date').value).toBe('')
+    expect(within(dialog).getByLabelText('Observation time').value).toBe('')
+    expect(within(dialog).getAllByText(/^Select (date|time)$/)).toHaveLength(2)
     await fillForm(user, dialog)
     expect(within(dialog).getByText('All set! Review and submit.')).toBeTruthy()
     expect(within(dialog).getAllByText('Done')).toHaveLength(4)
