@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { BadgeCheck, BarChart3, Bell, BusFront, CalendarClock, CalendarDays, History, Inbox, LayoutDashboard, ListChecks, LogOut, Map, Menu, Radio, UserRound, X } from 'lucide-react'
+import { BadgeCheck, BarChart3, Bell, BusFront, CalendarClock, CalendarDays, Flame, History, Inbox, LayoutDashboard, ListChecks, LogOut, Map, Menu, Radio, UserRound, X } from 'lucide-react'
 import { apiBlob } from '../../../../models/api'
 import { t } from '../../../../models/i18n'
 import { driverApi } from '../../../../models/driver'
@@ -14,6 +14,7 @@ import { LoadingSkeleton, WorkingStatusPill } from './DriverWidgets'
 export const DRIVER_NAV = [
   { page: 'Driver dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { page: 'Driver bookings', icon: Inbox, label: 'Pickup Bookings' },
+  { page: 'Driver demand', icon: Flame, label: 'Passenger Demand' },
   { page: 'Driver bus', icon: BusFront, label: 'My Assigned Bus' },
   { page: 'Driver schedule', icon: CalendarDays, label: "Today's Schedule" },
   { page: 'Driver upcoming', icon: CalendarClock, label: 'Upcoming Trips' },

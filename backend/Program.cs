@@ -250,6 +250,8 @@ builder.Services.AddScoped<GpayService>();
 builder.Services.AddScoped<WalletService>();
 builder.Services.AddScoped<TripService>();
 builder.Services.AddScoped<BusBookingService>();
+builder.Services.AddScoped<DemandCalculationService>();
+builder.Services.AddScoped<DemandPredictionService>();
 builder.Services.AddScoped<FareService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<ImageStorageService>();

@@ -343,12 +343,12 @@ namespace SmartCommute.Server.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_bus_bookings");
 
-                    b.HasIndex("BusId")
-                        .HasDatabaseName("ix_bus_bookings_bus_id");
-
                     b.HasIndex("Code")
                         .IsUnique()
                         .HasDatabaseName("ix_bus_bookings_code");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_bus_bookings_created_at");
 
                     b.HasIndex("PassengerId")
                         .IsUnique()
@@ -357,6 +357,9 @@ namespace SmartCommute.Server.Data.Migrations
 
                     b.HasIndex("PaymentConfirmedAt")
                         .HasDatabaseName("ix_bus_bookings_payment_confirmed_at");
+
+                    b.HasIndex("BusId", "CreatedAt")
+                        .HasDatabaseName("ix_bus_bookings_bus_id_created_at");
 
                     b.HasIndex("IndividualBusId", "Status")
                         .HasDatabaseName("ix_bus_bookings_individual_bus_id_status");
@@ -4718,6 +4721,9 @@ namespace SmartCommute.Server.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_trips");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_trips_created_at");
 
                     b.HasIndex("IndividualBusId")
                         .HasDatabaseName("ix_trips_individual_bus_id");

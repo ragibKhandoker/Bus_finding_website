@@ -158,6 +158,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(x => new { x.PassengerId, x.CreatedAt });
             e.HasIndex(x => new { x.IndividualBusId, x.Status });
             e.HasIndex(x => new { x.Status, x.ExpiresAt });
+            // Demand analytics: requests by time, by pickup checkpoint and by route.
+            e.HasIndex(x => x.CreatedAt).HasDatabaseName("ix_bus_bookings_created_at");
+            e.HasIndex(x => new { x.BusId, x.CreatedAt });
             e.HasIndex(x => x.PaymentConfirmedAt);
             e.HasOne(x => x.Passenger).WithMany().HasForeignKey(x => x.PassengerId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.IndividualBus).WithMany().HasForeignKey(x => x.IndividualBusId).OnDelete(DeleteBehavior.Restrict);
@@ -250,6 +253,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<Trip>(e =>
         {
             e.HasIndex(x => new { x.UserId, x.CreatedAt });
+            // Demand analytics count boardings by time (and stop / route) without scanning every trip.
+            e.HasIndex(x => x.CreatedAt).HasDatabaseName("ix_trips_created_at");
             // A rider has at most one active trip; the database enforces it even under simultaneous requests.
             e.HasIndex(x => x.UserId).IsUnique().HasFilter("status = 'active'").HasDatabaseName("ix_trips_one_active_per_user");
             e.HasOne(x => x.IndividualBus).WithMany().HasForeignKey(x => x.IndividualBusId).OnDelete(DeleteBehavior.SetNull);
