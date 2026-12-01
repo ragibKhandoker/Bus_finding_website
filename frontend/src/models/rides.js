@@ -9,6 +9,8 @@ export const CONTACTS = ['chat', 'phone', 'both']
 export const SORTS = [['recent', 'Recently posted'], ['departure', 'Earliest departure'], ['cost', 'Lowest cost first'], ['seats', 'Most available seats']]
 export const REPORT_REASONS = [['unsafe', 'Unsafe behaviour'], ['harassment', 'Harassment'], ['fake', 'Fake or misleading ride'], ['spam', 'Spam'], ['no_show', 'Did not show up'], ['other', 'Something else']]
 export const MAX_PARTICIPANTS = 10
+// Longest "Additional instructions" a ride can have (RideRules.MaxInstructionsLength on the server).
+export const MAX_INSTRUCTIONS = 260
 export const PAGE_SIZE = 12
 
 export const GENDER_LABELS = { Any: 'Any gender', Male: 'Male only', Female: 'Female only' }
@@ -248,7 +250,7 @@ export function validateRideForm(form, now = new Date()) {
   if (cost === '') errors.costPerPerson = t('Enter the cost per person (0 if it is free).')
   else if (!/^\d+(\.\d{1,2})?$/.test(cost)) errors.costPerPerson = Number(cost) < 0 ? t('The cost cannot be negative.') : t('Enter an amount in taka, like 80 or 75.50.')
   else if (Number(cost) > 10000) errors.costPerPerson = t('The cost can be at most ৳10,000.')
-  if (form.instructions.length > 500) errors.instructions = t('At most 500 characters.')
+  if (form.instructions.length > MAX_INSTRUCTIONS) errors.instructions = t('At most {max} characters.', { max: MAX_INSTRUCTIONS })
   if (form.pickupDetails.length > 300) errors.pickupDetails = t('At most 300 characters.')
   return errors
 }

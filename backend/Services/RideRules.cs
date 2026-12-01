@@ -26,7 +26,7 @@ public record RideFields(
 public static class RideRules
 {
     public const int MaxPlaceLength = 200;
-    public const int MaxInstructionsLength = 500;
+    public const int MaxInstructionsLength = 260;
     public const int MaxPickupLength = 300;
     public const decimal MaxCost = 10_000m;
     // How far ahead a ride can be posted.
@@ -120,7 +120,7 @@ public static class RideRules
         var instructions = Optional(input.Instructions);
         if (instructions?.Length > MaxInstructionsLength)
         {
-            return (null, "Additional instructions can be at most 500 characters.");
+            return (null, $"Additional instructions can be at most {MaxInstructionsLength} characters.");
         }
         var pickup = Optional(input.PickupDetails);
         if (pickup?.Length > MaxPickupLength)

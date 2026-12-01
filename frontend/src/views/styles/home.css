@@ -1111,3 +1111,15 @@ html[data-theme="night"] .trip-drawer-icon{color:#0a1633}
 .trip-details .trip-timeline time{grid-column:3;justify-self:end;margin-left:0;padding-left:0}
 .trip-details .trip-timeline li.is-gap>*{grid-column:1/-1}
 @media(max-width:380px){.trip-details .trip-timeline li{grid-template-columns:minmax(0,1fr) 72px 66px;column-gap:8px}}
+
+/* ---- Fare estimate in the board form and the End trip panel (FareQuote in Trips.jsx) ---- */
+.fare-quote{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-top:10px;padding:12px 14px;border:1.5px solid var(--bd-19865e);border-radius:12px;background:var(--bg-e8f4eb);transition:opacity .15s}
+.fare-quote.is-loading{opacity:.6}
+.fare-quote-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--bg-ffffff);color:var(--fg-14684a);flex:none}
+.fare-quote-main{display:grid;gap:1px}
+.fare-quote-main small{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--fg-14684a)}
+.fare-quote-main b{font:800 22px var(--font-head);color:var(--fg-13281f);line-height:1.1}
+.fare-quote-facts{display:grid;gap:2px;margin-left:auto;text-align:right;font-size:12.5px;color:var(--fg-4b5d54)}
+.fare-quote.is-hint{display:block;margin-top:8px;padding:0;border:0;background:none;font-size:13px;color:var(--fg-4b5d54)}
+.fare-quote.is-error{display:block;border-color:var(--bd-d4ddd7);background:var(--bg-fdecea);color:var(--fg-b4402f);font-size:13px}
+@media (max-width:520px){.fare-quote-facts{margin-left:0;text-align:left;flex-basis:100%}}

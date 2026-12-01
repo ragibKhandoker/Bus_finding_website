@@ -87,7 +87,7 @@ public class RideSharingRulesTests
     {
         Assert.Contains("Any, Male or Female", Check(Input(gender: "Other")).Error);
         Assert.Contains("chat, phone or both", Check(Input(contact: "email")).Error);
-        Assert.Contains("500", Check(Input(instructions: new string('a', 501))).Error);
+        Assert.Contains("260", Check(Input(instructions: new string('a', 261))).Error);
         Assert.Contains("300", Check(Input(pickup: new string('a', 301))).Error);
         Assert.Contains("starts", Check(Input(source: "  ")).Error);
         Assert.Contains("goes", Check(Input(destination: "")).Error);

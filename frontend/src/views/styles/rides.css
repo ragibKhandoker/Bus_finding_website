@@ -195,6 +195,10 @@ html[data-theme="dark"] .rs-place input[type="date"],html[data-theme="night"] .r
 .rs-field input,.rs-field select,.rs-field textarea,.rs-sort select,.rs-chat-form input{width:100%;min-width:0;height:42px;padding:0 12px;border:1px solid var(--rs-border-strong);border-radius:11px;
   background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;transition:border-color .2s,box-shadow .2s}
 .rs-field textarea{height:auto;padding:10px 12px;resize:vertical;line-height:1.45}
+.rs-field textarea.rs-instructions{resize:none;height:calc(4 * 1.45em + 22px);overflow-y:auto}
+.rs-field>.rs-textcount{justify-self:end;font-size:11.5px;font-weight:600;color:var(--muted)}
+.rs-field>.rs-textcount.is-full{color:var(--rs-red)}
+@media (max-width:600px){.rs-field textarea.rs-instructions{height:calc(7 * 1.45em + 22px)}}
 .rs-field select,.rs-sort select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a9a92' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 12px center}

@@ -1859,7 +1859,8 @@ export default {
   'Approved passengers': 'অনুমোদিত যাত্রী',
   'Approved rider': 'অনুমোদিত যাত্রী',
   'At most 300 characters.': 'সর্বোচ্চ ৩০০ অক্ষর।',
-  'At most 500 characters.': 'সর্বোচ্চ ৫০০ অক্ষর।',
+  'At most {max} characters.': 'সর্বোচ্চ {max} অক্ষর।',
+  '{count}/{max} characters': '{count}/{max} অক্ষর',
   'Available rides': 'উপলব্ধ রাইড',
   'Available seats': 'খালি সিট',
   'Bangladesh time (GMT+6)': 'বাংলাদেশ সময় (GMT+6)',
@@ -3445,4 +3446,8 @@ export default {
   'new password': 'নতুন পাসওয়ার্ড',
   'confirm password': 'নিশ্চিত পাসওয়ার্ড',
   'A new version of SmartCommute is ready.': 'SmartCommute-এর নতুন সংস্করণ এসেছে।',
+  'Estimated fare': 'আনুমানিক ভাড়া',
+  'Minimum fare {min} applies': 'সর্বনিম্ন ভাড়া {min} প্রযোজ্য',
+  'Choose where you get off to see the fare.': 'ভাড়া দেখতে কোথায় নামবেন বেছে নিন।',
+  'Fare to pay': 'দিতে হবে',
 }

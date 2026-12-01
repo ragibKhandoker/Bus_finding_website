@@ -9,6 +9,7 @@ import { formatClock, useActiveTrip, useElapsed } from '../../controllers/useTri
 import { SelectMenu } from './AuthModal'
 import { LiveRide } from './LiveRide'
 import { PERSIST_PREFIX } from '../../controllers/usePersistentState'
+import { useFareEstimate } from '../../controllers/useFareEstimate'
 
 export { errorText } from '../../models/messages'
 export { TRIP_CHANGED_EVENT } from '../../models/trips'
@@ -37,6 +38,29 @@ export function StopSelect({ label, value, stops, onChange, empty = t('Choose a 
   </div>
 }
 
+// "Estimated fare ৳25": what the chosen ride will cost, worked out by the server from the route's own rates and
+// the distance between the stops (the same rule that charges the fare when the trip ends). hint: shown while no
+// destination is chosen yet.
+export function FareQuote({ quote, hint }) {
+  const { status, estimate, message } = quote
+  if (status === 'idle') return hint ? <p className="fare-quote is-hint">{hint}</p> : null
+  if (status === 'error') return <p className="fare-quote is-error" role="alert">{message}</p>
+  const loading = status === 'loading'
+  return <div className={`fare-quote${loading ? ' is-loading' : ''}`} aria-live="polite" aria-busy={loading}>
+    <span className="fare-quote-icon" aria-hidden="true"><ReceiptText size={18} /></span>
+    <div className="fare-quote-main">
+      <small>{t('Estimated fare')}</small>
+      <b>{estimate ? money(estimate.fare) : '…'}</b>
+    </div>
+    {estimate && <div className="fare-quote-facts">
+      <span>{t('{km} km', { km: formatNumber(estimate.distanceKm, { maximumFractionDigits: 1 }) })} · {t('{count} stops', { count: estimate.stops })}</span>
+      <span>{estimate.minimumApplied
+        ? t('Minimum fare {min} applies', { min: money(estimate.minimumFare) })
+        : t('{rate} per km · minimum {min}', { rate: money(estimate.perKmFare), min: money(estimate.minimumFare) })}</span>
+    </div>}
+  </div>
+}
+
 // The trip in progress, with where to get off and an End trip button; after ending, the fare and gems earned.
 export function ActiveTripPanel({ token, signedIn, notify, onCompleted }) {
   const { status, trip, route, clockOffset } = useActiveTrip(token, signedIn)
@@ -49,6 +73,7 @@ export function ActiveTripPanel({ token, signedIn, notify, onCompleted }) {
 
   const stops = stopsOf(route)
   const choices = trip ? destinationsFrom(stops, trip.source, route?.runsBothWays) : []
+  const quote = useFareEstimate(route?._id || trip?.busId, trip?.source, destination)
   useEffect(() => { setDestination(trip?.destination || ''); setError('') }, [trip?._id, trip?.destination])
   // A new trip replaces the "Trip completed!" card, or its clock and End trip button would stay hidden behind it.
   useEffect(() => {
@@ -121,15 +146,16 @@ export function ActiveTripPanel({ token, signedIn, notify, onCompleted }) {
           {ending ? <><span className="button-spinner" aria-hidden="true" /> {t('Ending trip…')}</> : <><Square size={14} /> {t('End trip')}</>}
         </button>
       </div>
+      <FareQuote quote={quote} hint={t('Choose where you get off to see the fare.')} />
       {error && <div className="inline-error" role="alert">{error}</div>}
     </div>
-    {confirming && <EndTripConfirm stop={destination} elapsed={elapsed} busName={trip.busName} onConfirm={end} onCancel={() => setConfirming(false)} />}
+    {confirming && <EndTripConfirm stop={destination} elapsed={elapsed} busName={trip.busName} fare={quote.status === 'ready' ? quote.estimate.fare : null} onConfirm={end} onCancel={() => setConfirming(false)} />}
   </section>
 }
 
 // "End this trip?": a bottom sheet on phones, a small dialog on wider screens. "Keep riding" has the focus, so
 // Enter or a second stray tap never ends the trip by mistake; Escape or a tap outside also keeps riding.
-function EndTripConfirm({ stop, elapsed, busName, onConfirm, onCancel }) {
+function EndTripConfirm({ stop, elapsed, busName, fare, onConfirm, onCancel }) {
   const keep = useRef(null)
   useEffect(() => {
     keep.current?.focus()
@@ -148,6 +174,7 @@ function EndTripConfirm({ stop, elapsed, busName, onConfirm, onCancel }) {
       <dl className="trip-confirm-facts">
         <div><dt>{t('Bus')}</dt><dd>{t(busName)}</dd></div>
         <div><dt>{t('Getting off at')}</dt><dd>{t(stop)}</dd></div>
+        {fare !== null && fare !== undefined && <div><dt>{t('Fare to pay')}</dt><dd>{money(fare)}</dd></div>}
         {elapsed !== null && <div><dt>{t('Time on the bus')}</dt><dd>{tripDuration(elapsed / 60000)}</dd></div>}
       </dl>
       <div className="trip-confirm-actions">
@@ -168,6 +195,7 @@ export function useBoardControls({ bus, token, signedIn, openAuth, notify, activ
   const stops = stopsOf(bus)
   const [boarding, setBoarding] = useState(bus.match?.boarding.name || '')
   const [destination, setDestination] = useState(bus.match?.alighting.name || '')
+  const quote = useFareEstimate(open ? bus._id : null, boarding, destination)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -243,6 +271,7 @@ export function useBoardControls({ bus, token, signedIn, openAuth, notify, activ
             onChange={(next) => { setBoarding(next); setError(''); if (!destinationsFrom(stops, next, bus.runsBothWays).includes(destination)) setDestination('') }} />
           <StopSelect label={t('Getting off at (optional)')} value={destination} stops={destinationsFrom(stops, boarding, bus.runsBothWays)} onChange={setDestination} empty={t('Decide later')} tone="end" />
         </div>
+        <FareQuote quote={quote} hint={boarding ? t('Choose where you get off to see the fare.') : null} />
         <div className="board-form-actions">
           <button type="submit" className={`button button-green button-small${saving ? ' is-loading' : ''}`} disabled={saving} aria-busy={saving}>{saving ? <><span className="button-spinner" aria-hidden="true" /> {t('Boarding…')}</> : <><Play size={13} /> {t('Start trip')}</>}</button>
           <button type="button" className="button button-outline button-small" onClick={() => setOpen(false)}>{t('Cancel')}</button>

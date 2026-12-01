@@ -8,6 +8,10 @@ namespace SmartCommute.Server.Services;
 
 // The outcome of a board or end-trip request: Status is the HTTP status to answer with, Message the text for the
 // rider, and Trip/Wallet are set on success.
+// A fare quote for a ride between two stops of a route (see TripService.EstimateFare).
+public record FareEstimate(string RouteId, string BusName, string Source, string Destination, double DistanceKm,
+    decimal PerKmFare, decimal MinimumFare, decimal Fare, bool MinimumApplied, int Stops);
+
 public record TripResult(int Status, string Message, Trip? Trip = null, Wallet? Wallet = null)
 {
     public bool Ok => Status is >= 200 and < 300;
@@ -315,6 +319,35 @@ public class TripService(AppDbContext db, BusRouteCache routes, WalletService wa
 
     public static decimal Fare(BusViewModel route, double km) =>
         Math.Max(route.BaseFare, Math.Ceiling(route.PerKmFare * (decimal)km));
+
+    // The fare a ride between two stops will cost, worked out exactly as EndTripAsync charges it (same stops,
+    // distance and rule), so the estimate shown before and during a ride matches what the wallet is charged.
+    // Error is set (and Estimate null) when the stops are not a valid ride on this route.
+    public static (FareEstimate? Estimate, string? Error) EstimateFare(BusViewModel route, string? source, string? destination)
+    {
+        if (string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(destination))
+        {
+            return (null, "Choose where you get on and where you get off.");
+        }
+        var from = StopIndex(route, source);
+        if (from < 0)
+        {
+            return (null, $"{route.BusName} does not stop at \"{source.Trim()}\".");
+        }
+        var to = StopIndex(route, destination);
+        var problem = CheckRide(route, from, to, destination);
+        if (problem is not null)
+        {
+            return (null, problem);
+        }
+        var km = DistanceKm(route, from, to);
+        var byDistance = Math.Ceiling(route.PerKmFare * (decimal)km);
+        return (new FareEstimate(
+            route.Id, route.BusName, route.Stops[from].Name, route.Stops[to].Name,
+            Math.Round(km, 2), route.PerKmFare, route.BaseFare, Fare(route, km),
+            MinimumApplied: byDistance < route.BaseFare,
+            Stops: Math.Abs(to - from)), null);
+    }
 
     private static bool IsUniqueViolation(DbUpdateException ex) =>
         ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };

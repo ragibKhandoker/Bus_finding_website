@@ -6,7 +6,7 @@ import {
 import { formatDate, formatNumber, t } from '../../models/i18n'
 import { money } from '../helpers'
 import {
-  CONTACTS, CONTACT_LABELS, EMPTY_RIDE, GENDERS, GENDER_LABELS, MAX_PARTICIPANTS, REPORT_REASONS, REQUEST_LABELS, STATE_LABELS,
+  CONTACTS, CONTACT_LABELS, EMPTY_RIDE, GENDERS, GENDER_LABELS, MAX_INSTRUCTIONS, MAX_PARTICIPANTS, REPORT_REASONS, REQUEST_LABELS, STATE_LABELS,
   VEHICLES, VEHICLE_CAPACITY, departureParts, loadStops, mergePlaces, dhakaToday, errorText, formFromRide, formatDeparture, idOf, relativeDeparture, rideApi, rideBody,
   searchPlaces, validateRideForm,
 } from '../../models/rides'
@@ -379,7 +379,14 @@ export function RideFormModal({ ride, token, onSaved, onClose }) {
         <div className="rs-field"><span>{t('Contact preference')}</span>
           <Segmented label={t('Contact preference')} options={CONTACTS} value={form.contactPreference} onChange={set('contactPreference')} labels={CONTACT_LABELS} />
           <small>{t('Your phone number is shown only to riders you approve.')}</small></div>
-        {field('instructions', t('Additional instructions'), <textarea rows={3} value={form.instructions} maxLength={500} onChange={(e) => set('instructions')(e.target.value)} placeholder={t('e.g. AC car, no smoking, one small bag each')} />)}
+        {field('instructions', t('Additional instructions'), <>
+          {/* A fixed-size box that fits the 260-character limit: it cannot be dragged taller. */}
+          <textarea className="rs-instructions" rows={4} value={form.instructions} maxLength={MAX_INSTRUCTIONS} aria-describedby="rs-instructions-count"
+            onChange={(e) => set('instructions')(e.target.value)} placeholder={t('e.g. AC car, no smoking, one small bag each')} />
+          <span id="rs-instructions-count" className={`rs-textcount${form.instructions.length >= MAX_INSTRUCTIONS ? ' is-full' : ''}`} aria-live="polite">
+            {t('{count}/{max} characters', { count: formatNumber(form.instructions.length), max: formatNumber(MAX_INSTRUCTIONS) })}
+          </span>
+        </>)}
       </section>
     </form>
   </Modal>

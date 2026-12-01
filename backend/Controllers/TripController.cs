@@ -34,6 +34,26 @@ public class TripController(TripService trips, BusRouteCache routes) : ApiContro
         return Ok(new { success = true, data = TripViewModel.From(trip), route, serverTime = DateTime.UtcNow });
     }
 
+    // What a ride between two stops of a route will cost, before boarding or while choosing where to get off.
+    // GET /trip/fare-estimate?busId={routeId}&from={stop}&to={stop}. Uses the same rule the end of a trip charges
+    // (TripService.Fare), and the route's own admin-set rates, so nothing is saved or paid here.
+    [AllowAnonymous]
+    [HttpGet("fare-estimate")]
+    public async Task<IActionResult> FareEstimate([FromQuery] string? busId, [FromQuery] string? from, [FromQuery] string? to)
+    {
+        if (!Guid.TryParse(busId, out var routeId))
+        {
+            return BadRequestError("Choose a bus route.");
+        }
+        var route = await routes.ByIdAsync(routeId);
+        if (route is null)
+        {
+            return NotFoundError("Bus route not found.");
+        }
+        var (estimate, error) = TripService.EstimateFare(route, from, to);
+        return estimate is null ? BadRequestError(error!) : Ok(new { success = true, data = estimate });
+    }
+
     [HttpGet("user")]
     public Task<IActionResult> UserTrips() => ListTrips();
 
