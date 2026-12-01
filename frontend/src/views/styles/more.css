@@ -704,3 +704,89 @@ html[data-theme="dark"] .sos-location-dot,html[data-theme="night"] .sos-location
 .extra-page .gpay-coupon input{border:1px solid var(--bd-e4ebe5);border-radius:8px;padding:11px 12px;font:700 15px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:var(--fg-34483b);background:var(--bg-ffffff);outline:0}
 .extra-page .gpay-coupon input:focus{border-color:var(--bd-25875f)}
 .extra-page .gpay-coupon .extra-help{margin:0;font-size:12px}
+
+/* "Message a friend": the friend list with a search box, in place of the conversation list. */
+.chat-pick{display:grid;gap:10px}
+.chat-pick-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chat-pick-head b{font-size:15px;color:var(--fg-233b30)}
+.chat-pick-search{display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--bd-e4ebe5);border-radius:10px;background:var(--bg-ffffff);color:var(--fg-87938c)}
+.chat-pick-search:focus-within{border-color:var(--bd-20875f);box-shadow:0 0 0 3px #19865e1f}
+.chat-pick-search input{flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;color:var(--fg-34483b);font:inherit;font-size:15px}
+.chat-pick-search input::placeholder{color:color-mix(in srgb,var(--fg-87938c) 90%,transparent)}
+.chat-pick-none{margin:4px 2px;font-size:13.5px;color:var(--fg-718078)}
+
+/* ---- Notifications page: one inbox card with day groups (Notifications.jsx, nc- classes) ----
+   Phone first: the header, All/Unread tabs and bulk actions stack neatly; each notification is a row with a
+   coloured category icon, a short "5 min ago", the title, the message and Open. Unread rows have a green edge. */
+.nc-panel{padding:0!important;overflow:hidden}
+.nc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 12px}
+.nc-head-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.nc-head h2{margin:0;font:800 22px/1.2 var(--font-head);letter-spacing:-.5px;color:var(--fg-233b30)}
+.nc-count{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:var(--bg-19865e);color:#fff;font-size:12px;font-weight:800}
+.nc-count.is-zero{background:var(--bg-eff4ef);color:var(--fg-718078)}
+.nc-icon-button{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid var(--bd-e4ebe5);border-radius:10px;background:var(--bg-ffffff);color:var(--fg-566d5e);cursor:pointer}
+.nc-icon-button:hover{border-color:var(--bd-20875f);color:var(--fg-19865e)}
+.nc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 18px 14px;border-bottom:1px solid var(--bd-eef1ee)}
+.nc-tabs{display:inline-flex;padding:3px;border-radius:11px;background:var(--bg-eff4ef)}
+.nc-tabs button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--fg-566d5e);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.nc-tabs button.is-on{background:var(--bg-ffffff);color:var(--fg-233b30);box-shadow:0 1px 3px rgba(15,40,30,.14)}
+.nc-tabs em{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--bg-19865e);color:#fff;font-size:11px;line-height:20px;text-align:center}
+.nc-bulk{display:flex;gap:4px}
+.nc-text-button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--fg-19865e);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.nc-text-button:hover:not(:disabled){background:var(--bg-edf7ef)}
+.nc-text-button.is-danger{color:var(--fg-a95548)}
+.nc-text-button.is-danger:hover:not(:disabled){background:var(--bg-fff0ed)}
+.nc-text-button:disabled{opacity:.4;cursor:not-allowed}
+.nc-group+.nc-group{border-top:1px solid var(--bd-eef1ee)}
+.nc-day{margin:0;padding:14px 18px 4px;font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--fg-87938c)}
+.nc-list{list-style:none;margin:0;padding:0}
+.nc-row{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:14px 18px;transition:background .15s}
+.nc-row+.nc-row{border-top:1px solid var(--bd-eef1ee)}
+.nc-row:hover{background:var(--bg-f7faf7)}
+.nc-row.is-unread{background:color-mix(in srgb,var(--bg-edf7ef) 70%,transparent)}
+.nc-row.is-unread::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--bg-19865e)}
+.nc-row.tone-sos.is-unread{background:var(--bg-fff0ed)}
+.nc-row.tone-sos.is-unread::before{background:#c2412d}
+.nc-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--bg-e4f4e8);color:var(--fg-247248)}
+.nc-row.tone-reward .nc-icon{background:var(--bg-fff3dc);color:var(--fg-986f25)}
+.nc-row.tone-sos .nc-icon{background:#fde4df;color:#b4402f}
+.nc-row:is(.tone-bus-fare,.tone-bus-route,.tone-bus-reminder,.tone-bus-availability) .nc-icon{background:#e3eefc;color:#2c6fb7}
+.nc-row.tone-account .nc-icon{background:var(--bg-eff4ef);color:var(--fg-566d5e)}
+.nc-body{display:grid;gap:3px;min-width:0}
+.nc-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--fg-87938c)}
+.nc-kind{font-weight:800;letter-spacing:.6px;text-transform:uppercase;font-size:11px;color:var(--fg-668476)}
+.nc-row.tone-reward .nc-kind{color:var(--fg-986f25)}
+.nc-row.tone-sos .nc-kind{color:#b4402f}
+.nc-time{font-weight:600}
+.nc-new{display:inline-flex;align-items:center;gap:5px;margin-left:2px;font-size:11px;font-weight:800;color:var(--fg-19865e);text-transform:uppercase;letter-spacing:.5px}
+.nc-new i{width:7px;height:7px;border-radius:50%;background:var(--bg-19865e)}
+.nc-title{font-size:15px;line-height:1.35;color:var(--fg-233b30);font-weight:700}
+.nc-row.is-unread .nc-title{font-weight:800}
+.nc-message{margin:0;font-size:13.5px;line-height:1.5;color:var(--fg-566d5e);overflow-wrap:anywhere}
+.nc-open{justify-self:start;display:inline-flex;align-items:center;gap:2px;margin-top:4px;padding:5px 10px 5px 12px;border:1px solid var(--bd-e0ece2);border-radius:999px;background:var(--bg-ffffff);color:var(--fg-19865e);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.nc-open:hover{border-color:var(--bd-20875f);background:var(--bg-edf7ef)}
+.nc-actions{display:flex;flex-direction:column;gap:6px}
+.nc-action{display:grid;place-items:center;width:32px;height:32px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--fg-87938c);cursor:pointer}
+.nc-action:hover:not(:disabled){border-color:var(--bd-e4ebe5);background:var(--bg-ffffff);color:var(--fg-19865e)}
+.nc-action.is-danger:hover:not(:disabled){color:var(--fg-a95548);border-color:var(--bd-f3d7d2);background:var(--bg-fff0ed)}
+.nc-action:disabled{opacity:.4;cursor:not-allowed}
+.nc-row .shared-location{margin-top:8px}
+.nc-empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:40px 20px 44px;color:var(--fg-718078);font-size:13.5px;line-height:1.5}
+.nc-empty b{font-size:16px;color:var(--fg-233b30)}
+.nc-empty-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--bg-e4f4e8);color:var(--fg-247248);margin-bottom:4px}
+.nc-empty-icon.is-error{background:var(--bg-fff0ed);color:var(--fg-a95548)}
+.nc-more{display:block;width:calc(100% - 36px);margin:6px 18px 18px;height:42px;border:1px solid var(--bd-e4ebe5);border-radius:10px;background:var(--bg-ffffff);color:var(--fg-19865e);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.nc-more:hover:not(:disabled){border-color:var(--bd-20875f)}
+@media(max-width:480px){
+  .nc-head{padding:16px 14px 10px}
+  .nc-toolbar{padding:0 14px 12px}
+  .nc-tabs{flex:1}
+  .nc-tabs button{flex:1;justify-content:center}
+  .nc-bulk{width:100%;justify-content:space-between}
+  .nc-day{padding:12px 14px 2px}
+  .nc-row{gap:10px;padding:13px 10px 13px 14px}
+  .nc-icon{width:36px;height:36px;border-radius:11px}
+}
+html:is([data-theme="dark"],[data-theme="night"]) .nc-row.tone-sos .nc-icon{background:rgba(244,63,94,.18);color:#ff9b8a}
+html:is([data-theme="dark"],[data-theme="night"]) .nc-row:is(.tone-bus-fare,.tone-bus-route,.tone-bus-reminder,.tone-bus-availability) .nc-icon{background:rgba(59,130,246,.2);color:#9cc2f5}
+html:is([data-theme="dark"],[data-theme="night"]) .nc-row.tone-sos .nc-kind{color:#ff9b8a}

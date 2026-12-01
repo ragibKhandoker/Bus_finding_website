@@ -48,14 +48,17 @@ const renderPage = (props = {}) => {
 }
 
 describe('travel preference form rules', () => {
-  it('lists every missing field', () => {
+  it('starts with nothing chosen, and lists every missing field', () => {
+    expect(emptyPreference()).toMatchObject({ preferredTravelTime: '', weeklyFrequency: '', travelDays: [], busType: '' })
+    expect(Object.keys(preferenceProblems(emptyPreference())).sort())
+      .toEqual(['busName', 'busType', 'destination', 'preferenceName', 'preferredTravelTime', 'startLocation', 'travelDays', 'travelPurpose', 'weeklyFrequency'])
     const empty = { ...emptyPreference(), travelDays: [], weeklyFrequency: '9', preferredTravelTime: '', busType: 'Double' }
     expect(Object.keys(preferenceProblems(empty)).sort())
       .toEqual(['busName', 'busType', 'destination', 'preferenceName', 'preferredTravelTime', 'startLocation', 'travelDays', 'travelPurpose', 'weeklyFrequency'])
   })
   it('accepts a complete preference and sends days in week order', () => {
     const form = { ...emptyPreference(), preferenceName: ' Gym  trip ', startLocation: 'Motijheel', destination: 'Gulshan 1', busName: 'Raida', busId: 'b3',
-      travelPurpose: 'Personal', travelDays: ['Friday', 'Saturday'], weeklyFrequency: '2' }
+      travelPurpose: 'Personal', travelDays: ['Friday', 'Saturday'], weeklyFrequency: '2', preferredTravelTime: '08:00', busType: 'Both' }
     expect(preferenceProblems(form)).toEqual({})
     expect(toPreferenceBody(form)).toMatchObject({ preferenceName: 'Gym trip', busId: 'b3', weeklyFrequency: 2, travelDays: ['Saturday', 'Friday'] })
   })
@@ -111,15 +114,67 @@ describe('travel preferences page', () => {
     await userEvent.type(within(dialog).getByLabelText('Start location'), 'Mirpur 10')
     await userEvent.type(within(dialog).getByLabelText('Destination'), 'Shahbag')
     await userEvent.click(within(dialog).getByText('Coaching'))
-    await userEvent.click(within(dialog).getByLabelText('Friday'))
+    // Nothing in "When" is chosen for the rider: no time, frequency, days or bus type.
+    expect(within(dialog).getByLabelText('Preferred travel time').value).toBe('')
+    expect(within(dialog).getByLabelText('Weekly travel frequency').value).toBe('')
+    expect(within(dialog).getByLabelText('Friday').checked).toBe(false)
+    expect(within(dialog).getByLabelText('Monday').checked).toBe(false)
+    expect(within(dialog).getByText('Select time')).toBeTruthy()
+    await userEvent.click(within(dialog).getByRole('radio', { name: 'Both' }))
+    await userEvent.type(within(dialog).getByLabelText('Preferred travel time'), '08:30')
+    for (const day of ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']) await userEvent.click(within(dialog).getByLabelText(day))
+    expect(within(dialog).getByLabelText('Weekly travel frequency').value).toBe('6') // set from the days chosen
     await userEvent.click(within(dialog).getByRole('button', { name: /Save preference/ }))
 
     await waitFor(() => expect(screen.getAllByTestId('tp-card')).toHaveLength(3))
     const post = calls.find((c) => c.method === 'POST')
     expect(post.body).toMatchObject({ preferenceName: 'Coaching Journey', busId: 'b3', travelPurpose: 'Coaching', weeklyFrequency: 6,
-      travelDays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] })
+      travelDays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], preferredTravelTime: '08:30', busType: 'Both' })
     expect(post.body.userId).toBeUndefined()
     expect(notify).toHaveBeenCalledWith('Travel preference saved.')
+  })
+
+  it('splits a long list into pages of 6 with Previous, page numbers and Next', async () => {
+    const many = Array.from({ length: 14 }, (_, i) => pref({ id: `p${i + 1}`, preferenceName: `Journey ${i + 1}` }))
+    routes['GET /api/commuter-profile/my'] = () => reply(200, { success: true, count: many.length, data: many })
+    renderPage()
+    expect(await screen.findAllByTestId('tp-card')).toHaveLength(6)
+    expect(screen.getByText('Journey 1')).toBeTruthy()
+    expect(screen.queryByText('Journey 7')).toBeNull()
+    expect(screen.getByText('Showing 1–6 of 14')).toBeTruthy()
+    const pager = screen.getByRole('navigation', { name: 'Travel preference pages' })
+    expect(within(pager).getByRole('button', { name: 'Page 1' }).getAttribute('aria-current')).toBe('page')
+    expect(within(pager).getByRole('button', { name: /Previous/ }).disabled).toBe(true)
+
+    await userEvent.click(within(pager).getByRole('button', { name: /Next/ }))
+    expect(screen.getByText('Journey 7')).toBeTruthy()
+    expect(screen.queryByText('Journey 1')).toBeNull()
+
+    await userEvent.click(within(pager).getByRole('button', { name: 'Page 3' }))
+    expect(screen.getAllByTestId('tp-card')).toHaveLength(2) // 13 and 14
+    expect(screen.getByText('Showing 13–14 of 14')).toBeTruthy()
+    expect(within(pager).getByRole('button', { name: /Next/ }).disabled).toBe(true)
+  })
+
+  it('shows no page buttons when everything fits on one page', async () => {
+    renderPage()
+    await screen.findAllByTestId('tp-card')
+    expect(screen.queryByRole('navigation', { name: 'Travel preference pages' })).toBeNull()
+  })
+
+  it('chooses a bus typed in full, so its route can be picked without tapping the list', async () => {
+    renderPage()
+    await screen.findAllByTestId('tp-card')
+    await userEvent.click(screen.getByRole('button', { name: /Add travel preference/ }))
+    const dialog = screen.getByRole('dialog', { name: 'Add travel preference' })
+    const route = within(dialog).getByLabelText('Bus route')
+    expect(route.disabled).toBe(true)
+    await userEvent.type(within(dialog).getByLabelText('Frequently used Dhaka bus'), 'raida')
+    expect(route.disabled).toBe(false)
+    expect(route.value).toBe('b3') // Raida has one route, so it is chosen too
+    // Changing the name to one that is not a bus locks the route again.
+    await userEvent.type(within(dialog).getByLabelText('Frequently used Dhaka bus'), 'x')
+    expect(route.disabled).toBe(true)
   })
 
   it('does not send a form with missing fields', async () => {

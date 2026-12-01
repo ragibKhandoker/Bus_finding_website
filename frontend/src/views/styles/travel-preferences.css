@@ -73,3 +73,14 @@
   .tp-week{grid-template-columns:repeat(4,minmax(0,1fr))}
   .tp-card footer .tp-view{flex-basis:100%;margin-right:0}
 }
+
+/* Placeholders: an empty select shows its hint in grey, and the empty time box shows a grey "Select time" over its
+   own "--:--" (time fields ignore the placeholder attribute). */
+.tp-form .cp-text.is-placeholder{color:color-mix(in srgb,var(--muted) 80%,transparent)}
+.tp-form .cp-text.is-placeholder option{color:var(--ink)}
+.tp-form .cp-text::placeholder{color:color-mix(in srgb,var(--muted) 80%,transparent);opacity:1}
+.tp-picker{position:relative;display:flex;align-items:center;min-width:0}
+.tp-picker>.tp-picker-placeholder{position:absolute;left:13px;right:34px;font-size:14px;font-weight:400;color:color-mix(in srgb,var(--muted) 80%,transparent);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-picker>input.is-empty:not(:focus){color:transparent}
+.tp-picker:focus-within>.tp-picker-placeholder{display:none}
+.tp-page-note{margin:14px 0 0;text-align:center;font-size:13px;color:var(--muted)}

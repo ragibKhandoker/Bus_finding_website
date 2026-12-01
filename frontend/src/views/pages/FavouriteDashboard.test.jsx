@@ -20,6 +20,7 @@ let routes, calls
 const reply = (status, body) => Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }))
 
 beforeEach(() => {
+  sessionStorage.clear() // the open section is kept per tab; every test starts with none open
   calls = []
   routes = {
     'GET /bus/all': () => reply(200, { success: true, data: [mirpur, uttara, savar] }),
@@ -55,12 +56,23 @@ describe('Favourite bus dashboard', () => {
     const overview = document.querySelector('.fd-overview')
     await waitFor(() => expect(within(overview).getByText('Favourite Dhaka buses').closest('button').textContent).toContain('2'))
     expect(within(overview).getByText('Upcoming reminders').closest('button').textContent).toContain('1')
+    // No section is open at first; tapping a tab opens it and tapping it again closes it.
+    const user = userEvent.setup()
+    expect(screen.getByTestId('fd-pick-hint')).toBeTruthy()
+    expect(screen.getAllByRole('tab').some((tab) => tab.getAttribute('aria-selected') === 'true')).toBe(false)
+    const favouritesTab = screen.getByRole('tab', { name: /^Favourites/ })
+    await user.click(favouritesTab)
+    expect(favouritesTab.getAttribute('aria-selected')).toBe('true')
     expect(await screen.findByRole('heading', { level: 3, name: 'Bikalpa Auto' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 3, name: 'Raida' })).toBeTruthy()
     expect(screen.queryByRole('heading', { level: 3, name: 'Savar Paribahan' })).toBeNull()
     expect(screen.getByText('Saved before the Dhaka City rule')).toBeTruthy()
     // The unread module notification shows on its tab.
     expect(within(screen.getByRole('tab', { name: /Notifications/ })).getByText('1')).toBeTruthy()
+    await user.click(favouritesTab)
+    expect(favouritesTab.getAttribute('aria-selected')).toBe('false')
+    expect(screen.queryByRole('heading', { level: 3, name: 'Bikalpa Auto' })).toBeNull()
+    expect(screen.getByTestId('fd-pick-hint')).toBeTruthy()
   })
 
   it('compares the ticked buses with the server, showing its highlights', async () => {
@@ -71,6 +83,7 @@ describe('Favourite bus dashboard', () => {
       highlights: { lowestFareBusId: body.busIds[1], shortestRouteBusId: null, mostSuitableBusId: null }, notes: ['Route length is measured along the stops.'], unresolved: {},
     } })
     renderDashboard()
+    await user.click(await screen.findByRole('tab', { name: /^Favourites/ }))
     const cards = await screen.findAllByRole('checkbox', { name: 'Compare' })
     await user.click(cards[0]); await user.click(cards[1])
     await user.click(screen.getByRole('button', { name: /Compare 2/ }))

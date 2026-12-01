@@ -71,14 +71,41 @@ describe('ChatPage', () => {
     expect(screen.getByTestId('total-unread').textContent).toBe('2 unread')
   })
 
-  it('shows loading, then an empty state that points to Friends', async () => {
+  it('shows loading, then an empty state; Message a friend with no friends points to Friends', async () => {
     routes['GET /api/chat'] = () => reply(200, { success: true, chats: [] })
+    routes['GET /friends'] = () => reply(200, { success: true, data: [] })
     const user = userEvent.setup()
     const { onFindFriends } = renderChat()
     expect(screen.getByText('Loading…')).toBeTruthy()
     expect(await screen.findByText(/No conversations yet/)).toBeTruthy()
     await user.click(screen.getByRole('button', { name: /Message a friend/ }))
+    expect(await screen.findByText(/You have no friends to message yet/)).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: /Find friends/ }))
     expect(onFindFriends).toHaveBeenCalled()
+  })
+
+  it('Message a friend lists friends to search and pick, then opens the chat ready to type', async () => {
+    routes['GET /api/chat'] = () => reply(200, { success: true, chats: [] })
+    routes['GET /friends'] = () => reply(200, { success: true, data: [nadia, tanvir] })
+    routes['GET /api/chat/u-tanvir'] = () => reply(200, { success: true, chat: { _id: 'c2', otherParticipant: tanvir, messages: [], hasMoreMessages: false } })
+    const user = userEvent.setup()
+    renderChat()
+    await screen.findByText(/No conversations yet/)
+    await user.click(screen.getByRole('button', { name: /Message a friend/ }))
+    const picker = await screen.findByRole('dialog', { name: 'Message a friend' })
+    expect(within(picker).getByText('Nadia Islam')).toBeTruthy()
+    // The search box has the focus and narrows the list by name or friend code.
+    const search = within(picker).getByPlaceholderText('Search your friends…')
+    expect(document.activeElement).toBe(search)
+    await user.type(search, 'tan')
+    expect(within(picker).queryByText('Nadia Islam')).toBeNull()
+    await user.click(within(picker).getByRole('button', { name: /Tanvir Hasan/ }))
+    // The conversation opens and the message box has the focus, so typing goes straight into it.
+    const box = await screen.findByLabelText('Write a message…')
+    await waitFor(() => expect(document.activeElement).toBe(box))
+    await user.keyboard('Hi Tanvir')
+    expect(box.value).toBe('Hi Tanvir')
+    expect(screen.queryByRole('dialog', { name: 'Message a friend' })).toBeNull()
   })
 
   it('opens a conversation oldest first with each sender named, then marks it read on the server', async () => {

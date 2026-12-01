@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { AlarmClock, AlertTriangle, Armchair, Bell, Check, CheckCheck, ExternalLink, Gift, Heart, MapPin, RefreshCw, Route, Share2, Siren, Trash2, TrendingUp, UserPlus, UserRound, Users } from 'lucide-react'
-import { formatDateTime, formatNumber, getLang, t } from '../../models/i18n'
+import { AlarmClock, AlertTriangle, Armchair, Bell, BellOff, Check, CheckCheck, ChevronRight, ExternalLink, Gift, Heart, MapPin, RefreshCw, Route, Share2, Siren, Trash2, TrendingUp, UserPlus, UserRound, Users } from 'lucide-react'
+import { formatDate, formatDateTime, formatNumber, formatTime, getLang, t } from '../../models/i18n'
 import { Feedback, Heading, Loading, RequireSignIn } from '../components/PageParts'
 import { errorText } from '../../models/messages'
 import { changed, notificationApi } from '../../models/notifications'
@@ -62,26 +62,53 @@ export function SharedLocation({ url }) {
   </div>
 }
 
+// "Just now", "5 min ago", "3 h ago", then "Yesterday, 8:52 AM" or the date: short, like a phone's inbox.
+// The exact date and time is kept in the time element (shown on hover).
+export function timeAgo(iso, now = Date.now()) {
+  const at = new Date(iso).getTime()
+  if (!Number.isFinite(at)) return ''
+  const minutes = Math.floor((now - at) / 60000)
+  if (minutes < 1) return t('Just now')
+  if (minutes < 60) return t('{n} min ago', { n: formatNumber(minutes) })
+  if (minutes < 24 * 60 && new Date(at).toDateString() === new Date(now).toDateString()) return t('{n} h ago', { n: formatNumber(Math.floor(minutes / 60)) })
+  const yesterday = new Date(now); yesterday.setDate(yesterday.getDate() - 1)
+  if (new Date(at).toDateString() === yesterday.toDateString()) return t('Yesterday, {time}', { time: formatTime(iso) })
+  return formatDate(iso)
+}
+
+// The day heading a notification falls under: Today, Yesterday, or its date.
+export function dayLabel(iso, now = Date.now()) {
+  const day = new Date(iso).toDateString()
+  if (day === new Date(now).toDateString()) return t('Today')
+  const yesterday = new Date(now); yesterday.setDate(yesterday.getDate() - 1)
+  if (day === yesterday.toDateString()) return t('Yesterday')
+  return formatDate(iso)
+}
+
 export function NotificationRow({ item, busy, onRead, onDelete }) {
   const Icon = CATEGORY_ICONS[item.category] || (item.type === 'sos' ? Siren : Bell)
   const sos = item.category === 'sos' || item.type === 'sos'
-  return <div className={`notification-row${item.isRead ? '' : ' unread'}${sos ? ' sos' : ''}`} data-testid="notification">
-    <span className={`notification-dot ${item.category || 'general'}`} aria-hidden="true"><Icon size={16} /></span>
-    <div className="notification-copy">
-      <small className="notification-kind">{t(CATEGORY_LABELS[item.category] || 'Update')}{!item.isRead && <b className="notification-new"> · {t('New')}</b>}</small>
-      <b>{item.title}</b>
-      <p>{item.message}</p>
-      <div className="notification-meta">
-        <small><time dateTime={item.createdAt}>{formatDateTime(item.createdAt)}</time></small>
-        {isAppPath(item.actionUrl) && <button type="button" className="link-button" onClick={() => { if (!item.isRead) onRead(item); openInApp(item.actionUrl) }}>{t('Open')}</button>}
+  const tone = sos ? 'sos' : item.category || 'general'
+  return <li className={`nc-row tone-${tone}${item.isRead ? '' : ' is-unread'}`} data-testid="notification">
+    <span className="nc-icon" aria-hidden="true"><Icon size={18} /></span>
+    <div className="nc-body">
+      <div className="nc-top">
+        <span className="nc-kind">{t(CATEGORY_LABELS[item.category] || 'Update')}</span>
+        <span className="nc-dot-sep" aria-hidden="true">·</span>
+        <time className="nc-time" dateTime={item.createdAt} title={formatDateTime(item.createdAt)}>{timeAgo(item.createdAt)}</time>
+        {!item.isRead && <span className="nc-new"><i aria-hidden="true" />{t('New')}</span>}
       </div>
+      <b className="nc-title">{item.title}</b>
+      {item.message && <p className="nc-message">{item.message}</p>}
+      {isAppPath(item.actionUrl) && <button type="button" className="nc-open" onClick={() => { if (!item.isRead) onRead(item); openInApp(item.actionUrl) }}>
+        {t('Open')} <ChevronRight size={14} aria-hidden="true" /></button>}
       {isMapLink(item.actionUrl) && <SharedLocation url={item.actionUrl} />}
     </div>
-    <div className="notification-row-actions">
-      {!item.isRead && <button type="button" className="extra-icon-button" disabled={busy} onClick={() => onRead(item)} aria-label={t('Mark "{title}" as read', { title: item.title })} title={t('Mark as read')}><Check size={15} /></button>}
-      <button type="button" className="extra-icon-button danger" disabled={busy} onClick={() => onDelete(item)} aria-label={t('Delete "{title}"', { title: item.title })} title={t('Delete')}><Trash2 size={15} /></button>
+    <div className="nc-actions">
+      {!item.isRead && <button type="button" className="nc-action" disabled={busy} onClick={() => onRead(item)} aria-label={t('Mark "{title}" as read', { title: item.title })} title={t('Mark as read')}><Check size={16} /></button>}
+      <button type="button" className="nc-action is-danger" disabled={busy} onClick={() => onDelete(item)} aria-label={t('Delete "{title}"', { title: item.title })} title={t('Delete')}><Trash2 size={15} /></button>
     </div>
-  </div>
+  </li>
 }
 
 export function NotificationsPage({ token, user, signedIn, openAuth, notify, navigate }) {
@@ -94,6 +121,7 @@ export function NotificationsPage({ token, user, signedIn, openAuth, notify, nav
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(() => new Set()) // notification ids, or 'all'
   const [loadingMore, setLoadingMore] = useState(false)
+  const [show, setShow] = useState('all') // all | unread
 
   const load = useCallback(async () => {
     if (!signedIn || !userId) return
@@ -153,22 +181,46 @@ export function NotificationsPage({ token, user, signedIn, openAuth, notify, nav
     {heading}
     <Feedback error={status === 'ready' ? error : ''} />
     <div className="notifications-layout">
-      <article className="extra-panel notification-panel">
-        <div className="extra-panel-title">
-          <div><small>{t('YOUR INBOX')}</small><h2>{t('Notifications')} {status === 'ready' && <span data-testid="page-unread">{t('{count} unread', { count: unread })}</span>}</h2></div>
-          <div className="notification-actions">
-            <button type="button" className="extra-icon-button" onClick={load} aria-label={t('Refresh')} title={t('Refresh')}><RefreshCw size={15} /></button>
-            <button type="button" className="extra-button secondary" disabled={allBusy || !unread} onClick={markAll}><CheckCheck size={14} /> {t('Mark all read')}</button>
-            <button type="button" className="extra-button secondary danger" disabled={allBusy || !items.length} onClick={clear}><Trash2 size={14} /> {t('Clear all')}</button>
+      <article className="extra-panel nc-panel">
+        <header className="nc-head">
+          <div className="nc-head-title">
+            <h2>{t('Inbox')}</h2>
+            {status === 'ready' && <span className={`nc-count${unread ? '' : ' is-zero'}`} data-testid="page-unread">{t('{count} unread', { count: unread })}</span>}
+          </div>
+          <button type="button" className="nc-icon-button" onClick={load} aria-label={t('Refresh')} title={t('Refresh')}><RefreshCw size={16} /></button>
+        </header>
+        <div className="nc-toolbar">
+          <div className="nc-tabs" role="tablist" aria-label={t('Show')}>
+            <button type="button" role="tab" aria-selected={show === 'all'} className={show === 'all' ? 'is-on' : ''} onClick={() => setShow('all')}>{t('All')}</button>
+            <button type="button" role="tab" aria-selected={show === 'unread'} className={show === 'unread' ? 'is-on' : ''} onClick={() => setShow('unread')}>
+              {t('Unread')}{unread > 0 && <em>{formatNumber(unread)}</em>}</button>
+          </div>
+          <div className="nc-bulk">
+            <button type="button" className="nc-text-button" disabled={allBusy || !unread} onClick={markAll}><CheckCheck size={15} /> {t('Mark all read')}</button>
+            <button type="button" className="nc-text-button is-danger" disabled={allBusy || !items.length} onClick={clear}><Trash2 size={14} /> {t('Clear all')}</button>
           </div>
         </div>
         {status === 'loading' ? <Loading label="Loading notifications…" />
-          : status === 'error' ? <div className="notification-empty"><AlertTriangle size={22} /><b>{t('Could not load your notifications.')}</b><span>{error}</span><button type="button" className="extra-button" onClick={load}><RefreshCw size={14} /> {t('Try again')}</button></div>
-            : items.length ? <>
-              {items.map((item) => <NotificationRow key={idOf(item)} item={item} busy={busy.has(idOf(item)) || allBusy} onRead={markRead} onDelete={remove} />)}
-              {page < totalPages && <button type="button" className="extra-button secondary notification-more" onClick={loadMore} disabled={loadingMore}>{loadingMore ? t('Loading…') : t('Show older notifications')}</button>}
-            </>
-              : <div className="notification-empty"><Bell size={22} /><b>{t('You are all caught up.')}</b><span>{t('Friend requests, ride updates, rewards and SOS alerts will appear here.')}</span></div>}
+          : status === 'error' ? <div className="nc-empty"><span className="nc-empty-icon is-error"><AlertTriangle size={22} /></span><b>{t('Could not load your notifications.')}</b><span>{error}</span><button type="button" className="extra-button" onClick={load}><RefreshCw size={14} /> {t('Try again')}</button></div>
+            : !items.length ? <div className="nc-empty"><span className="nc-empty-icon"><Bell size={22} /></span><b>{t('You are all caught up.')}</b><span>{t('Friend requests, ride updates, rewards and SOS alerts will appear here.')}</span></div>
+              : (() => {
+                const shown = show === 'unread' ? items.filter((n) => !n.isRead) : items
+                if (!shown.length) return <div className="nc-empty"><span className="nc-empty-icon"><BellOff size={22} /></span><b>{t('No unread notifications.')}</b><span>{t('You have read everything. Older ones are under All.')}</span></div>
+                // Grouped under Today, Yesterday and earlier dates, newest first as the server sends them.
+                const groups = []
+                shown.forEach((item) => {
+                  const label = dayLabel(item.createdAt)
+                  if (!groups.length || groups[groups.length - 1].label !== label) groups.push({ label, items: [] })
+                  groups[groups.length - 1].items.push(item)
+                })
+                return <>
+                  {groups.map((group) => <section key={group.label} className="nc-group" aria-label={group.label}>
+                    <h3 className="nc-day">{group.label}</h3>
+                    <ul className="nc-list">{group.items.map((item) => <NotificationRow key={idOf(item)} item={item} busy={busy.has(idOf(item)) || allBusy} onRead={markRead} onDelete={remove} />)}</ul>
+                  </section>)}
+                  {page < totalPages && <button type="button" className="nc-more" onClick={loadMore} disabled={loadingMore}>{loadingMore ? t('Loading…') : t('Show older notifications')}</button>}
+                </>
+              })()}
       </article>
       <SosAlert token={token} signedIn={signedIn} openAuth={openAuth} notify={notify} navigate={navigate} />
     </div>

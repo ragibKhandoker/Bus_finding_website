@@ -78,6 +78,27 @@ describe('NotificationsPage', () => {
     ], 3)
   })
 
+  it('groups notifications by day and filters to unread ones with the Unread tab', async () => {
+    const now = Date.now()
+    routes['GET /api/notifications/user/me'] = list([
+      note('a', 'Fresh one', { createdAt: new Date(now - 5 * 60000).toISOString() }),
+      note('b', 'Read today', { isRead: true, createdAt: new Date(now - 6 * 60000).toISOString() }),
+      note('c', 'From long ago', { createdAt: '2025-01-15T09:00:00Z' }),
+    ], 2)
+    const user = userEvent.setup()
+    renderPage()
+    const today = await screen.findByRole('region', { name: 'Today' })
+    expect(within(today).getByText('Fresh one')).toBeTruthy()
+    expect(within(today).getByText('5 min ago')).toBeTruthy()
+    expect(within(today).getByText('New')).toBeTruthy()
+    expect(screen.getAllByRole('region')).toHaveLength(2) // Today, then the old date
+    await user.click(screen.getByRole('tab', { name: /Unread/ }))
+    expect(screen.queryByText('Read today')).toBeNull()
+    expect(screen.getByText('Fresh one')).toBeTruthy()
+    await user.click(screen.getByRole('tab', { name: 'All' }))
+    expect(screen.getByText('Read today')).toBeTruthy()
+  })
+
   it('shows notifications with unread state and a safe map link for SOS', async () => {
     renderPage()
     expect((await row('New friend request')).className).toContain('unread')

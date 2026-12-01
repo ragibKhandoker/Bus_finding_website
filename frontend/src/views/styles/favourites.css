@@ -15,8 +15,13 @@ html[data-theme="dark"] .fd-page,html[data-theme="night"] .fd-page{--fd-up:#f07a
 .fd-stat-skeleton{display:block;width:36px;height:22px;margin-top:3px;border-radius:6px;background:var(--line);animation:fd-pulse 1.2s ease-in-out infinite}
 
 /* ---- Tabs ---- */
-.fd-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;margin-bottom:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);scrollbar-width:thin}
-.fd-tabs button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:8px 12px;border:0;border-radius:9px;background:none;color:var(--muted);font-weight:700;font-size:13px}
+/* Every tab is on screen at once (no sideways scrolling): a grid of 4 per row, 2 per row on phones. Long labels
+   such as "Availability alerts" wrap instead of being cut off. */
+.fd-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;margin-bottom:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.fd-tabs button{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:8px 10px;border:0;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,transparent);color:var(--muted);font:inherit;font-weight:700;font-size:13px;line-height:1.25;text-align:left;cursor:pointer}
+.fd-tabs button svg{flex:none}
+.fd-tabs button .fd-tab-badge{margin-left:auto}
+@media(max-width:560px){.fd-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.fd-tabs button{font-size:13.5px}}
 .fd-tabs button:hover{color:var(--ink);background:var(--fd-soft)}
 .fd-tabs button.is-current{background:var(--green);color:#fff}
 .fd-tab-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c2412d;color:#fff;font-style:normal;font-size:11px}
@@ -302,15 +307,64 @@ html[data-theme="dark"] .fd-input-box input[type="datetime-local"],html[data-the
 }
 @media(prefers-reduced-motion:reduce){.fd-swap:hover:not(:disabled){transform:none}}
 
-/* One heart colour everywhere, so a favourite is recognised at a glance: the heart on bus cards and bus pages, the
-   Favourite buses link in the menu and footer, the Favourite buses page (heading, tabs, stats, empty states) and the
-   favourite-bus notifications. Coral in light, a lighter coral in dark and night. Tiles that hold a heart get the
-   matching soft coral background. */
+/* One heart colour for favourites, so a saved bus is recognised at a glance: the heart on bus cards and bus pages,
+   the Favourite buses page (heading, tabs, stats, empty states) and the favourite-bus notifications. Coral in light,
+   a lighter coral in dark and night. Tiles that hold a heart get the matching soft coral background.
+   The "Favourite buses" link in the menu and the footer is a link like the others, so it keeps the menu's green. */
 :root{--heart:#d24a3a;--heart-soft:#fdeeea;--heart-edge:rgba(210,74,58,.35)}
 html:is([data-theme="dark"],[data-theme="night"]){--heart:#ff8a78;--heart-soft:rgba(255,138,120,.18);--heart-edge:rgba(255,138,120,.5)}
-html body svg:is(.lucide-heart,.lucide-heart-off,.lucide-folder-heart){color:var(--heart)!important}
-html body :is(.more-nav-icon,.extra-heading>span,.fd-stat-icon,.fd-empty>span,.notification-dot):has(>svg:is(.lucide-heart,.lucide-heart-off,.lucide-folder-heart)){
+html body svg:is(.lucide-heart,.lucide-heart-off,.lucide-folder-heart):not(.more-nav-icon>svg,.site-footer-icon){color:var(--heart)!important}
+html body :is(.extra-heading>span,.fd-stat-icon,.fd-empty>span,.notification-dot):has(>svg:is(.lucide-heart,.lucide-heart-off,.lucide-folder-heart)){
   background:var(--heart-soft)!important;color:var(--heart)!important;border-color:var(--heart-edge)!important}
-/* Dark and night menus use bright solid tiles with a dark glyph; the Favourite buses tile is solid coral to match. */
-html:is([data-theme="dark"],[data-theme="night"]) body .more-nav-icon:has(>svg.lucide-heart){background:var(--heart)!important;border-color:transparent!important}
-html:is([data-theme="dark"],[data-theme="night"]) body .more-nav-icon>svg.lucide-heart{color:#2b0904!important}
+
+/* ---- One colour per section, the same in its overview card and its tab, so each is told apart at a glance ----
+   Light: a tinted tile with a strong coloured icon. Dark and night: a solid coloured tile with a white icon, which
+   stays clear on the dark cards. (Selectors start with html body .fd-page so they win over the shared heart colour.) */
+.fd-page .tone-favourites{--tone:#d24a3a}
+.fd-page .tone-collections{--tone:#7c4ddb}
+.fd-page .tone-compare{--tone:#0f8b80}
+.fd-page .tone-fares{--tone:#4b55d6}
+.fd-page .tone-reminders{--tone:#c06d06}
+.fd-page .tone-alerts{--tone:#2467d1}
+.fd-page .tone-recent{--tone:#5b6b78}
+.fd-page .tone-notifications{--tone:#c42f74}
+html:is([data-theme="dark"],[data-theme="night"]) .fd-page .tone-favourites{--tone:#f0705e}
+html:is([data-theme="dark"],[data-theme="night"]) .fd-page .tone-collections{--tone:#9b72f0}
+html:is([data-theme="dark"],[data-theme="night"]) .fd-page .tone-compare{--tone:#1aa898}
+html:is([data-theme="dark"],[data-theme="night"]) .fd-page .tone-fares{--tone:#6a73ee}
+html:is([data-theme="dark"],[data-theme="night"]) .fd-page .tone-reminders{--tone:#e08a10}
+html:is([data-theme="dark"],[data-theme="night"]) .fd-page .tone-alerts{--tone:#3b82f6}
+html:is([data-theme="dark"],[data-theme="night"]) .fd-page .tone-recent{--tone:#7a8a98}
+html:is([data-theme="dark"],[data-theme="night"]) .fd-page .tone-notifications{--tone:#e04a8c}
+
+html body .fd-page .fd-stat[class*="tone-"] .fd-stat-icon{width:42px;height:42px;background:color-mix(in srgb,var(--tone) 14%,transparent)!important;color:var(--tone)!important;border:1px solid color-mix(in srgb,var(--tone) 30%,transparent)!important}
+html body .fd-page .fd-stat[class*="tone-"] .fd-stat-icon>svg{color:inherit!important}
+html body .fd-page .fd-stat[class*="tone-"].is-current .fd-stat-icon{background:var(--tone)!important;color:#fff!important;border-color:transparent!important}
+html:is([data-theme="dark"],[data-theme="night"]) body .fd-page .fd-stat[class*="tone-"] .fd-stat-icon{background:var(--tone)!important;color:#fff!important;border-color:transparent!important}
+
+html body .fd-page .fd-tabs button[class*="tone-"]>svg{color:var(--tone)!important}
+html body .fd-page .fd-tabs button[class*="tone-"].is-current{background:var(--tone);color:#fff}
+html body .fd-page .fd-tabs button[class*="tone-"].is-current>svg{color:#fff!important}
+html:is([data-theme="dark"],[data-theme="night"]) body .fd-page .fd-tabs button[class*="tone-"]:not(.is-current){color:var(--ink)}
+@media(max-width:560px){html body .fd-page .fd-stat[class*="tone-"] .fd-stat-icon{width:38px;height:38px}}
+
+/* Shown while no section is open. */
+.fd-pick-hint{display:flex;align-items:center;gap:10px;padding:16px 18px;border:1px dashed var(--fd-border,var(--line));border-radius:14px;color:var(--muted);font-size:14px;font-weight:600;background:color-mix(in srgb,var(--surface) 70%,transparent)}
+
+/* Each tab is its own clearly outlined box in every theme (light, dark, night): a visible edge and a slightly
+   stronger fill than the bar behind it, both from the theme's text colour so they show on light and dark alike. */
+html body .fd-page .fd-tabs{gap:8px;padding:8px}
+html body .fd-page .fd-tabs button[class*="tone-"]:not(.is-current){
+  border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);
+  background:color-mix(in srgb,var(--ink) 6%,var(--surface));
+  box-shadow:0 1px 2px rgba(0,0,0,.08)}
+html body .fd-page .fd-tabs button[class*="tone-"]:not(.is-current):hover{
+  border-color:color-mix(in srgb,var(--tone) 55%,transparent);
+  background:color-mix(in srgb,var(--tone) 10%,var(--surface))}
+html body .fd-page .fd-tabs button[class*="tone-"].is-current{border:1px solid transparent;box-shadow:0 2px 8px -2px color-mix(in srgb,var(--tone) 60%,transparent)}
+html:is([data-theme="dark"],[data-theme="night"]) body .fd-page .fd-tabs button[class*="tone-"]:not(.is-current){
+  border-color:color-mix(in srgb,var(--ink) 22%,transparent);
+  background:color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:none}
+/* The count badge (Notifications, Compare) sits on the tab's top-right corner, so a long label never pushes it out. */
+html body .fd-page .fd-tabs button{position:relative}
+html body .fd-page .fd-tabs button .fd-tab-badge{position:absolute;top:-7px;right:-5px;margin:0;box-shadow:0 0 0 2px var(--surface)}

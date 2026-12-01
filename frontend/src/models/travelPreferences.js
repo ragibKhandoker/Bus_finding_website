@@ -30,9 +30,11 @@ export const DAY_SHORT = { Saturday: 'Sat', Sunday: 'Sun', Monday: 'Mon', Tuesda
 // The usual Dhaka work and study week.
 export const WORK_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday']
 
+// A new preference starts with nothing chosen (no time, frequency, days or bus type), so every box shows a
+// placeholder and nothing looks like a choice the rider never made.
 export const emptyPreference = () => ({
-  preferenceName: '', startLocation: '', destination: '', busName: '', busId: '', preferredTravelTime: '08:00',
-  weeklyFrequency: '5', travelDays: [...WORK_WEEK], busType: 'Both', travelPurpose: '',
+  preferenceName: '', startLocation: '', destination: '', busName: '', busId: '', preferredTravelTime: '',
+  weeklyFrequency: '', travelDays: [], busType: '', travelPurpose: '',
 })
 
 // A saved preference as form values, for editing.
@@ -60,7 +62,8 @@ export function preferenceProblems(form) {
   else if (!form.busId) p.busId = t('Choose the route of this bus.')
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(form.preferredTravelTime || '')) p.preferredTravelTime = t('Choose a valid travel time.')
   const frequency = Number(form.weeklyFrequency)
-  if (!Number.isInteger(frequency) || frequency < 1 || frequency > 7) p.weeklyFrequency = t('Weekly frequency must be between 1 and 7.')
+  if (!form.weeklyFrequency) p.weeklyFrequency = t('Choose how many days a week you travel.')
+  else if (!Number.isInteger(frequency) || frequency < 1 || frequency > 7) p.weeklyFrequency = t('Weekly frequency must be between 1 and 7.')
   if (!form.travelDays?.length) p.travelDays = t('Choose at least one travel day.')
   else if (form.travelDays.some((d) => !DAYS.includes(d))) p.travelDays = t('Choose days from the list.')
   if (!BUS_TYPES.includes(form.busType)) p.busType = t('Choose AC, Non-AC or Both.')

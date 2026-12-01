@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, BadgeCheck, Check, CheckCheck, MessageCircle, RefreshCw, Send, Users } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, Check, CheckCheck, MessageCircle, RefreshCw, Search, Send, UserPlus, Users, X } from 'lucide-react'
 import { apiRequest } from '../../models/api'
 import { formatDate, formatNumber, formatTime, t } from '../../models/i18n'
 import { Feedback, Heading, Loading, RequireSignIn } from '../components/PageParts'
@@ -27,6 +27,8 @@ export const chatApi = {
   open: (friendId, token) => apiRequest(`/api/chat/${encodeURIComponent(friendId)}`, { token }),
   messages: (chatId, token, { before, after, limit } = {}) => apiRequest(`/api/chat/messages/${encodeURIComponent(chatId)}${query({ before, after, limit })}`, { token }),
   send: (chatId, content, token) => post('/api/chat/send', token, { chatId, content }),
+  // The signed-in user's friends, for "Message a friend" (the same list the Friends page shows).
+  friends: (token) => apiRequest('/friends?pageSize=100', { token }),
   markRead: (chatId, upTo, token) => post(`/api/chat/${encodeURIComponent(chatId)}/read${query({ upTo })}`, token),
 }
 
@@ -69,6 +71,33 @@ function ConversationRow({ chat, me, current, onOpen }) {
   </button>
 }
 
+// "Message a friend": the friend list with a search box. Picking a friend opens the conversation with them, ready to
+// type. With no friends yet, it says so and offers the Friends page to add one.
+function FriendPicker({ state, onPick, onClose, onFindFriends, onRetry }) {
+  const [find, setFind] = useState('')
+  const q = find.trim().toLowerCase()
+  const list = (state.friends || []).filter((f) => !q || (f.name || '').toLowerCase().includes(q) || String(f.friendCode || '').toLowerCase().includes(q))
+  return <div className="chat-pick" role="dialog" aria-label={t('Message a friend')}>
+    <div className="chat-pick-head">
+      <b>{t('Message a friend')}</b>
+      <button type="button" className="extra-icon-button" onClick={onClose} aria-label={t('Close')}><X size={15} /></button>
+    </div>
+    {state.status === 'loading' ? <Loading />
+      : state.status === 'error' ? <div className="chat-empty"><p>{state.error}</p><button type="button" className="extra-button" onClick={onRetry}><RefreshCw size={14} /> {t('Try again')}</button></div>
+        : !state.friends.length ? <div className="chat-empty"><p>{t('You have no friends to message yet. Add a friend with their code first.')}</p>
+          {onFindFriends && <button type="button" className="extra-button" onClick={onFindFriends}><UserPlus size={14} /> {t('Find friends')}</button>}</div>
+          : <>
+            <label className="chat-pick-search"><Search size={15} aria-hidden="true" />
+              <span className="sr-only">{t('Search your friends')}</span>
+              <input autoFocus value={find} onChange={(e) => setFind(e.target.value)} placeholder={t('Search your friends…')} autoComplete="off" /></label>
+            {list.length ? <div className="chat-contact-list">{list.map((f) => <button key={idOf(f)} type="button" className="chat-contact" onClick={() => onPick(f)}>
+              <Avatar person={f} /><span><b>{f.name || t('SmartCommute member')}</b><small>{f.friendCode ? `${t('Friend code')}: ${f.friendCode}` : t('Friend')}</small></span>
+            </button>)}</div>
+              : <p className="chat-pick-none">{t('No friend matches "{text}".', { text: find.trim() })}</p>}
+          </>}
+  </div>
+}
+
 export function ChatPage({ token, user, signedIn, openAuth, onFindFriends }) {
   const me = String(user?.id || user?._id || '')
   const [chats, setChats] = useState([])
@@ -83,6 +112,10 @@ export function ChatPage({ token, user, signedIn, openAuth, onFindFriends }) {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [composeError, setComposeError] = useState('')
+  // "Message a friend": null when closed, else { status, friends, error }.
+  const [picking, setPicking] = useState(null)
+  const compose = useRef(null)
+  const typeNext = useRef(false) // focus the message box once the chosen conversation is ready
 
   const scroller = useRef(null)
   const scrollPlan = useRef(null) // { bottom: true } or { keepFrom: previous scrollHeight }
@@ -158,6 +191,21 @@ export function ChatPage({ token, user, signedIn, openAuth, onFindFriends }) {
       setMessageStatus('idle'); setError(errorText(e)); writeUrl(null)
     }
   }, [token, showChat, loadChats])
+
+  const openPicker = useCallback(async () => {
+    setPicking({ status: 'loading', friends: [] })
+    try {
+      const data = await chatApi.friends(token)
+      setPicking((now) => now && { status: 'ready', friends: data.data || [] })
+    } catch (e) {
+      setPicking((now) => now && { status: 'error', friends: [], error: errorText(e) })
+    }
+  }, [token])
+  const pickFriend = (friend) => { setPicking(null); typeNext.current = true; openWithFriend(idOf(friend)) }
+  // After picking a friend the message box gets the focus, so the keyboard opens and they can type at once.
+  useEffect(() => {
+    if (messageStatus === 'ready' && typeNext.current) { typeNext.current = false; compose.current?.focus() }
+  }, [messageStatus, selected])
 
   // First load: the conversation list, then whatever the address asks for.
   useEffect(() => {
@@ -266,11 +314,12 @@ export function ChatPage({ token, user, signedIn, openAuth, onFindFriends }) {
           <div><small>{t('INBOX')}</small><h2>{t('Conversations')} {totalUnread > 0 && <span data-testid="total-unread">{t('{count} unread', { count: totalUnread })}</span>}</h2></div>
           <button type="button" className="extra-icon-button" onClick={() => loadChats()} aria-label={t('Refresh')} title={t('Refresh')}><RefreshCw size={15} /></button>
         </div>
-        {onFindFriends && <button type="button" className="extra-button secondary chat-new" onClick={onFindFriends}><Users size={14} /> {t('Message a friend')}</button>}
-        {listStatus === 'loading' ? <Loading />
+        {!picking && <button type="button" className="extra-button secondary chat-new" onClick={openPicker}><Users size={14} /> {t('Message a friend')}</button>}
+        {picking ? <FriendPicker state={picking} onPick={pickFriend} onClose={() => setPicking(null)} onFindFriends={onFindFriends} onRetry={openPicker} />
+          : listStatus === 'loading' ? <Loading />
           : listStatus === 'error' ? <div className="chat-empty"><p>{t('Could not load your conversations.')}</p><button type="button" className="extra-button" onClick={() => loadChats()}><RefreshCw size={14} /> {t('Try again')}</button></div>
             : chats.length ? <div className="chat-contact-list">{chats.map((chat) => <ConversationRow key={idOf(chat)} chat={chat} me={me} current={idOf(chat) === selected?.chatId} onOpen={(c) => showChat(idOf(c), c.otherParticipant)} />)}</div>
-              : <div className="chat-empty"><p>{t('No conversations yet. Open Friends and press Message next to a friend to start one.')}</p></div>}
+              : <div className="chat-empty"><p>{t('No conversations yet. Press Message a friend to start one.')}</p></div>}
       </aside>
 
       <div className="chat-main">
@@ -307,7 +356,7 @@ export function ChatPage({ token, user, signedIn, openAuth, onFindFriends }) {
           </div>
           <form className="chat-compose" onSubmit={send}>
             <label htmlFor="chat-message" className="sr-only">{t('Write a message…')}</label>
-            <textarea id="chat-message" rows={1} value={text} maxLength={MAX_MESSAGE_LENGTH} placeholder={t('Write a message…')} disabled={messageStatus !== 'ready'}
+            <textarea id="chat-message" ref={compose} rows={1} value={text} maxLength={MAX_MESSAGE_LENGTH} placeholder={t('Write a message…')} disabled={messageStatus !== 'ready'}
               onChange={(e) => { setText(e.target.value); if (composeError) setComposeError('') }} onKeyDown={onComposerKey}
               aria-invalid={Boolean(composeError) || undefined} aria-describedby="chat-compose-help" />
             <button type="submit" className="extra-button" disabled={sending || !text.trim() || messageStatus !== 'ready'}>{sending ? t('Sending…') : <><Send size={14} /> {t('Send')}</>}</button>
@@ -315,7 +364,7 @@ export function ChatPage({ token, user, signedIn, openAuth, onFindFriends }) {
           <p id="chat-compose-help" className={composeError ? 'chat-compose-help error' : 'chat-compose-help'} role={composeError ? 'alert' : undefined}>
             {composeError || (text.length > MAX_MESSAGE_LENGTH - 200 ? t('{count} characters left', { count: MAX_MESSAGE_LENGTH - text.length }) : t('Enter to send · Shift+Enter for a new line'))}
           </p>
-        </> : <div className="chat-placeholder"><MessageCircle size={30} /><b>{t('Your conversations, all in one place.')}</b><span>{t('Choose a conversation, or open Friends and press Message next to a friend.')}</span></div>}
+        </> : <div className="chat-placeholder"><MessageCircle size={30} /><b>{t('Your conversations, all in one place.')}</b><span>{t('Choose a conversation, or press Message a friend to start a new one.')}</span></div>}
       </div>
     </div>
   </section>

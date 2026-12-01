@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ArrowRight, BusFront, CalendarDays, CircleAlert, Clock, Eye, History, Loader2, MapPin, Pencil, Plus, Repeat, Route as RouteIcon, Save, Snowflake, Target,
   Trash2,
@@ -12,6 +12,10 @@ import {
 import { CpModal } from '../components/ComplaintUI'
 import { BusSearch, useDhakaBuses } from './Complaints'
 import { RequireSignIn } from '../components/PageParts'
+import { Pager } from '../components/Pager'
+
+// Preferences shown on one page of the list; more are split into pages (Previous · 1 2 3 · Next).
+const PAGE_SIZE = 6
 
 // F19 Travel preferences: a commuter saves the journeys they make often (Home → University, Home → Office, …),
 // each as its own preference that can be viewed, edited and deleted on its own.
@@ -45,11 +49,12 @@ export function TravelPreferenceForm({ token, preference, onSaved, onCancel }) {
     setForm((f) => ({ ...f, busName: b?.name || '', busId: b?.routes.length === 1 ? b.routes[0].id : '' }))
     setProblems((p) => ({ ...p, busName: undefined, busId: undefined }))
   }
-  // Choosing days also sets the weekly frequency to match; the user can still change the number afterwards.
+  // Choosing days also sets the weekly frequency to match (and clearing every day clears it); the user can still
+  // change the number afterwards.
   const toggleDay = (day) => {
     setForm((f) => {
       const travelDays = f.travelDays.includes(day) ? f.travelDays.filter((d) => d !== day) : [...f.travelDays, day]
-      return { ...f, travelDays, weeklyFrequency: travelDays.length ? String(travelDays.length) : f.weeklyFrequency }
+      return { ...f, travelDays, weeklyFrequency: travelDays.length ? String(travelDays.length) : '' }
     })
     setProblems((p) => ({ ...p, travelDays: undefined, weeklyFrequency: undefined }))
   }
@@ -101,8 +106,8 @@ export function TravelPreferenceForm({ token, preference, onSaved, onCancel }) {
           <BusSearch id="tp-bus" buses={buses} status={status} value={form.busName} onPick={pickBus} invalid={Boolean(problems.busName)} />
         </Field>
         <Field label={t('Bus route')} htmlFor="tp-route" error={problems.busId}>
-          <select id="tp-route" className="cp-text" value={form.busId} disabled={!bus} onChange={(e) => set('busId', e.target.value)}>
-            <option value="">{bus ? t('Choose the route') : t('Choose a bus first')}</option>
+          <select id="tp-route" className={`cp-text${form.busId ? '' : ' is-placeholder'}`} value={form.busId} disabled={!bus} onChange={(e) => set('busId', e.target.value)}>
+            <option value="" hidden={Boolean(bus)}>{bus ? t('Choose the route') : t('Choose a bus first')}</option>
             {bus?.routes.map((r) => <option key={r.id} value={r.id}>{r.label || t('Route')}</option>)}
           </select>
         </Field>
@@ -120,10 +125,15 @@ export function TravelPreferenceForm({ token, preference, onSaved, onCancel }) {
       <h3><span>3</span> {t('When')}</h3>
       <div className="cp-grid tp-grid-2">
         <Field label={t('Preferred travel time')} htmlFor="tp-time" error={problems.preferredTravelTime}>
-          <input id="tp-time" type="time" className="cp-text" value={form.preferredTravelTime} onChange={(e) => set('preferredTravelTime', e.target.value)} />
+          {/* Time fields ignore the placeholder attribute, so an empty one gets a grey "Select time" laid over it. */}
+          <span className="tp-picker">
+            <input id="tp-time" type="time" className={`cp-text${form.preferredTravelTime ? '' : ' is-empty'}`} value={form.preferredTravelTime} onChange={(e) => set('preferredTravelTime', e.target.value)} />
+            {!form.preferredTravelTime && <span className="tp-picker-placeholder" aria-hidden="true">{t('Select time')}</span>}
+          </span>
         </Field>
         <Field label={t('Weekly travel frequency')} htmlFor="tp-frequency" error={problems.weeklyFrequency} hint={t('How many days a week you make this journey (1–7).')}>
-          <select id="tp-frequency" className="cp-text" value={form.weeklyFrequency} onChange={(e) => set('weeklyFrequency', e.target.value)}>
+          <select id="tp-frequency" className={`cp-text${form.weeklyFrequency ? '' : ' is-placeholder'}`} value={form.weeklyFrequency} onChange={(e) => set('weeklyFrequency', e.target.value)}>
+            <option value="" hidden disabled>{t('Select frequency')}</option>
             {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={String(n)}>{n === 1 ? t('1 day a week') : t('{n} days a week', { n: formatNumber(n) })}</option>)}
           </select>
         </Field>
@@ -277,8 +287,15 @@ export function TravelPreferencePage({ token, signedIn, openAuth, notify = () =>
   }, [token, signedIn])
   useEffect(() => { load() }, [load])
 
+  // The list is split into pages of PAGE_SIZE. Changing page scrolls back to the top of the list.
+  const [page, setPage] = useState(1)
+  const listTop = useRef(null)
+  const goTo = (n) => { setPage(n); listTop.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }) }
+
   const saved = (result) => {
     const item = result.data
+    // A new preference is added at the end, so the list opens the last page to show it.
+    if (!state.items.some((p) => p.id === item.id)) setPage(Math.ceil((state.items.length + 1) / PAGE_SIZE))
     setState((now) => ({
       status: 'ready',
       items: now.items.some((p) => p.id === item.id) ? now.items.map((p) => (p.id === item.id ? item : p)) : [...now.items, item],
@@ -300,13 +317,17 @@ export function TravelPreferencePage({ token, signedIn, openAuth, notify = () =>
   if (!signedIn) return <div className="page inner-page cp-page tp-page">{hero}<RequireSignIn openAuth={openAuth} /></div>
 
   const { items } = state
+  const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE))
+  // After a delete the last page may be gone: show the last page that is left.
+  const current = Math.min(page, pages)
+  const shown = items.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
   const full = items.length >= MAX_PREFERENCES
   const addButton = (label) => <button type="button" className="button cp-primary" onClick={() => setEditing('new')} disabled={full}
     title={full ? t('You can save up to {count} travel preferences.', { count: MAX_PREFERENCES }) : undefined}><Plus size={16} /> {label}</button>
 
   return <div className="page inner-page cp-page tp-page">
     {hero}
-    <section className="cp-panel" aria-labelledby="tp-title">
+    <section className="cp-panel" aria-labelledby="tp-title" ref={listTop}>
       <header className="cp-panel-head tp-panel-head">
         <div><h2 id="tp-title">{t('My travel preferences')}</h2>
           <p>{state.status === 'ready' && items.length
@@ -319,7 +340,11 @@ export function TravelPreferencePage({ token, signedIn, openAuth, notify = () =>
           : !items.length ? <div className="cp-empty tp-empty"><RouteIcon size={28} /><b>{t('No travel preferences yet')}</b>
             <span>{t('Add the journeys you make often, like Home → University or Home → Office, so SmartCommute knows how you travel.')}</span>
             {addButton(t('Add your first preference'))}</div>
-            : <div className="cp-cards tp-cards">{items.map((p) => <TravelPreferenceCard key={p.id} preference={p} onView={setViewing} onEdit={setEditing} onDelete={setDeleting} />)}</div>}
+            : <>
+              <div className="cp-cards tp-cards">{shown.map((p) => <TravelPreferenceCard key={p.id} preference={p} onView={setViewing} onEdit={setEditing} onDelete={setDeleting} />)}</div>
+              {pages > 1 && <p className="tp-page-note">{t('Showing {from}–{to} of {total}', { from: formatNumber((current - 1) * PAGE_SIZE + 1), to: formatNumber((current - 1) * PAGE_SIZE + shown.length), total: formatNumber(items.length) })}</p>}
+              <Pager page={current} pages={pages} onPage={goTo} label={t('Travel preference pages')} />
+            </>}
     </section>
     {editing && <CpModal title={editing === 'new' ? t('Add travel preference') : t('Edit travel preference')} subtitle={editing === 'new' ? null : editing.preferenceName}
       onClose={() => setEditing(null)} wide>

@@ -468,7 +468,10 @@ function NotificationsSection({ state, reload, token, notify }) {
 
 export function FavouriteDashboard({ token, user, signedIn, openAuth, notify, navigate }) {
   const favorites = useFavoriteBuses({ token, user, signedIn, notify, openAuth })
-  const [tab, setTab] = usePersistentState('fav:tab', 'favourites')
+  // The open section; '' when none is (the page starts with none open). Tapping the open tab or card closes it.
+  // (A new key: the old one held 'favourites' as its default, which would keep that tab open.)
+  const [tab, setTab] = usePersistentState('fav:open-section', '')
+  const toggle = (id) => setTab((open) => (open === id ? '' : id))
   const [selected, setSelected] = usePersistentState('fav:compare', [])
   const [routes] = useBusRoutes()
 
@@ -515,17 +518,18 @@ export function FavouriteDashboard({ token, user, signedIn, openAuth, notify, na
   ]
   const unreadNotes = notes.data?.unreadCount || 0
   return <section className="extra-page fd-page">{heading}
-    <div className="fd-overview">{cards.map(([label, value, Icon, target]) => <button type="button" key={label} className={`fd-stat${tab === target ? ' is-current' : ''}`} onClick={() => setTab(target)}>
-      <span className="fd-stat-icon"><Icon size={18} /></span>
+    <div className="fd-overview">{cards.map(([label, value, Icon, target]) => <button type="button" key={label} className={`fd-stat tone-${target}${tab === target ? ' is-current' : ''}`} aria-pressed={tab === target} onClick={() => toggle(target)}>
+      <span className="fd-stat-icon"><Icon size={19} /></span>
       <span><small>{t(label)}</small>{value == null ? <i className="fd-stat-skeleton" aria-label={t('Loading…')} /> : <b>{formatNumber(value)}</b>}</span>
     </button>)}</div>
     {isError(summary.status) && <ErrorBox message={summary.status} onRetry={reloadSummary} />}
 
-    <div className="fd-tabs" role="tablist" aria-label={t('Favourite bus tools')}>{TABS.map(([id, label, Icon]) => <button type="button" role="tab" key={id} aria-selected={tab === id} className={tab === id ? 'is-current' : ''} onClick={() => setTab(id)}>
-      <Icon size={14} /> {t(label)}{id === 'notifications' && unreadNotes > 0 && <i className="fd-tab-badge">{formatNumber(unreadNotes)}</i>}{id === 'compare' && selected.length > 0 && <i className="fd-tab-badge">{formatNumber(selected.length)}</i>}
+    <div className="fd-tabs" role="tablist" aria-label={t('Favourite bus tools')}>{TABS.map(([id, label, Icon]) => <button type="button" role="tab" key={id} aria-selected={tab === id} className={`tone-${id}${tab === id ? ' is-current' : ''}`} onClick={() => toggle(id)}>
+      <Icon size={16} /> {t(label)}{id === 'notifications' && unreadNotes > 0 && <i className="fd-tab-badge">{formatNumber(unreadNotes)}</i>}{id === 'compare' && selected.length > 0 && <i className="fd-tab-badge">{formatNumber(selected.length)}</i>}
     </button>)}</div>
 
-    <div className="fd-panel" role="tabpanel" key={tab}>
+    {!tab && <div className="fd-pick-hint" data-testid="fd-pick-hint"><Heart size={18} aria-hidden="true" /> <span>{t('Choose a section above to open it. Tap it again to close it.')}</span></div>}
+    {tab && <div className="fd-panel" role="tabpanel" key={tab}>
       {tab === 'favourites' && <FavouritesSection favorites={favorites} collections={collections.data || []} selected={selected} onSelect={select} onAddToCollection={addToCollection} navigate={navigate} onCompare={() => setTab('compare')} />}
       {tab === 'collections' && <CollectionsSection state={collections} reload={after(reloadCollections)} token={token} notify={notify} favourites={items} />}
       {tab === 'compare' && <CompareSection favourites={items} selected={selected} onSelect={select} token={token} />}
@@ -534,6 +538,6 @@ export function FavouriteDashboard({ token, user, signedIn, openAuth, notify, na
       {tab === 'alerts' && <AlertsSection state={alerts} reload={after(reloadAlerts)} token={token} notify={notify} favourites={items} stopsOf={stopsOf} />}
       {tab === 'recent' && <RecentSection state={recent} reload={reloadRecent} token={token} notify={notify} navigate={navigate} />}
       {tab === 'notifications' && <NotificationsSection state={notes} reload={after(reloadNotes)} token={token} notify={notify} />}
-    </div>
+    </div>}
   </section>
 }

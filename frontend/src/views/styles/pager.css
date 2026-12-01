@@ -1,0 +1,17 @@
+/* ---- Page buttons under a list split into pages (components/Pager.jsx): Previous · 1 2 3 · Next ---- */
+.pgr{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.pgr-pages{display:flex;align-items:center;gap:6px;margin:0;padding:0;list-style:none}
+.pgr-step,.pgr-page{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:40px;height:40px;padding:0 12px;
+  border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:10px;background:var(--surface);color:var(--ink);
+  font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.pgr-page{padding:0 6px}
+.pgr-step:hover:not(:disabled),.pgr-page:hover:not(.is-current){border-color:var(--green);color:var(--green)}
+.pgr-step:disabled{opacity:.45;cursor:not-allowed}
+.pgr-page.is-current{background:var(--green);border-color:var(--green);color:#fff;cursor:default}
+.pgr-step:focus-visible,.pgr-page:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.pgr-gap{min-width:20px;text-align:center;color:var(--muted);font-weight:700}
+/* Phones: the numbers get their own row, with Previous and Next side by side under them. */
+@media(max-width:480px){
+  .pgr-pages{order:-1;flex-basis:100%;justify-content:center}
+  .pgr-step{flex:1 1 0;max-width:160px}
+}

@@ -62,16 +62,35 @@ export function BusSearch({ buses, status, value, onPick, invalid, id = 'cp-bus'
     if (!q || buses.some((b) => b.name === text)) return buses.slice(0, 80)
     return buses.filter((b) => searchKey(b.name).includes(q) || searchKey(t(b.name)).includes(q) || b.routes.some((r) => searchKey(r.number).startsWith(q))).slice(0, 80)
   }, [buses, text])
+  // A bus whose name is exactly what was typed (ignoring case, spaces and marks), in English or Bangla.
+  const exact = (typed) => {
+    const q = searchKey(typed)
+    return q ? buses.find((b) => searchKey(b.name) === q || searchKey(t(b.name)) === q) : undefined
+  }
+  const choose = (b) => { onPick(b); setText(b.name); setOpen(false) }
+  // Typing the full name of a bus chooses it, as tapping it in the list does, so its routes are offered at once.
+  // Before, only a tap counted: "Raida" typed in full looked chosen, yet the route list stayed locked.
+  const type = (typed) => {
+    setText(typed); setOpen(true)
+    const match = exact(typed)
+    if (match) { if (match.name !== value) onPick(match) } else if (value) onPick(null)
+  }
+  // Leaving the box, or pressing Enter, with only one bus left in the list chooses it.
+  const settle = () => {
+    if (!text.trim() || exact(text)) return
+    if (list.length === 1 && searchKey(text)) choose(list[0])
+  }
   return <div className="cp-picker" ref={box}>
     <span className={`cp-input${invalid ? ' invalid' : ''}`}><BusFront size={16} aria-hidden="true" />
       <input id={id} value={text} role="combobox" aria-expanded={open} aria-controls={`${id}-list`} autoComplete="off" aria-invalid={invalid || undefined}
         placeholder={status === 'loading' ? t('Loading Dhaka buses…') : status === 'error' ? t('Could not load the buses. Refresh the page.') : t('Search a bus, e.g. Raida or 36')}
-        onFocus={() => setOpen(true)} onChange={(e) => { setText(e.target.value); setOpen(true); if (value) onPick(null) }} />
+        onFocus={() => setOpen(true)} onChange={(e) => type(e.target.value)} onBlur={settle}
+        onKeyDown={(e) => { if (e.key === 'Enter' && open && list.length && searchKey(text)) { e.preventDefault(); choose(exact(text) || list[0]) } }} />
     </span>
     {open && status === 'ready' && <ul className="cp-options" id={`${id}-list`} role="listbox" aria-label={t('Dhaka buses')}>
       {!list.length ? <li className="cp-option-note">{t('No Dhaka bus matches. Try another name or route number.')}</li>
         : list.map((b) => <li key={b.name} role="option" aria-selected={b.name === value} className={b.name === value ? 'selected' : ''}
-          onPointerDown={(e) => e.preventDefault()} onClick={() => { onPick(b); setText(b.name); setOpen(false) }}>
+          onPointerDown={(e) => e.preventDefault()} onClick={() => choose(b)}>
           <b>{t(b.name)}</b><small>{b.routes.length === 1 ? b.routes[0].label : t('{count} routes', { count: b.routes.length })}</small></li>)}
     </ul>}
   </div>
