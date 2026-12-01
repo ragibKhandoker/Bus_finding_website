@@ -133,9 +133,10 @@ html[data-theme="dark"] .rs-search input[type="date"],html[data-theme="night"] .
 .rs-sort select{width:auto;min-width:190px;height:38px;border-radius:999px;font-weight:700;font-size:13px}
 
 /* ---- Find a ride form ----
-   One card that sits over the bottom of the hero: route row, preferences row, then trust notes and Search. */
-.rs-hero{padding-bottom:76px}
-.rs-search-form{position:relative;z-index:2;display:grid;gap:18px;margin:-58px 18px 22px;padding:22px 24px;border:1px solid var(--rs-border);border-radius:20px;
+   One card below the hero: route row, preferences row, then trust notes and Search. */
+/* The card sits below the hero, not over it: the card is glass, so where it overlapped the hero the green showed
+   through its top. */
+.rs-search-form{position:relative;z-index:2;display:grid;gap:18px;margin:0 0 22px;padding:22px 24px;border:1px solid var(--rs-border);border-radius:20px;
   background:var(--surface);box-shadow:0 22px 48px -26px rgba(10,40,28,.45),var(--rs-shadow)}
 .rs-search-form-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .rs-search-form-head h2{margin:0;font:800 19px var(--font-head);color:var(--ink)}
@@ -174,14 +175,13 @@ html[data-theme="dark"] .rs-place input[type="date"],html[data-theme="night"] .r
 .rs-search-form .rs-search-go{min-width:190px;height:48px;justify-content:center;font-size:15px}
 @media(max-width:1100px){.rs-form-prefs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){
-  .rs-search-form{margin:-58px 10px 18px;padding:18px}
+  .rs-search-form{margin:0 0 18px;padding:18px}
   .rs-form-route{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
   .rs-form-date{grid-column:1/-1}
   .rs-form-prefs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:640px){
-  .rs-hero{padding-bottom:46px}
-  .rs-search-form{margin:-26px 0 16px;padding:16px;border-radius:18px}
+  .rs-search-form{margin:0 0 16px;padding:16px;border-radius:18px}
   .rs-form-route,.rs-form-prefs{grid-template-columns:1fr}
   .rs-form-route .rs-search-swap{justify-self:center;margin:0;transform:rotate(90deg)}
   .rs-search-form-foot{flex-direction:column;align-items:stretch}
