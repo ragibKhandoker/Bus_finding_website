@@ -296,3 +296,12 @@ html:is([data-theme="dark"],[data-theme="night"]) .bk-pill.is-low{color:#f0b65c}
   .bk-bus-side .bk-fare{text-align:left}
   .bk-eta{width:58px;height:58px}
 }
+
+/* The checkpoint suggestions are a solid popup (the theme's popup colour in light, dark and night), so nothing
+   behind them shows through, and the open field sits above everything after it in the card. */
+.bk-field{z-index:1}
+.bk-field:focus-within{z-index:40}
+.bk-options{background:var(--au-popup,var(--bg-ffffff));-webkit-backdrop-filter:none;backdrop-filter:none;opacity:1;
+  border-color:color-mix(in srgb,var(--ink) 16%,transparent);box-shadow:0 18px 40px -14px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.08)}
+.bk-options li{color:var(--ink)}
+.bk-options li svg{color:var(--green);flex:none}
