@@ -319,6 +319,10 @@ html[data-theme="light"] .fare-rate-chip{color:#136e4c}
 
 /* Your friend code: the green card at the top. */
 .friends-page .friend-code-card{background:linear-gradient(135deg,#14674a 0%,#1b8a5f 100%);border:0;color:#fff;box-shadow:0 14px 32px -18px rgba(20,103,74,.7)}
+/* The glass panel style (aurora.css, !important on every .extra-panel) was painting over this card's green, leaving
+   its white text on a near-white card. The code card keeps its green in the light and dark themes; the night theme
+   has its own colour in aurora.css. */
+html:not([data-theme="night"]) .friends-page .extra-panel.friend-code-card{background:linear-gradient(135deg,#14674a 0%,#1b8a5f 100%)!important;border-color:transparent!important;outline:0!important}
 .friends-page .friend-code-card>small{color:#c8ecd9!important;font-size:11px;letter-spacing:1.4px}
 .friends-page .friend-code-card .friend-code-row{margin:10px 0 8px}
 .friends-page .friend-code-card .friend-code-row>strong{color:#fff;font-size:34px;letter-spacing:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800}
@@ -327,7 +331,13 @@ html[data-theme="light"] .fare-rate-chip{color:#136e4c}
 .friends-page .friend-code-card>p{color:#d6f1e3;margin:0;font-size:13px}
 
 /* Add a friend */
-.friends-page .friend-search-card{display:grid;gap:12px}
+.friends-page .friend-search-card{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+/* A text box keeps a built-in width of about 20 characters, which pushed the Search button past the card on phones.
+   The box may shrink, so the button always stays inside. */
+.friends-page .friend-search-form,.friends-page .friend-search-form>div{min-width:0}
+.friends-page .friend-search-form input{width:100%;min-width:0}
+.friends-page .friend-search-form .extra-button{flex:none}
+.friends-page .friend-search-form input::placeholder{color:color-mix(in srgb,var(--fg-34483b) 45%,transparent);font-weight:600}
 .friend-card-title{margin:3px 0 0;font:700 18px "Fraunces","Bangla Digits","Hind Siliguri",sans-serif;letter-spacing:-.3px;color:var(--fg-13281f)}
 .friends-page .friend-search-form{margin-top:0}
 .friends-page .friend-search-form>div{gap:8px}
