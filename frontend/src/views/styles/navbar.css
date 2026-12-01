@@ -33,11 +33,11 @@
 .topbar .more-nav-wrap>.nav-link[aria-expanded="true"]{color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 1px var(--nb-border)}
 .topbar .more-nav-wrap>.nav-link[aria-expanded="true"] .nav-chevron{transform:rotate(180deg)}
 
-/* ---- More menu: sections in two columns ---- */
-.topbar .more-nav-menu{right:0;top:calc(100% + 12px);width:min(560px,calc(100vw - 32px));min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;padding:12px;
+/* ---- More menu: sections flow down two columns, each one directly under the last, so a short section leaves no gap ---- */
+.topbar .more-nav-menu{right:0;top:calc(100% + 12px);width:min(560px,calc(100vw - 32px));min-width:0;display:block;column-count:2;column-gap:10px;padding:12px;
   border:1px solid var(--nb-border-strong);border-radius:18px;background:var(--surface);box-shadow:0 24px 50px -20px rgba(15,45,32,.45)}
 html[data-theme="dark"] .topbar .more-nav-menu,html[data-theme="night"] .topbar .more-nav-menu{box-shadow:0 24px 50px -16px rgba(0,0,0,.75)}
-.more-nav-section{display:grid;gap:2px;align-content:start;padding:4px}
+.more-nav-section{display:grid;gap:2px;align-content:start;padding:4px;margin-bottom:4px;break-inside:avoid}
 .more-nav-heading{padding:4px 10px 6px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .topbar .more-nav-menu button{gap:10px;justify-content:flex-start;padding:8px 10px;border-radius:11px;color:var(--ink);font-size:13.5px;font-weight:600}
 .topbar .more-nav-menu button>svg:last-child{margin-left:auto;opacity:0;color:var(--muted);transition:opacity .15s,transform .2s}
@@ -89,7 +89,7 @@ html[data-theme="dark"] .topbar .more-nav-menu,html[data-theme="night"] .topbar 
   .topbar .nav-link{height:46px;padding:0 12px;font-size:15px;justify-content:flex-start}
   .topbar .nav-icon{display:inline-block;width:18px;height:18px}
   .topbar .more-nav-wrap>.nav-link .nav-chevron{margin-left:auto}
-  .topbar .more-nav-menu{position:static;width:auto;grid-template-columns:1fr;margin:4px 0 0;padding:6px;border:0;border-radius:14px;box-shadow:none;background:var(--nb-track)}
+  .topbar .more-nav-menu{position:static;width:auto;column-count:1;margin:4px 0 0;padding:6px;border:0;border-radius:14px;box-shadow:none;background:var(--nb-track)}
   .topbar .theme-toggle,.topbar .top-actions>.icon-button,.topbar .lang-toggle{width:38px;height:38px;padding:0;justify-content:center}
   .topbar .lang-toggle .lang-full,.topbar .lang-toggle .lang-short{display:none}
   .topbar .profile-chip{height:40px;padding:3px}
