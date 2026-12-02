@@ -40,6 +40,9 @@ html:is([data-theme="dark"],[data-theme="night"]) .mb-error{color:#ffb4a6}
 .mb-fields{display:grid;gap:12px}
 /* The shared bus-name search (BusNameSearch) is styled by its home page's form; here it gets the same box as the selects. */
 .mb-fields .bns,.mb-fields .bns:focus-within{display:grid;gap:6px;margin:0;padding:0;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none;outline:0}
+/* The app-wide .field rules (aurora.css, contrast.css; dark themes use !important) would draw a box around the label
+   and the input; here only the input row is the box. */
+html .mb-fields .bns.field,html .mb-fields .bns.field:focus-within{height:auto!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 .mb-fields .bns>label small{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
 .mb-fields .bns>span{display:flex;align-items:center;gap:9px;height:46px;padding:0 12px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:12px;background:var(--surface);color:var(--muted)}
 .mb-fields .bns>span:focus-within{border-color:var(--green);box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 25%,transparent)}

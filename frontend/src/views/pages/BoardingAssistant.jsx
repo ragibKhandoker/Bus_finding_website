@@ -180,15 +180,28 @@ function Chooser({ token, onStarted, preset, notify }) {
   const useLocation = () => {
     if (!navigator.geolocation) { setLocateNote(t('Your browser cannot share your location. Choose the stop from the list.')); return }
     setLocating(true); setLocateNote('')
-    navigator.geolocation.getCurrentPosition((pos) => {
+    const found = (pos) => {
       setLocating(false)
       const here = { lat: pos.coords.latitude, lng: pos.coords.longitude }
       const nearest = stops.filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lng))
         .map((s) => ({ s, d: km(here, s) })).sort((a, b) => a.d - b.d)[0]
       if (!nearest || nearest.d > NEAREST_STOP_KM) { setLocateNote(t('You are not near a stop of this bus. Choose the stop from the list.')); return }
       setStopId(nearest.s.id)
-      setLocateNote(t('Picked {stop}, about {dist} from you. Change it if that is not your stop.', { stop: t(nearest.s.name), dist: walkLabel(nearest.d) }))
-    }, () => { setLocating(false); setLocateNote(t('Location is off. Choose the stop from the list.')) }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 })
+      setLocateNote(nearest.d < 0.05
+        ? t('Picked {stop}, right where you are. Change it if that is not your stop.', { stop: t(nearest.s.name) })
+        : t('Picked {stop}, about {dist} from you. Change it if that is not your stop.', { stop: t(nearest.s.name), dist: walkLabel(nearest.d) }))
+    }
+    // Permission refused: say how to allow it. No fix in time: try once more with a rougher (faster) fix, then say so.
+    const failed = (err, retried) => {
+      if (err?.code === 1) { setLocating(false); setLocateNote(t('Location is blocked for this site. Allow it in your browser settings, or choose the stop from the list.')); return }
+      if (!retried) {
+        navigator.geolocation.getCurrentPosition(found, (e) => failed(e, true), { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 })
+        return
+      }
+      setLocating(false)
+      setLocateNote(t('We could not find your location right now. Try again, or choose the stop from the list.'))
+    }
+    navigator.geolocation.getCurrentPosition(found, (e) => failed(e, false), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 })
   }
 
   const missing = !route ? t('First, find your bus by its name.') : !direction ? t('Now choose which way the bus is going.')

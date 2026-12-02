@@ -236,6 +236,21 @@ describe('Boarding assistant', () => {
     expect(screen.getByText(/Picked Uttar Badda/)).toBeTruthy()
   })
 
+  it('tells apart a blocked location from one that could not be found', async () => {
+    let code = 1
+    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (ok, fail) => fail({ code }) } })
+    render(<BoardingAssistantPage {...props} />)
+    const input = await screen.findByRole('combobox')
+    await userEvent.type(input, 'Achim')
+    await userEvent.click(await screen.findByRole('option', { name: /Achim Paribahan/ }))
+    await userEvent.click(screen.getByRole('radio', { name: /Towards Rampura/ }))
+    await userEvent.click(screen.getByRole('button', { name: /Use my location/ }))
+    expect(screen.getByText(/Location is blocked for this site/)).toBeTruthy()
+    code = 3 // timed out: tried again with a rougher fix, then explained
+    await userEvent.click(screen.getByRole('button', { name: /Use my location/ }))
+    expect(screen.getByText(/We could not find your location right now/)).toBeTruthy()
+  })
+
   it('marks the best alternative and says what to do while waiting', async () => {
     waiting()
     render(<BoardingAssistantPage {...props} />)
