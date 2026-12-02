@@ -189,7 +189,68 @@ html:is([data-theme="dark"],[data-theme="night"]) .mb-option-chance.is-poor{colo
 .mb-done h2{margin:0;font:800 22px var(--font-head)}
 .mb-done p{margin:0;color:var(--muted)}
 
+/* ---- Teaching the page: guide, step bar, hints, plain-words notes ---- */
+.mb-hero-help{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:38px;padding:0 14px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.mb-hero-help:hover{background:rgba(255,255,255,.22)}
+
+.mb-guide{display:grid;gap:14px;margin:0 0 14px;padding:18px;border:1px solid color-mix(in srgb,#2f6fde 30%,transparent);border-radius:20px;
+  background:color-mix(in srgb,#2f6fde 7%,var(--au-popup,#fff));color:var(--ink);box-shadow:0 14px 30px -22px rgba(10,40,28,.55)}
+.mb-guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.mb-guide h2{display:flex;align-items:center;gap:8px;margin:0;font:800 18px/1.3 var(--font-head);color:var(--ink)}
+.mb-guide h2 svg{flex:none;color:#2f6fde}
+.mb-guide-steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+@media(min-width:700px){.mb-guide-steps{grid-template-columns:1fr 1fr}}
+.mb-guide-steps li{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:14px;background:var(--au-popup,#fff);border:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.mb-guide-icon{position:relative;display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.mb-guide-icon i{position:absolute;top:-6px;right:-6px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;font:800 11px var(--font-body,inherit);font-style:normal;box-shadow:0 0 0 2px var(--au-popup,#fff)}
+.mb-guide-steps b{display:block;font-size:14.5px;line-height:1.3}
+.mb-guide-steps small{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--muted)}
+.mb-guide-note{display:flex;align-items:flex-start;gap:7px;margin:0;font-size:13px;line-height:1.5;color:var(--ink)}
+.mb-guide-note svg{flex:none;margin-top:2px;color:#2f6fde}
+.mb-guide.is-static{margin-bottom:14px}
+.mb-primary.is-soft{min-height:46px;background:#2f6fde;box-shadow:none;font-size:15px}
+
+.mb-stepbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0;padding:0;list-style:none;counter-reset:none}
+.mb-stepbar li{position:relative;display:grid;justify-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--muted);text-align:center}
+.mb-stepbar li::before{content:"";position:absolute;top:13px;right:50%;width:100%;height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,transparent);z-index:0}
+.mb-stepbar li:first-child::before{display:none}
+.mb-stepbar li.is-done::before,.mb-stepbar li.is-current::before{background:var(--green)}
+.mb-stepbar i{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 22%,transparent);background:var(--au-popup,#fff);font:800 12.5px var(--font-body,inherit);font-style:normal;color:var(--muted)}
+.mb-stepbar li.is-done i{border-color:var(--green);background:var(--green);color:#fff}
+.mb-stepbar li.is-current i{border-color:var(--green);color:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 18%,transparent)}
+.mb-stepbar li.is-current{color:var(--ink)}
+
+.mb-hint{display:block;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.mb-field-wrap{display:grid;gap:6px;min-width:0}
+.mb-field .mb-hint{margin-top:-1px}
+.mb-start-why{margin:-6px 0 0;text-align:center;font-size:13px;line-height:1.45;color:var(--muted)}
+.mb-recent{display:grid;gap:7px}
+.mb-recent small{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.mb-recent div{display:flex;flex-wrap:wrap;gap:7px}
+.mb-recent button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border:1px solid color-mix(in srgb,var(--green) 40%,transparent);border-radius:999px;background:color-mix(in srgb,var(--green) 8%,transparent);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.mb-locate{display:inline-flex;align-items:center;justify-self:start;gap:7px;min-height:40px;padding:0 13px;border:1px dashed color-mix(in srgb,#2f6fde 55%,transparent);border-radius:11px;background:transparent;color:#2f6fde;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+html:is([data-theme="dark"],[data-theme="night"]) .mb-locate{color:#8db4ff}
+.mb-locate-note{display:flex;align-items:flex-start;gap:6px;margin:0;font-size:13px;line-height:1.45;color:var(--ink)}
+.mb-locate-note svg{flex:none;margin-top:2px;color:#2f6fde}
+
+.mb-chance-plain{margin:0;font-size:14px;font-weight:700;line-height:1.45;color:var(--ink)}
+.mb-explain{font-size:13px;color:var(--muted)}
+.mb-explain summary{display:inline-flex;align-items:center;gap:5px;font-weight:800;color:var(--green);cursor:pointer;list-style:none}
+.mb-explain summary::-webkit-details-marker{display:none}
+.mb-explain p{margin:6px 0 0;line-height:1.5}
+
+.mb-whatnow{display:grid;gap:8px;padding:14px 16px;border-radius:18px;border:1px solid color-mix(in srgb,#c27a12 32%,transparent);background:color-mix(in srgb,#c27a12 8%,var(--au-popup,#fff));color:var(--ink)}
+.mb-whatnow h3{display:flex;align-items:center;gap:7px;margin:0;font-size:15px;font-weight:800}
+.mb-whatnow h3 svg{color:#c27a12}
+.mb-whatnow ol{display:grid;gap:6px;margin:0;padding-left:20px;font-size:13.5px;line-height:1.5}
+
+.mb-best{display:inline-flex;align-items:center;justify-self:start;gap:4px;padding:3px 9px;border-radius:999px;background:#2f6fde;color:#fff;font-size:11.5px;font-weight:800}
+.mb-options li.is-best{border-color:#2f6fde;box-shadow:inset 0 0 0 1px #2f6fde}
+.mb-why{color:var(--ink)!important;opacity:.85}
+
 @media(max-width:640px){
+  .mb-guide{padding:15px 14px}
+  .mb-stepbar li{font-size:11px}
   .mb-hero{padding:18px 16px;border-radius:18px}
   .mb-hero h1{font-size:25px}
   .mb-hero p{font-size:14px}

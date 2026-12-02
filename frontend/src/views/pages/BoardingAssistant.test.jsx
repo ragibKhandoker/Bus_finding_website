@@ -31,6 +31,7 @@ const suggestions = {
 
 beforeEach(() => {
   calls = []
+  localStorage.clear()
   routes = {
     'GET /bus/all': () => reply(200, { success: true, data: [achim] }),
     'GET /api/boarding/sessions/current': () => reply(200, { success: true, data: null, eta: null }),
@@ -161,6 +162,67 @@ describe('Boarding assistant', () => {
     await userEvent.click(await screen.findByRole('button', { name: /^Boarded/ }))
     expect(await screen.findByText('You have already reported this wait.')).toBeTruthy()
     expect(screen.getByText('Did you get on the bus?')).toBeTruthy()
+  })
+
+  it('teaches the page on the first visit and remembers when the guide is dismissed', async () => {
+    const { unmount } = render(<BoardingAssistantPage {...props} />)
+    const guide = await screen.findByRole('region', { name: 'How the boarding assistant works' })
+    expect(within(guide).getAllByRole('listitem')).toHaveLength(4)
+    expect(within(guide).getByText('Tell us what happened')).toBeTruthy()
+    await userEvent.click(within(guide).getByRole('button', { name: /Got it/ }))
+    expect(screen.queryByRole('region', { name: 'How the boarding assistant works' })).toBeNull()
+    unmount()
+    render(<BoardingAssistantPage {...props} />)
+    await screen.findByText('Which bus are you waiting for?')
+    expect(screen.queryByRole('region', { name: 'How the boarding assistant works' })).toBeNull()
+    // It can always be opened again.
+    await userEvent.click(screen.getByRole('button', { name: /How it works/ }))
+    expect(screen.getByRole('region', { name: 'How the boarding assistant works' })).toBeTruthy()
+  })
+
+  it('shows where the passenger is and why Start waiting is not ready yet', async () => {
+    render(<BoardingAssistantPage {...props} />)
+    await screen.findByText('Which bus are you waiting for?')
+    const bar = screen.getByRole('list', { name: 'Progress' })
+    expect(within(bar).getByText('Choose').closest('li').getAttribute('aria-current')).toBe('step')
+    expect(screen.getByText('First, find your bus by its name.')).toBeTruthy()
+    const input = screen.getByRole('combobox')
+    await userEvent.type(input, 'Achim')
+    await userEvent.click(await screen.findByRole('option', { name: /Achim Paribahan/ }))
+    expect(await screen.findByText('Now choose the stop where you are waiting.')).toBeTruthy()
+  })
+
+  it('explains the chance in plain words', async () => {
+    render(<BoardingAssistantPage {...props} />)
+    await chooseBusAndStop()
+    expect(await screen.findByText('Fair chance: some passengers miss this bus here at this time.')).toBeTruthy()
+    await userEvent.click(screen.getByText('What does this mean?'))
+    expect(screen.getByText('About 73 out of every 100 passengers who reported at this stop around this time got on the bus.')).toBeTruthy()
+  })
+
+  it('can pick the nearest stop from the passenger\'s location, and never needs it', async () => {
+    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (ok) => ok({ coords: { latitude: 23.7651, longitude: 90.42 } }) } })
+    render(<BoardingAssistantPage {...props} />)
+    const input = await screen.findByRole('combobox')
+    await userEvent.type(input, 'Achim')
+    await userEvent.click(await screen.findByRole('option', { name: /Achim Paribahan/ }))
+    await userEvent.click(screen.getByRole('button', { name: /Use my location/ }))
+    expect(screen.getByRole('combobox', { name: 'Your stop' }).value).toBe('s1')
+    expect(screen.getByText(/Picked Uttar Badda/)).toBeTruthy()
+  })
+
+  it('marks the best alternative and says what to do while waiting', async () => {
+    waiting()
+    render(<BoardingAssistantPage {...props} />)
+    expect(await screen.findByText('What to do now')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: /Couldn't board/ }))
+    const dialog = screen.getByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('radio', { name: /Bus didn't stop/ }))
+    await userEvent.click(within(dialog).getByRole('button', { name: /Send and show other options/ }))
+    const best = await screen.findByText('Best option')
+    // Shahjadpur (88%) beats Raida (81%).
+    expect(best.closest('li').textContent).toMatch(/Shahjadpur/)
+    expect(screen.getByText('The bus stops there before your stop, so it is often less full.')).toBeTruthy()
   })
 
   it('shows an error with a retry when the page cannot load', async () => {

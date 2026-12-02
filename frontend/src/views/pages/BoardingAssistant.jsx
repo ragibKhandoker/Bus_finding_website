@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, ArrowLeft, Bell, BellOff, BusFront, Check, CheckCircle2, ChevronDown, Clock3, Footprints, Info, Loader2, MapPin, Navigation, Radio, RotateCcw, ShieldQuestion, Users, X, XCircle } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Bell, BellOff, BusFront, Check, CheckCircle2, ChevronDown, CircleHelp, Clock3, Crosshair, Footprints, Hand, History, Info, Lightbulb, Loader2, MapPin, MessageSquareText, Navigation, Radio, RotateCcw, ShieldQuestion, Sparkles, Users, X, XCircle } from 'lucide-react'
 import { BusNameSearch } from '../components/BusNameSearch'
 import { RequireSignIn } from '../components/PageParts'
 import { useBusRoutes } from '../../controllers/useBusRoutes'
@@ -11,12 +11,29 @@ import { BASIS_LABEL, CONFIDENCE_LABEL, CROWD_CHOICES, DAY_TYPES, OUTCOME, REASO
 // likely boarding usually is there (from other passengers' reports, only when there are enough of them) and when a
 // bus sharing live GPS will arrive. Then say whether you got on. If you could not, it suggests the next likely buses
 // and nearby stops. Nothing is invented: no probability without enough reports, no arrival time without live GPS.
+//
+// The page teaches itself: a short "How it works" guide (open until dismissed), a step bar showing where you are,
+// a hint under every field, a plain-words meaning for every number, and a "what to do now" note while waiting.
 
 // While waiting, the page checks for a live bus this often.
 export const WAIT_POLL_MS = 20000
 
 // Suggestions shown, best first (the server ranks them), so the list stays short on a phone.
 const MAX_NEXT_BUSES = 4
+
+// Remembered on this device only (a convenience; the page works the same without it).
+const GUIDE_KEY = 'mb:guide-dismissed'
+const RECENT_KEY = 'mb:recent-buses'
+const readStore = (key, fallback) => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback } catch { return fallback } }
+const writeStore = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* not remembered */ } }
+
+// "Use my location" picks the nearest stop of the route within this distance.
+const NEAREST_STOP_KM = 1.5
+const km = (a, b) => {
+  const r = (d) => d * Math.PI / 180
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2
+  return 6371 * 2 * Math.asin(Math.sqrt(h))
+}
 
 // ---------------------------------------------------------------- small pieces
 
@@ -25,35 +42,83 @@ const Skeleton = ({ lines = 3 }) => <div className="mb-skeleton" aria-hidden="tr
 const ErrorNote = ({ children, onRetry }) => <p className="mb-error" role="alert"><AlertTriangle size={15} aria-hidden="true" /><span>{children}</span>
   {onRetry && <button type="button" onClick={onRetry}><RotateCcw size={13} /> {t('Try again')}</button>}</p>
 
-// The chance of boarding, or why there is none yet.
+const Hint = ({ children, id }) => <small className="mb-hint" id={id}>{children}</small>
+
+// ---------------------------------------------------------------- how it works
+
+const GUIDE_STEPS = [
+  { icon: BusFront, title: 'Choose your bus and stop', text: 'Type the bus name, pick the direction it is going and the stop where you are standing.' },
+  { icon: Sparkles, title: 'See your chance of getting on', text: 'We show how often other passengers got on this bus at this stop around this time.' },
+  { icon: Hand, title: 'Tell us what happened', text: 'When the bus comes, tap Boarded if you got on, or Couldn’t board if you did not.' },
+  { icon: Lightbulb, title: 'Get another way', text: 'If you missed it, we suggest the next likely bus and a nearby stop where it is easier to get on.' },
+]
+
+function HowItWorks({ open, onClose }) {
+  if (!open) return null
+  return <section className="mb-guide" aria-labelledby="mb-guide-title">
+    <div className="mb-guide-head">
+      <h2 id="mb-guide-title"><CircleHelp size={18} aria-hidden="true" /> {t('How the boarding assistant works')}</h2>
+      <button type="button" className="mb-icon" onClick={onClose} aria-label={t('Hide the guide')}><X size={16} /></button>
+    </div>
+    <ol className="mb-guide-steps">
+      {GUIDE_STEPS.map((s, i) => <li key={s.title}>
+        <span className="mb-guide-icon" aria-hidden="true"><s.icon size={18} /><i>{i + 1}</i></span>
+        <span><b>{t(s.title)}</b><small>{t(s.text)}</small></span>
+      </li>)}
+    </ol>
+    <p className="mb-guide-note"><Info size={14} aria-hidden="true" /> {t('Everything comes from real passenger reports. When there are too few, we say so instead of guessing.')}</p>
+    <button type="button" className="mb-primary is-soft" onClick={onClose}><Check size={16} /> {t('Got it, let’s start')}</button>
+  </section>
+}
+
+// Where the passenger is in the flow.
+const STEPS = ['Choose', 'Wait', 'Tell us', 'Options']
+function StepBar({ current }) {
+  return <ol className="mb-stepbar" aria-label={t('Progress')}>
+    {STEPS.map((s, i) => <li key={s} className={i < current ? 'is-done' : i === current ? 'is-current' : ''} aria-current={i === current ? 'step' : undefined}>
+      <i aria-hidden="true">{i < current ? <Check size={12} strokeWidth={3} /> : i + 1}</i><span>{t(s)}</span>
+    </li>)}
+  </ol>
+}
+
+// ---------------------------------------------------------------- chance card
+
+// The chance of boarding, or why there is none yet, with what the number means in plain words.
 export function ChanceCard({ state, compact = false }) {
   if (state.status === 'loading') return <section className="mb-chance is-loading" aria-busy="true" aria-label={t('Estimated boarding success')}><Skeleton lines={compact ? 2 : 3} /></section>
   if (state.status === 'error') return <section className="mb-chance"><ErrorNote>{state.error}</ErrorNote></section>
   const p = state.data
   if (!p) return null
   const predicted = p.mode === 'predicted' && p.probability != null
+  const rounded = predicted ? Math.round(p.probability) : null
   return <section className={`mb-chance is-${chanceTone(predicted ? p.probability : null)}${compact ? ' is-compact' : ''}`} aria-label={t('Estimated boarding success')}>
     <small className="mb-chance-label">{t('Estimated boarding success')}</small>
     {predicted ? <>
       <div className="mb-chance-main">
-        <b className="mb-chance-value">{formatNumber(p.probability, { maximumFractionDigits: 0 })}%</b>
+        <b className="mb-chance-value">{formatNumber(rounded)}%</b>
         <span className={`mb-badge is-${p.confidence.toLowerCase()}`}>{t(CONFIDENCE_LABEL[p.confidence] || p.confidence)}</span>
       </div>
-      <div className="mb-meter" role="img" aria-label={t('{p}% chance', { p: formatNumber(p.probability, { maximumFractionDigits: 0 }) })}><i style={{ width: `${Math.max(3, Math.min(100, p.probability))}%` }} /></div>
+      <div className="mb-meter" role="img" aria-label={t('{p}% chance', { p: formatNumber(rounded) })}><i style={{ width: `${Math.max(3, Math.min(100, p.probability))}%` }} /></div>
+      <p className="mb-chance-plain">{t(rounded >= 75 ? 'Good chance: most passengers get on here at this time.' : rounded >= 50 ? 'Fair chance: some passengers miss this bus here at this time.' : 'Low chance: many passengers miss this bus here at this time.')}</p>
       <p className="mb-chance-meta">{t('Based on {n} reports', { n: formatNumber(p.sampleSize) })}{p.lastUpdated && <> · {t('Updated {when}', { when: ago(p.lastUpdated) })}</>}</p>
       {!compact && <p className="mb-chance-basis"><Info size={13} aria-hidden="true" /> {t(BASIS_LABEL[p.basis] || '')} ({t(DAY_TYPES[p.dayType] || p.dayType)}, {hourLabel(p.hour)}). {t('An estimate, not a guarantee.')}</p>}
+      <details className="mb-explain">
+        <summary><CircleHelp size={14} aria-hidden="true" /> {t('What does this mean?')}</summary>
+        <p>{t('About {p} out of every 100 passengers who reported at this stop around this time got on the bus.', { p: formatNumber(rounded) })}</p>
+        <p>{t('Confidence shows how much data there is: Low under 20 reports, Medium under 50, High from 50. Recent reports count more than old ones.')}</p>
+      </details>
     </> : <div className="mb-lowdata">
       <ShieldQuestion size={compact ? 18 : 22} aria-hidden="true" />
       <div>
         <b>{p.sampleSize > 0 ? t('Not enough reports for a reliable estimate') : t('Not enough boarding reports yet')}</b>
         {p.sampleSize > 0 && <p>{t('{b} of {n} recent reports boarded.', { b: formatNumber(p.observedBoarded), n: formatNumber(p.sampleSize) })}</p>}
-        {!compact && <p>{t('Your report will help improve future predictions.')}</p>}
+        <p>{t('You can still wait here. Your report will help improve future predictions.')}</p>
       </div>
     </div>}
   </section>
 }
 
-function EtaLine({ eta, polling }) {
+function EtaLine({ eta }) {
   if (eta) {
     return <p className="mb-eta is-live"><Radio size={16} aria-hidden="true" /><span>
       <b>{eta.minutes <= 1 ? t('A bus is arriving now') : t('Next bus in about {n} min', { n: formatNumber(eta.minutes) })}</b>
@@ -61,7 +126,7 @@ function EtaLine({ eta, polling }) {
   }
   return <p className="mb-eta"><Clock3 size={16} aria-hidden="true" /><span>
     <b>{t('Arrival time not available')}</b>
-    <small>{t('No bus on this route is sharing live GPS right now.')}{polling ? ` ${t('We keep checking while you wait.')}` : ''}</small></span></p>
+    <small>{t('No bus on this route is sharing live GPS right now.')} {t('We keep checking while you wait.')}</small></span></p>
 }
 
 // ---------------------------------------------------------------- step 1: choose
@@ -86,6 +151,9 @@ function Chooser({ token, onStarted, preset, notify }) {
   const [chance, setChance] = useState({ status: 'idle' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [locating, setLocating] = useState(false)
+  const [locateNote, setLocateNote] = useState('')
+  const [recent] = useState(() => readStore(RECENT_KEY, []).filter((n) => typeof n === 'string').slice(0, 3))
 
   useEffect(() => { if (route && !directions.some((d) => d.value === direction)) setDirection('FORWARD') }, [route]) // eslint-disable-line react-hooks/exhaustive-deps
   // A stop not served in the chosen route and direction is cleared (only once the routes have loaded).
@@ -100,12 +168,31 @@ function Chooser({ token, onStarted, preset, notify }) {
     return () => { live = false }
   }, [route?._id, stop?.id, token]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pickBus = (name) => { setPicked(name); setRouteId(''); setStopId(''); setError('') }
+  const pickBus = (name) => { setPicked(name); setRouteId(''); setStopId(''); setError(''); setLocateNote('') }
+  const pickRecent = (name) => { setBusName(name); pickBus(name) }
+
+  // Optional: the nearest stop of this route to where the passenger is. GPS is never required.
+  const useLocation = () => {
+    if (!navigator.geolocation) { setLocateNote(t('Your browser cannot share your location. Choose the stop from the list.')); return }
+    setLocating(true); setLocateNote('')
+    navigator.geolocation.getCurrentPosition((pos) => {
+      setLocating(false)
+      const here = { lat: pos.coords.latitude, lng: pos.coords.longitude }
+      const nearest = stops.filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lng))
+        .map((s) => ({ s, d: km(here, s) })).sort((a, b) => a.d - b.d)[0]
+      if (!nearest || nearest.d > NEAREST_STOP_KM) { setLocateNote(t('You are not near a stop of this bus. Choose the stop from the list.')); return }
+      setStopId(nearest.s.id)
+      setLocateNote(t('Picked {stop}, about {dist} from you. Change it if that is not your stop.', { stop: t(nearest.s.name), dist: walkLabel(nearest.d) }))
+    }, () => { setLocating(false); setLocateNote(t('Location is off. Choose the stop from the list.')) }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 })
+  }
+
+  const missing = !route ? t('First, find your bus by its name.') : !stop ? t('Now choose the stop where you are waiting.') : ''
   const start = async () => {
-    if (!route || !stop) { setError(t('Choose your bus and the stop where you are waiting.')); return }
+    if (!route || !stop) { setError(missing); return }
     setBusy(true); setError('')
     try {
       const res = await boardingApi.start({ busId: route._id, stopId: stop.id, direction, notifyOnApproach: alerts }, token)
+      writeStore(RECENT_KEY, [route.busName, ...readStore(RECENT_KEY, []).filter((n) => n !== route.busName)].slice(0, 3))
       notify?.(t('You are waiting for {bus} at {stop}.', { bus: t(route.busName), stop: t(stop.name) }))
       onStarted(res.data)
     } catch (e) { setError(errorText(e)) } finally { setBusy(false) }
@@ -114,15 +201,27 @@ function Chooser({ token, onStarted, preset, notify }) {
   return <section className="mb-card" aria-labelledby="mb-choose-title">
     <h2 id="mb-choose-title" className="mb-card-title"><span className="mb-step">1</span> {t('Which bus are you waiting for?')}</h2>
     {routes.status === 'error' && <ErrorNote onRetry={reloadRoutes}>{t('Could not load Dhaka buses.')}</ErrorNote>}
+
+    {!picked && recent.length > 0 && <div className="mb-recent">
+      <small><History size={13} aria-hidden="true" /> {t('Your recent buses')}</small>
+      <div>{recent.map((n) => <button key={n} type="button" onClick={() => pickRecent(n)}><BusFront size={13} aria-hidden="true" /> {t(n)}</button>)}</div>
+    </div>}
+
     <div className="mb-fields">
-      <BusNameSearch value={busName} onChange={(v) => { setBusName(v); if (v !== picked) pickBus('') }} onPick={pickBus} />
-      {options.length > 1 && <label className="mb-field">
-        <span>{t('Route')}</span>
-        <select value={routeId} onChange={(e) => { setRouteId(e.target.value); setStopId('') }}>
-          <option value="" hidden>{t('Choose the route')}</option>
-          {options.map((r) => <option key={r._id} value={r._id}>{r.routeNumber ? `${r.routeNumber} · ` : ''}{t(r.stops?.[0]?.name || '')} → {t(r.stops?.[r.stops.length - 1]?.name || '')}</option>)}
-        </select>
-      </label>}
+      <div className="mb-field-wrap">
+        <BusNameSearch value={busName} onChange={(v) => { setBusName(v); if (v !== picked) pickBus('') }} onPick={pickBus} />
+        <Hint>{picked ? t('Bus chosen. Type again to change it.') : t('Start typing the name written on the bus, then pick it from the list.')}</Hint>
+      </div>
+      {options.length > 1 && <div className="mb-field">
+        <label className="mb-field">
+          <span>{t('Route')}</span>
+          <select value={routeId} aria-describedby="mb-route-hint" onChange={(e) => { setRouteId(e.target.value); setStopId('') }}>
+            <option value="" hidden>{t('Choose the route')}</option>
+            {options.map((r) => <option key={r._id} value={r._id}>{r.routeNumber ? `${r.routeNumber} · ` : ''}{t(r.stops?.[0]?.name || '')} → {t(r.stops?.[r.stops.length - 1]?.name || '')}</option>)}
+          </select>
+        </label>
+        <Hint id="mb-route-hint">{t('This bus has more than one route. Pick the one that passes your stop.')}</Hint>
+      </div>}
       {route && directions.length > 1 && <fieldset className="mb-field mb-direction">
         <legend>{t('Going towards')}</legend>
         <div role="radiogroup">
@@ -130,14 +229,21 @@ function Chooser({ token, onStarted, preset, notify }) {
             <input type="radio" name="mb-direction" value={d.value} checked={direction === d.value} onChange={() => setDirection(d.value)} />
             <Navigation size={14} aria-hidden="true" /> {t(d.towards)}</label>)}
         </div>
+        <Hint>{t('Pick the last stop of the side you want to go to. The bus going the other way is a different wait.')}</Hint>
       </fieldset>}
-      {route && <label className="mb-field">
-        <span>{t('Your stop')}</span>
-        <select value={stopId} onChange={(e) => setStopId(e.target.value)}>
-          <option value="" hidden>{t('Choose your stop')}</option>
-          {stops.map((s) => <option key={s.id} value={s.id}>{t(s.name)}</option>)}
-        </select>
-      </label>}
+      {route && <div className="mb-field">
+        <label className="mb-field">
+          <span>{t('Your stop')}</span>
+          <select value={stopId} aria-describedby="mb-stop-hint" onChange={(e) => { setStopId(e.target.value); setLocateNote('') }}>
+            <option value="" hidden>{t('Choose your stop')}</option>
+            {stops.map((s) => <option key={s.id} value={s.id}>{t(s.name)}</option>)}
+          </select>
+        </label>
+        <Hint id="mb-stop-hint">{t('The stop where you are standing now.')}</Hint>
+      </div>}
+      {route && <button type="button" className="mb-locate" onClick={useLocation} disabled={locating}>
+        {locating ? <Loader2 size={15} className="mb-spin" /> : <Crosshair size={15} />} {t('Use my location to pick the nearest stop')}</button>}
+      {locateNote && <p className="mb-locate-note" role="status"><MapPin size={13} aria-hidden="true" /> {locateNote}</p>}
     </div>
 
     {chance.status !== 'idle' && <ChanceCard state={chance} compact />}
@@ -149,8 +255,9 @@ function Chooser({ token, onStarted, preset, notify }) {
     </label>}
 
     {error && <ErrorNote>{error}</ErrorNote>}
-    <button type="button" className="mb-primary" onClick={start} disabled={busy || !route || !stop}>
+    <button type="button" className="mb-primary" onClick={start} disabled={busy || !route || !stop} aria-describedby="mb-start-why">
       {busy ? <Loader2 size={18} className="mb-spin" /> : <Clock3 size={18} />} {t('Start waiting')}</button>
+    <p className="mb-start-why" id="mb-start-why">{missing || t('Tap Start waiting when you are at the stop. Then tell us if you got on.')}</p>
   </section>
 }
 
@@ -167,17 +274,29 @@ function HardTimes({ busId, token }) {
   const hard = state.data?.windows?.filter((w) => w.difficulty !== 'Low') || []
   return <details className="mb-more" onToggle={(e) => setOpen(e.currentTarget.open)}>
     <summary><Clock3 size={15} aria-hidden="true" /> {t('When is this bus hard to board?')} <ChevronDown size={15} className="mb-more-chev" aria-hidden="true" /></summary>
+    <p className="mb-muted">{t('Times when many passengers could not get on. Plan to leave earlier or later if you can.')}</p>
     {state.status === 'loading' && <Skeleton lines={2} />}
     {state.status === 'error' && <ErrorNote>{state.error}</ErrorNote>}
     {state.status === 'ready' && (hard.length ? <ul className="mb-hard">
       {hard.map((w) => <li key={`${w.dayType}-${w.startHour}`} className={`is-${w.difficulty.toLowerCase()}`}>
         <b>{t(DAY_TYPES[w.dayType] || w.dayType)} · {hourLabel(w.startHour)}–{hourLabel(w.endHour)}</b>
-        <span>{t(w.difficulty === 'High' ? 'Hard to board' : 'Sometimes hard')} · {formatNumber(w.successRate, { maximumFractionDigits: 0 })}% · {t(CONFIDENCE_LABEL[w.confidence])}</span></li>)}
+        <span>{t(w.difficulty === 'High' ? 'Hard to board' : 'Sometimes hard')} · {t('{p}% got on', { p: formatNumber(w.successRate, { maximumFractionDigits: 0 }) })} · {t(CONFIDENCE_LABEL[w.confidence])}</span></li>)}
     </ul> : <p className="mb-muted">{state.data.windows?.length ? t('No hard-to-board times found for this bus.') : t(state.data.message)}</p>)}
   </details>
 }
 
-function Waiting({ token, session, eta, onReported, onCancelled, onSessionChange, refreshing }) {
+function WhatNow({ alertsOn }) {
+  return <section className="mb-whatnow" aria-labelledby="mb-whatnow-title">
+    <h3 id="mb-whatnow-title"><Lightbulb size={16} aria-hidden="true" /> {t('What to do now')}</h3>
+    <ol>
+      <li>{t('Stay at the stop and keep this page open.')}{alertsOn && ` ${t('If a driver shares live GPS, we will alert you when the bus is close.')}`}</li>
+      <li>{t('When the bus comes, try to get on.')}</li>
+      <li>{t('Then tap Boarded or Couldn’t board below. It takes one tap and helps other passengers.')}</li>
+    </ol>
+  </section>
+}
+
+function Waiting({ token, session, eta, onReported, onCancelled, onSessionChange }) {
   const [chance, setChance] = useState({ status: 'loading' })
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState('')
@@ -214,20 +333,21 @@ function Waiting({ token, session, eta, onReported, onCancelled, onSessionChange
         <div>
           <small>{t('Waiting for')}</small>
           <h2 id="mb-wait-title">{t(session.busName)}{session.routeNumber && <em>{session.routeNumber}</em>}</h2>
-          <p><MapPin size={13} aria-hidden="true" /> {t(session.stopName)} <span aria-hidden="true">→</span> {t('towards {place}', { place: t(session.towards) })}</p>
+          <p><MapPin size={13} aria-hidden="true" />{t(session.stopName)} · {t('towards {place}', { place: t(session.towards) })}</p>
         </div>
       </div>
-      <EtaLine eta={eta} polling={refreshing !== false} />
+      <EtaLine eta={eta} />
       <button type="button" className={`mb-alert-toggle${session.notifyOnApproach ? ' is-on' : ''}`} onClick={toggleAlerts} disabled={busy === 'notify'} aria-pressed={session.notifyOnApproach}>
         {session.notifyOnApproach ? <Bell size={15} /> : <BellOff size={15} />}
-        {session.notifyOnApproach ? t('Bus alert on') : t('Bus alert off')}
+        {session.notifyOnApproach ? t('Bus alert on (tap to turn off)') : t('Bus alert off (tap to turn on)')}
       </button>
     </section>
 
-    <ChanceCard state={chance} />
+    <WhatNow alertsOn={session.notifyOnApproach} />
 
     <section className="mb-card mb-actions" aria-labelledby="mb-ask-title">
       <h2 id="mb-ask-title" className="mb-card-title"><span className="mb-step">2</span> {t('Did you get on the bus?')}</h2>
+      <p className="mb-muted">{t('Answer when the bus has come and gone.')}</p>
       <div className="mb-big-buttons">
         <button type="button" className="mb-big is-yes" onClick={() => report(OUTCOME.boarded)} disabled={Boolean(busy)}>
           {busy === OUTCOME.boarded ? <Loader2 size={26} className="mb-spin" /> : <CheckCircle2 size={26} />}<b>{t('Boarded')}</b><small>{t('I got on')}</small></button>
@@ -236,8 +356,10 @@ function Waiting({ token, session, eta, onReported, onCancelled, onSessionChange
       </div>
       {error && <ErrorNote>{error}</ErrorNote>}
       <button type="button" className="mb-link" onClick={cancel} disabled={Boolean(busy)}>{busy === 'cancel' ? t('Cancelling…') : t('Stop waiting without reporting')}</button>
+      <p className="mb-fine"><Info size={13} aria-hidden="true" /> {t('If you do not answer, this wait ends by itself after 90 minutes.')}</p>
     </section>
 
+    <ChanceCard state={chance} />
     <HardTimes busId={session.busId} token={token} />
     {asking && <ReasonSheet busy={busy === OUTCOME.failed} error={error} onClose={() => { setAsking(false); setError('') }}
       onSubmit={(reason, crowd) => report(OUTCOME.failed, reason, crowd)} />}
@@ -257,11 +379,12 @@ function ReasonSheet({ onSubmit, onClose, busy, error }) {
     return () => document.removeEventListener('keydown', esc)
   }, [onClose])
   return <div className="mb-sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
-    <div className="mb-sheet" role="dialog" aria-modal="true" aria-labelledby="mb-reason-title">
+    <div className="mb-sheet" role="dialog" aria-modal="true" aria-labelledby="mb-reason-title" aria-describedby="mb-reason-help">
       <div className="mb-sheet-head">
         <h2 id="mb-reason-title">{t('Why couldn’t you board?')}</h2>
         <button type="button" className="mb-icon" onClick={onClose} aria-label={t('Close')}><X size={18} /></button>
       </div>
+      <p className="mb-muted" id="mb-reason-help">{t('Pick one reason. It helps other passengers, and next we show you other ways to get on.')}</p>
       <div className="mb-reasons" role="radiogroup" aria-label={t('Reason')}>
         {REASONS.map((r, i) => <label key={r.value} className={reason === r.value ? 'is-on' : ''}>
           <input ref={i === 0 ? first : undefined} type="radio" name="mb-reason" value={r.value} checked={reason === r.value} onChange={() => setReason(r.value)} />
@@ -277,57 +400,12 @@ function ReasonSheet({ onSubmit, onClose, busy, error }) {
       {error && <ErrorNote>{error}</ErrorNote>}
       <button type="button" className="mb-primary" disabled={!reason || busy} onClick={() => onSubmit(reason, crowd || undefined)}>
         {busy ? <Loader2 size={18} className="mb-spin" /> : null} {t('Send and show other options')}</button>
+      {!reason && <p className="mb-start-why">{t('Choose a reason first.')}</p>}
     </div>
   </div>
 }
 
 // ---------------------------------------------------------------- step 4: what next
-
-function Suggestions({ token, from, onWaitFor, onDone }) {
-  const [state, setState] = useState({ status: 'loading' })
-  const load = useCallback(() => {
-    setState({ status: 'loading' })
-    boardingApi.suggestions(from.busId, from.stopId, from.direction, token)
-      .then((data) => setState({ status: 'ready', data }))
-      .catch((e) => setState({ status: 'error', error: errorText(e) }))
-  }, [from.busId, from.stopId, from.direction, token])
-  useEffect(() => { load() }, [load])
-  const d = state.data
-  return <section className="mb-card mb-suggest" aria-labelledby="mb-suggest-title">
-    <h2 id="mb-suggest-title" className="mb-card-title"><span className="mb-step">3</span> {t('Other ways to get on a bus')}</h2>
-    {state.status === 'loading' && <Skeleton lines={5} />}
-    {state.status === 'error' && <ErrorNote onRetry={load}>{state.error}</ErrorNote>}
-    {state.status === 'ready' && <>
-      <h3 className="mb-sub"><BusFront size={15} aria-hidden="true" /> {t('Next likely bus')}</h3>
-      {d.nextBuses.length ? <ul className="mb-options">
-        {d.nextBuses.slice(0, MAX_NEXT_BUSES).map((b) => <li key={`${b.busId}-${b.stopId}`}>
-          <div className="mb-option-main">
-            <b>{t(b.busName)}{b.routeNumber && <em>{b.routeNumber}</em>}{b.sameRoute && <span className="mb-tag">{t('Same bus')}</span>}</b>
-            <small>{b.sameRoute ? t('Next one at {stop}', { stop: t(b.stopName) }) : t('Also stops at {stop}', { stop: t(b.stopName) })}
-              {' · '}{b.eta ? t('about {n} min (live)', { n: formatNumber(b.eta.minutes) }) : t('arrival time not available')}</small>
-            <OptionChance p={b.prediction} />
-          </div>
-          <button type="button" className="mb-secondary" onClick={() => onWaitFor({ busId: b.busId, stopId: b.stopId, busName: b.busName, direction: b.direction })}>{t('Wait for this')}</button>
-        </li>)}
-      </ul> : <p className="mb-muted">{t('No other bus from here goes the same way.')}</p>}
-
-      <h3 className="mb-sub"><Footprints size={15} aria-hidden="true" /> {t('Nearby stops on the same route')}</h3>
-      {d.alternativeStops.length ? <ul className="mb-options">
-        {d.alternativeStops.map((s) => <li key={s.stopId}>
-          <div className="mb-option-main">
-            <b>{t(s.stopName)}<span className="mb-tag">{s.position === 'before' ? t('Bus reaches it first') : t('After your stop')}</span></b>
-            <small><Footprints size={12} aria-hidden="true" /> {t('{dist} · about {n} min walk', { dist: walkLabel(s.walkingKm), n: formatNumber(s.walkingMinutes) })}
-              {s.eta && <> · {t('bus in about {n} min (live)', { n: formatNumber(s.eta.minutes) })}</>}</small>
-            <OptionChance p={s.prediction} />
-          </div>
-          <button type="button" className="mb-secondary" onClick={() => onWaitFor({ busId: from.busId, stopId: s.stopId, busName: from.busName, direction: from.direction })}>{t('Wait here')}</button>
-        </li>)}
-      </ul> : <p className="mb-muted">{t('No other stop of this route is within walking distance.')}</p>}
-      <p className="mb-fine"><Info size={13} aria-hidden="true" /> {t(d.note)}</p>
-    </>}
-    <button type="button" className="mb-link" onClick={onDone}><ArrowLeft size={14} /> {t('Done')}</button>
-  </section>
-}
 
 function OptionChance({ p }) {
   if (p.mode === 'predicted' && p.probability != null) {
@@ -339,6 +417,68 @@ function OptionChance({ p }) {
     : t('No reports yet')}</span>
 }
 
+const chanceOf = (p) => p?.mode === 'predicted' && p.probability != null ? p.probability : -1
+
+function Suggestions({ token, from, onWaitFor, onDone }) {
+  const [state, setState] = useState({ status: 'loading' })
+  const load = useCallback(() => {
+    setState({ status: 'loading' })
+    boardingApi.suggestions(from.busId, from.stopId, from.direction, token)
+      .then((data) => setState({ status: 'ready', data }))
+      .catch((e) => setState({ status: 'error', error: errorText(e) }))
+  }, [from.busId, from.stopId, from.direction, token])
+  useEffect(() => { load() }, [load])
+  const d = state.data
+  const buses = d?.nextBuses.slice(0, MAX_NEXT_BUSES) || []
+  const stops = d?.alternativeStops || []
+  // The single best option: the highest known chance across both lists (none when no option has enough data).
+  const best = useMemo(() => {
+    const all = [...buses.map((b) => ({ key: `bus-${b.busId}-${b.stopId}`, p: chanceOf(b.prediction) })), ...stops.map((s) => ({ key: `stop-${s.stopId}`, p: chanceOf(s.prediction) }))]
+    const top = all.sort((a, b) => b.p - a.p)[0]
+    return top && top.p >= 0 ? top.key : ''
+  }, [d]) // eslint-disable-line react-hooks/exhaustive-deps
+  const BestTag = ({ k }) => k === best ? <span className="mb-best"><Sparkles size={12} aria-hidden="true" /> {t('Best option')}</span> : null
+
+  return <section className="mb-card mb-suggest" aria-labelledby="mb-suggest-title">
+    <h2 id="mb-suggest-title" className="mb-card-title"><span className="mb-step">3</span> {t('Other ways to get on a bus')}</h2>
+    <p className="mb-muted">{t('Pick one: wait here for another bus, or walk to a nearby stop where it is easier to get on. Tap its button to start a new wait.')}</p>
+    {state.status === 'loading' && <Skeleton lines={5} />}
+    {state.status === 'error' && <ErrorNote onRetry={load}>{state.error}</ErrorNote>}
+    {state.status === 'ready' && <>
+      <h3 className="mb-sub"><BusFront size={15} aria-hidden="true" /> {t('Wait here for another bus')}</h3>
+      {buses.length ? <ul className="mb-options">
+        {buses.map((b) => <li key={`${b.busId}-${b.stopId}`} className={best === `bus-${b.busId}-${b.stopId}` ? 'is-best' : ''}>
+          <div className="mb-option-main">
+            <BestTag k={`bus-${b.busId}-${b.stopId}`} />
+            <b>{t(b.busName)}{b.routeNumber && <em>{b.routeNumber}</em>}{b.sameRoute && <span className="mb-tag">{t('Same bus')}</span>}</b>
+            <small>{b.sameRoute ? t('The next {bus} at {stop}', { bus: t(b.busName), stop: t(b.stopName) }) : t('Also stops at {stop} and goes your way', { stop: t(b.stopName) })}
+              {' · '}{b.eta ? t('about {n} min (live)', { n: formatNumber(b.eta.minutes) }) : t('arrival time not available')}</small>
+            <OptionChance p={b.prediction} />
+          </div>
+          <button type="button" className="mb-secondary" onClick={() => onWaitFor({ busId: b.busId, stopId: b.stopId, busName: b.busName, direction: b.direction })}>{t('Wait for this bus')}</button>
+        </li>)}
+      </ul> : <p className="mb-muted">{t('No other bus from here goes the same way.')}</p>}
+
+      <h3 className="mb-sub"><Footprints size={15} aria-hidden="true" /> {t('Or walk to a nearby stop')}</h3>
+      {stops.length ? <ul className="mb-options">
+        {stops.map((s) => <li key={s.stopId} className={best === `stop-${s.stopId}` ? 'is-best' : ''}>
+          <div className="mb-option-main">
+            <BestTag k={`stop-${s.stopId}`} />
+            <b>{t(s.stopName)}<span className="mb-tag">{s.position === 'before' ? t('Bus reaches it first') : t('After your stop')}</span></b>
+            <small><Footprints size={12} aria-hidden="true" /> {t('{dist} · about {n} min walk', { dist: walkLabel(s.walkingKm), n: formatNumber(s.walkingMinutes) })}
+              {s.eta && <> · {t('bus in about {n} min (live)', { n: formatNumber(s.eta.minutes) })}</>}</small>
+            <small className="mb-why">{t(s.position === 'before' ? 'The bus stops there before your stop, so it is often less full.' : 'The bus stops there after your stop. Some passengers get off first.')}</small>
+            <OptionChance p={s.prediction} />
+          </div>
+          <button type="button" className="mb-secondary" onClick={() => onWaitFor({ busId: from.busId, stopId: s.stopId, busName: from.busName, direction: from.direction })}>{t('Walk here and wait')}</button>
+        </li>)}
+      </ul> : <p className="mb-muted">{t('No other stop of this route is within walking distance.')}</p>}
+      <p className="mb-fine"><Info size={13} aria-hidden="true" /> {t(d.note)}</p>
+    </>}
+    <button type="button" className="mb-link" onClick={onDone}><ArrowLeft size={14} /> {t('Done, back to the start')}</button>
+  </section>
+}
+
 // ---------------------------------------------------------------- page
 
 export function BoardingAssistantPage({ token, signedIn, openAuth, notify }) {
@@ -346,7 +486,9 @@ export function BoardingAssistantPage({ token, signedIn, openAuth, notify }) {
   // After a report: { outcome, message, from: { busId, stopId, direction, busName } }
   const [done, setDone] = useState(null)
   const [preset, setPreset] = useState(null)
+  const [guideOpen, setGuideOpen] = useState(() => !readStore(GUIDE_KEY, false))
   const flow = useRef(null)
+  const closeGuide = () => { setGuideOpen(false); writeStore(GUIDE_KEY, true) }
 
   const load = useCallback(async (quiet = false) => {
     if (!quiet) setCurrent((c) => c.status === 'ready' ? c : { status: 'loading' })
@@ -377,16 +519,25 @@ export function BoardingAssistantPage({ token, signedIn, openAuth, notify }) {
     <span className="mb-eyebrow"><Clock3 size={13} aria-hidden="true" /> {t('MISSED BOARDING ASSISTANT')}</span>
     <h1>{t('Boarding assistant')}</h1>
     <p>{t('See how likely you are to get on, get told when your bus is close, and find another way if it passes you by.')}</p>
+    {signedIn && !guideOpen && <button type="button" className="mb-hero-help" onClick={() => setGuideOpen(true)}><CircleHelp size={15} /> {t('How it works')}</button>}
   </header>
-  if (!signedIn) return <div className="page inner-page mb-page">{hero}<RequireSignIn openAuth={openAuth} /></div>
+  if (!signedIn) return <div className="page inner-page mb-page">{hero}
+    <section className="mb-guide is-static" aria-labelledby="mb-guide-title">
+      <h2 id="mb-guide-title"><CircleHelp size={18} aria-hidden="true" /> {t('How the boarding assistant works')}</h2>
+      <ol className="mb-guide-steps">{GUIDE_STEPS.map((s, i) => <li key={s.title}><span className="mb-guide-icon" aria-hidden="true"><s.icon size={18} /><i>{i + 1}</i></span><span><b>{t(s.title)}</b><small>{t(s.text)}</small></span></li>)}</ol>
+    </section>
+    <RequireSignIn openAuth={openAuth} /></div>
 
   let body
+  let stepIndex = 0
   if (done) {
+    stepIndex = done.outcome === OUTCOME.boarded ? 4 : 3
     body = done.outcome === OUTCOME.boarded
       ? <section className="mb-card mb-done" role="status">
         <CheckCircle2 size={36} aria-hidden="true" />
         <h2>{t('Have a good trip!')}</h2>
         <p>{t(done.message || 'Thanks! Your report helps other commuters.')}</p>
+        <p className="mb-muted">{t('Next time you wait for a bus, open this page again. The more people report, the better the estimates get.')}</p>
         <button type="button" className="mb-primary" onClick={() => setDone(null)}>{t('Done')}</button>
       </section>
       : <>
@@ -399,6 +550,7 @@ export function BoardingAssistantPage({ token, signedIn, openAuth, notify }) {
   } else if (current.status === 'error') {
     body = <section className="mb-card"><ErrorNote onRetry={() => load()}>{current.error}</ErrorNote></section>
   } else if (session) {
+    stepIndex = 1
     body = <Waiting token={token} session={session} eta={current.eta}
       onSessionChange={(s) => setCurrent((c) => ({ ...c, session: s }))}
       onCancelled={() => { setCurrent({ status: 'ready', session: null }); notify?.(t('Stopped waiting.')) }}
@@ -407,8 +559,14 @@ export function BoardingAssistantPage({ token, signedIn, openAuth, notify }) {
         setCurrent({ status: 'ready', session: null })
       }} />
   } else {
-    body = <Chooser key={preset ? `${preset.busId}-${preset.stopId}` : 'new'} token={token} preset={preset} notify={notify}
-      onStarted={(s) => { setPreset(null); setCurrent({ status: 'ready', session: s, eta: null }); load(true) }} />
+    body = <>
+      {preset && <p className="mb-thanks" role="status"><MessageSquareText size={16} aria-hidden="true" /> {t('We filled in your new choice. Check it, then tap Start waiting.')}</p>}
+      <Chooser key={preset ? `${preset.busId}-${preset.stopId}` : 'new'} token={token} preset={preset} notify={notify}
+        onStarted={(s) => { setPreset(null); setCurrent({ status: 'ready', session: s, eta: null }); load(true) }} />
+    </>
   }
-  return <div className="page inner-page mb-page">{hero}<div className="mb-flow" ref={flow}>{body}</div></div>
+  return <div className="page inner-page mb-page">{hero}
+    <HowItWorks open={guideOpen} onClose={closeGuide} />
+    <div className="mb-flow" ref={flow}><StepBar current={stepIndex} />{body}</div>
+  </div>
 }
