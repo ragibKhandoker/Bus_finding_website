@@ -1,5 +1,79 @@
 namespace SmartCommute.Server.Services;
 
+// F20: Missed Boarding Assistant. Every number that shapes a prediction or a rule lives here, so it can be tuned in
+// appsettings.json (section "Boarding") without a code change.
+public class BoardingOptions
+{
+    // ---- Prediction (Bayesian smoothing with time decay) ----
+
+    // Beta prior: (weighted successes + PriorSuccesses) / (weighted total + PriorSuccesses + PriorFailures).
+    public double PriorSuccesses { get; set; } = 1;
+    public double PriorFailures { get; set; } = 1;
+
+    // A report loses half its weight every this many days, so recent reports count more than old ones.
+    public double HalfLifeDays { get; set; } = 14;
+
+    // Reports older than this are left out entirely.
+    public int MaxAgeDays { get; set; } = 120;
+
+    // Weighted (effective) sample size needed before a probability is shown, and for each confidence level.
+    public double MinEffectiveSample { get; set; } = 10;
+    public double MediumConfidenceSample { get; set; } = 20;
+    public double HighConfidenceSample { get; set; } = 50;
+
+    // Demo rows from the development seeder are only counted when this is on (never in production).
+    public bool IncludeDemoData { get; set; }
+
+    // How a Dhaka weekday is bucketed. Bangladesh works Sunday-Thursday; Friday is the weekly holiday and Saturday a
+    // half-holiday for many offices. Days not listed are WORKDAY.
+    public Dictionary<string, string> DayTypes { get; set; } = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Friday"] = "FRIDAY",
+        ["Saturday"] = "SATURDAY",
+    };
+
+    // Public holidays ("2026-12-16"), counted as HOLIDAY.
+    public List<string> Holidays { get; set; } = [];
+
+    // ---- Sessions and reports ----
+
+    // A wait with no report after this long expires.
+    public int SessionMinutes { get; set; } = 90;
+
+    // A report is still accepted this long after the session expired (the commuter may answer late).
+    public int ReportGraceMinutes { get; set; } = 30;
+
+    // New sessions per user per hour, on top of the request rate limit.
+    public int MaxSessionsPerHour { get; set; } = 8;
+
+    // A report sent sooner than this after starting the wait is kept but not counted (nobody waits 20 seconds).
+    public int MinSecondsBeforeReport { get; set; } = 30;
+
+    // More reports than this from one user in a day are kept but not counted.
+    public int MaxCountedReportsPerDay { get; set; } = 12;
+
+    // A second report by the same user for the same bus and stop within this many minutes is not counted.
+    public int RepeatReportMinutes { get; set; } = 30;
+
+    // ---- Suggestions ----
+
+    // Another route's stop within this distance of the waiting stop counts as the same place.
+    public int SameStopMeters { get; set; } = 250;
+
+    // Alternative stops further than this (straight line) are not suggested.
+    public double MaxWalkKm { get; set; } = 1.2;
+
+    // Streets are not straight lines: walking distance = straight line x this factor.
+    public double WalkDetourFactor { get; set; } = 1.3;
+    public double WalkSpeedKmh { get; set; } = 4.5;
+
+    // ---- Background job and caching ----
+
+    public bool StatsJobEnabled { get; set; } = true;
+    public int StatsIntervalMinutes { get; set; } = 10;
+    public int CacheSeconds { get; set; } = 120;
+}
+
 public class JwtOptions
 {
     public string Secret { get; set; } = "";

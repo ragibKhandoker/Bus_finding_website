@@ -65,6 +65,7 @@ builder.Services.Configure<DriverVerificationOptions>(builder.Configuration.GetS
 builder.Services.Configure<DriverTripOptions>(builder.Configuration.GetSection("DriverTrips"));
 builder.Services.Configure<LiveLocationOptions>(builder.Configuration.GetSection("LiveLocation"));
 builder.Services.Configure<BookingOptions>(builder.Configuration.GetSection("Bookings"));
+builder.Services.Configure<BoardingOptions>(builder.Configuration.GetSection("Boarding"));
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -171,6 +172,10 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("live-location", context => RateLimitPartition.GetFixedWindowLimiter(
         context.User.FindFirst("id")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 40, Window = TimeSpan.FromMinutes(1) }));
+    // F20: starting a wait, cancelling it and reporting the outcome. A real commuter does a handful of these an hour.
+    options.AddPolicy("boarding", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst("id")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 15, Window = TimeSpan.FromMinutes(1) }));
     options.AddPolicy("coupon", context => RateLimitPartition.GetFixedWindowLimiter(
         $"{context.User.FindFirst("id")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous"}|{context.Request.Path}",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
@@ -285,6 +290,12 @@ builder.Services.AddScoped<DriverScheduleService>();
 builder.Services.AddHostedService<DriverTripLifecycleHostedService>();
 // F23: live bus locations.
 builder.Services.AddScoped<LiveLocationService>();
+// F20: Missed Boarding Assistant.
+builder.Services.AddScoped<BoardingService>();
+builder.Services.AddScoped<BoardingInsightsService>();
+builder.Services.AddHostedService<BoardingStatsHostedService>();
+// API description (OpenAPI), served only in development at /openapi/v1.json.
+builder.Services.AddOpenApi();
 builder.Services.AddSingleton<BusRouteCache>();
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<GoogleRoutesService>(client => client.Timeout = TimeSpan.FromSeconds(10));
@@ -352,6 +363,10 @@ app.UseMiddleware<MustChangePasswordGate>();
 app.UseRateLimiter();
 
 app.MapControllers();
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
 
 // Check the Neon connection, then apply pending migrations and seed starter data.
 // If the database is unreachable the server still starts, so the status page at "/" can report it.
