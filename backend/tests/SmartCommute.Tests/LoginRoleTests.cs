@@ -15,6 +15,7 @@ public class LoginRoleMessageTests
     [InlineData(UserRoles.Commuter, "This is a commuter account. Choose Commuter to sign in.")]
     [InlineData(UserRoles.Driver, "This is a driver account. Choose Driver to sign in.")]
     [InlineData(UserRoles.Admin, "This is an admin account. Choose Admin to sign in.")]
+    [InlineData(UserRoles.BusOwner, "This is a bus owner account. Choose Bus owner to sign in.")]
     public void Message_names_the_right_button(string role, string message) =>
         Assert.Equal(message, AccountService.WrongRoleMessage(role));
 }

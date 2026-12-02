@@ -135,6 +135,10 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy(DriverPolicies.Assigned, policy => policy.RequireAuthenticatedUser().AddRequirements(new DriverAccessRequirement(true)));
 });
 builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, DriverAccessHandler>();
+// Bus owners: whether the organisation is approved is likewise read from the database.
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(BusOwnerPolicies.Approved, policy => policy.RequireAuthenticatedUser().AddRequirements(new BusOwnerAccessRequirement()));
+builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, BusOwnerAccessHandler>();
 
 // ---- Rate limiting for endpoints that are easy to abuse (password/PIN guessing, SOS spam) ----
 builder.Services.AddRateLimiter(options =>
@@ -166,6 +170,10 @@ builder.Services.AddRateLimiter(options =>
     // F21: public driver registration, per client address. Each application carries several document images.
     var driverOptions = builder.Configuration.GetSection("DriverVerification").Get<DriverVerificationOptions>() ?? new DriverVerificationOptions();
     options.AddPolicy("driver-register", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = Math.Max(1, driverOptions.RegistrationsPerWindow), Window = TimeSpan.FromMinutes(10) }));
+    // Public bus owner registration, per client address, with the same allowance as driver registration.
+    options.AddPolicy("owner-register", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = Math.Max(1, driverOptions.RegistrationsPerWindow), Window = TimeSpan.FromMinutes(10) }));
     // F23: a driver's GPS updates. A phone sends one every few seconds; this leaves room for retries, no more.
@@ -284,6 +292,8 @@ builder.Services.AddSingleton<SensitiveDataProtector>();
 builder.Services.AddSingleton<IPrivateDocumentStore, LocalPrivateDocumentStore>();
 builder.Services.AddScoped<DriverRegistrationService>();
 builder.Services.AddScoped<DriverVerificationService>();
+// Bus owner / transport owner registration and its admin verification.
+builder.Services.AddScoped<BusOwnerService>();
 // F22: driver duty schedules, trips and working status.
 builder.Services.AddScoped<DriverTripService>();
 builder.Services.AddScoped<DriverScheduleService>();

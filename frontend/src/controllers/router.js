@@ -26,6 +26,8 @@ export const PAGE_PATHS = {
   'Demand heatmap': '/demand-heatmap', 'Driver demand': '/driver/demand',
   // Missed Boarding Assistant: waiting for a bus, reporting whether you got on, and other options if not.
   'Boarding assistant': '/boarding-assistant',
+  // Bus owner / transport owner registration, its status page and the admin's verification.
+  'Bus owner registration': '/bus-owner/register', 'Bus owner status': '/bus-owner/status', 'Bus owner verification': '/admin/bus-owner-verification',
 }
 
 // The pages of the driver console (F22), all shown inside its sidebar layout.
@@ -56,6 +58,14 @@ export const driverApplicationFromPath = (path) => {
   return match ? match[1].toLowerCase() : null
 }
 
+// Each bus owner application has its own admin page, e.g. /admin/bus-owner-verification/3f2a…-….
+export const busOwnerApplicationPath = (userId) => `/admin/bus-owner-verification/${encodeURIComponent(userId)}`
+
+export const busOwnerApplicationFromPath = (path) => {
+  const match = path.match(/^\/admin\/bus-owner-verification\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i)
+  return match ? match[1].toLowerCase() : null
+}
+
 // Each driver trip has its own page, e.g. /driver/trips/3f2a…-….
 export const driverTripPath = (tripId) => `/driver/trips/${encodeURIComponent(tripId)}`
 
@@ -66,12 +76,14 @@ export const driverTripFromPath = (path) => {
 
 // The item a detail page shows: a bus route number, a ride id, a driver id or a driver trip id.
 export const paramFromPath = (path) => routeFromPath(path) || rideFromPath(path) || driverApplicationFromPath(path) || driverTripFromPath(path)
+  || busOwnerApplicationFromPath(path)
 
 export const pageFromPath = (path) => {
   if (routeFromPath(path)) return 'Bus details'
   if (rideFromPath(path)) return 'Ride details'
   if (driverApplicationFromPath(path)) return 'Driver application'
   if (driverTripFromPath(path)) return 'Driver trip'
+  if (busOwnerApplicationFromPath(path)) return 'Bus owner application'
   const clean = path.replace(/\/+$/, '').toLowerCase() || '/'
   return Object.keys(PAGE_PATHS).find((page) => PAGE_PATHS[page] === clean) || 'Home'
 }
@@ -126,6 +138,8 @@ export const PAGE_LOADER_NAMES = {
   'Book a bus': 'Book a bus', 'Driver bookings': 'Pickup bookings', 'Admin bookings': 'Bus bookings & cash',
   'Demand heatmap': 'Bus demand heatmap', 'Driver demand': 'Passenger demand',
   'Boarding assistant': 'Boarding assistant',
+  'Bus owner registration': 'Bus owner registration', 'Bus owner status': 'Bus owner verification status',
+  'Bus owner verification': 'Bus owner verification', 'Bus owner application': 'Bus owner application',
 }
 
 // Which Admin page section a profile shortcut should scroll to.

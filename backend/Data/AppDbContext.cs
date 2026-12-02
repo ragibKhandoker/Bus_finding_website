@@ -68,6 +68,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ComplaintHistory> ComplaintHistory => Set<ComplaintHistory>();
     public DbSet<BusCrowdReport> BusCrowdReports => Set<BusCrowdReport>();
     public DbSet<DriverProfile> DriverProfiles => Set<DriverProfile>();
+    public DbSet<TransportOwner> TransportOwners => Set<TransportOwner>();
+    public DbSet<TransportOwnerDocument> TransportOwnerDocuments => Set<TransportOwnerDocument>();
+    public DbSet<TransportOwnerVerificationHistory> TransportOwnerVerificationHistory => Set<TransportOwnerVerificationHistory>();
     public DbSet<DriverDocument> DriverDocuments => Set<DriverDocument>();
     public DbSet<DriverVerificationHistory> DriverVerificationHistory => Set<DriverVerificationHistory>();
     public DbSet<DriverBusAssignment> DriverBusAssignments => Set<DriverBusAssignment>();
@@ -96,7 +99,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(x => x.ReferralCode).IsUnique().HasFilter("referral_code IS NOT NULL");
             e.ToTable(t =>
             {
-                t.HasCheckConstraint("ck_users_role", "role IN ('commuter', 'driver', 'admin')");
+                t.HasCheckConstraint("ck_users_role", "role IN ('commuter', 'driver', 'admin', 'bus_owner')");
                 t.HasCheckConstraint("ck_users_friend_code_format", "friend_code ~ '^[A-Z0-9]{5}$'");
             });
         });
@@ -761,6 +764,43 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 t.HasCheckConstraint("ck_driver_profiles_license_type", "license_type IN ('Professional', 'Heavy Vehicle', 'Other')");
                 t.HasCheckConstraint("ck_driver_profiles_employment_type", "employment_type IN ('Full-time', 'Part-time', 'Contractual', 'Self-employed')");
             });
+        });
+
+        // Bus owner registration. One organisation per bus owner account; deleting the account deletes it, its
+        // documents and history. The same registration number, trade licence number or representative NID cannot be
+        // registered twice.
+        b.Entity<TransportOwner>(e =>
+        {
+            e.ToTable("transport_owners", t =>
+            {
+                t.HasCheckConstraint("ck_transport_owners_status", "verification_status IN ('PENDING', 'APPROVED', 'REJECTED')");
+                t.HasCheckConstraint("ck_transport_owners_type",
+                    "organization_type IN ('Individual Bus Owner', 'Transport Company', 'Bus Owners'' Association')");
+            });
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.Version).IsRowVersion();
+            e.HasIndex(x => x.UserId).IsUnique();
+            e.HasIndex(x => x.RegistrationNumber).IsUnique().HasFilter("registration_number IS NOT NULL");
+            e.HasIndex(x => x.TradeLicenseNumber).IsUnique().HasFilter("trade_license_number IS NOT NULL");
+            e.HasIndex(x => x.NidNumberHash).IsUnique();
+            e.HasIndex(x => new { x.VerificationStatus, x.SubmittedAt });
+            e.Ignore(x => x.ApplicationCode);
+        });
+
+        b.Entity<TransportOwnerDocument>(e =>
+        {
+            e.ToTable("transport_owner_documents", t => t.HasCheckConstraint("ck_transport_owner_documents_type",
+                "document_type IN ('trade_license', 'registration_certificate', 'representative_id', 'organization_logo')"));
+            e.HasOne(x => x.TransportOwner).WithMany(o => o.Documents).HasForeignKey(x => x.TransportOwnerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.TransportOwnerId, x.DocumentType }).IsUnique();
+        });
+
+        b.Entity<TransportOwnerVerificationHistory>(e =>
+        {
+            e.ToTable("transport_owner_verification_history");
+            e.HasOne(x => x.TransportOwner).WithMany(o => o.History).HasForeignKey(x => x.TransportOwnerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Admin).WithMany().HasForeignKey(x => x.AdminId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => new { x.TransportOwnerId, x.CreatedAt });
         });
 
         b.Entity<DriverDocument>(e =>

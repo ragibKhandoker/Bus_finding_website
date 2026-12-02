@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { ArrowRight, ArrowUpRight, BadgeCheck, BellRing, BusFront, FileCheck2, Check, CircleAlert, Clock3, ClipboardList, Copy, Gift, Lightbulb, GraduationCap, History, KeyRound, Lock, Inbox, MessageCircle, Siren, Search, ShieldCheck, UserRound, Users } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, BellRing, Building2, BusFront, FileCheck2, Check, CircleAlert, Clock3, ClipboardList, Copy, Gift, Lightbulb, GraduationCap, History, KeyRound, Lock, Inbox, MessageCircle, Siren, Search, ShieldCheck, UserRound, Users } from 'lucide-react'
 import { AdminSupportInbox, PasswordRequestsCard } from './Support'
 import { AdminPromotions } from './AdminPromotions'
 import { AdminComplaints } from './AdminComplaints'
@@ -66,19 +66,43 @@ export function AdminDriverVerificationCard({ navigate, pending }) {
   </section>
 }
 
+// Bus owner applications waiting for a decision, with a link to the Bus Owner Verification page.
+export function AdminBusOwnerVerificationCard({ navigate, pending }) {
+  const waiting = pending > 0
+  return <section className="pf-panel adm-verify" id="admin-bus-owners" aria-labelledby="adm-owners-title">
+    <header className="ad-toolbar">
+      <div><h2 id="adm-owners-title"><Building2 size={18} /> {t('Bus owner verification')} {waiting && <span className="ad-count">{formatNumber(pending)}</span>}</h2>
+        <p>{t('Bus owners and transport companies register with their organisation details, trade licence and the representative’s NID. Approve them before they can use the bus owner area.')}</p></div>
+    </header>
+    <div className={`adm-verify-body${waiting ? ' waiting' : ''}`}>
+      <span className="adm-verify-icon">{waiting ? <Clock3 size={26} /> : <Check size={26} />}</span>
+      <div>
+        <b>{pending == null ? t('Applications from bus owners and transport companies.') : waiting ? t('{count} bus owner applications waiting for review', { count: pending }) : t('No bus owner applications are waiting')}</b>
+        <ul>
+          <li><FileCheck2 size={15} /> {t('View organisation details and documents')}</li>
+          <li><BadgeCheck size={15} /> {t('Approve, or reject with a reason the owner will see')}</li>
+          <li><Lock size={15} /> {t('Documents are private and the NID is always masked')}</li>
+        </ul>
+      </div>
+      <button type="button" className="button button-green" onClick={() => navigate('Bus owner verification')}>{t('Open bus owner verification')} <ArrowRight size={15} /></button>
+    </div>
+  </section>
+}
+
 // The Admin page's sections, in tab order. focus: the section id a profile shortcut asks for.
 export const ADMIN_TABS = [
   { id: 'requests', focus: 'sp-requests-title', icon: KeyRound, label: 'Password requests' },
   { id: 'inbox', focus: 'sp-inbox-title', icon: Inbox, label: 'Support inbox' },
   { id: 'verifications', focus: 'admin-verifications', icon: BadgeCheck, label: 'Verifications' },
   { id: 'drivers', focus: 'admin-drivers', icon: BusFront, label: 'Driver verification' },
+  { id: 'owners', focus: 'admin-bus-owners', icon: Building2, label: 'Bus owner verification' },
   { id: 'users', focus: 'admin-users', icon: Users, label: 'Users' },
   { id: 'complaints', focus: 'admin-complaints', icon: ClipboardList, label: 'Complaint Management' },
   { id: 'suggestions', focus: 'admin-route-suggestions', icon: Lightbulb, label: 'Route & Stop Suggestions' },
   { id: 'offers', focus: 'admin-offers', icon: Gift, label: 'Offers & rewards' },
 ]
 
-export const USER_ROLE_FILTERS = [['all', 'All'], ['commuter', 'Commuters'], ['driver', 'Drivers'], ['admin', 'Admins']]
+export const USER_ROLE_FILTERS = [['all', 'All'], ['commuter', 'Commuters'], ['driver', 'Drivers'], ['bus_owner', 'Bus owners'], ['admin', 'Admins']]
 
 export function AdminPage({ user, token, signedIn, isAdmin, openAuth, notify, navigate }) {
   const [search, setSearch] = useState('')
@@ -129,7 +153,7 @@ export function AdminPage({ user, token, signedIn, isAdmin, openAuth, notify, na
   useEffect(() => {
     if (tab || overview.status === 'loading') return
     if (!stats) { setTab('users'); return }
-    setTab(stats.emergencyMessages ? 'inbox' : stats.pendingPasswordRequests ? 'requests' : stats.unreadMessages ? 'inbox' : stats.pendingVerifications ? 'verifications' : stats.pendingDriverApplications ? 'drivers' : 'users')
+    setTab(stats.emergencyMessages ? 'inbox' : stats.pendingPasswordRequests ? 'requests' : stats.unreadMessages ? 'inbox' : stats.pendingVerifications ? 'verifications' : stats.pendingDriverApplications ? 'drivers' : stats.pendingBusOwnerApplications ? 'owners' : 'users')
   }, [tab, overview.status, stats])
 
   const load = useCallback(async (term) => {
@@ -153,8 +177,8 @@ export function AdminPage({ user, token, signedIn, isAdmin, openAuth, notify, na
   if (!isAdmin) return <div className="page inner-page">{heading}<div className="empty-state panel"><span className="empty-icon"><Lock size={22} /></span><b>{t('Admins only')}</b><span>{t('Your account does not have access to this page.')}</span></div></div>
 
   const number = (value) => stats ? formatNumber(value || 0) : '–'
-  const waiting = stats ? stats.pendingPasswordRequests + stats.unreadMessages + stats.pendingVerifications + (stats.pendingDriverApplications || 0) : 0
-  const counts = { requests: stats?.pendingPasswordRequests, inbox: stats?.unreadMessages, verifications: stats?.pendingVerifications, drivers: stats?.pendingDriverApplications, users: stats?.totalUsers }
+  const waiting = stats ? stats.pendingPasswordRequests + stats.unreadMessages + stats.pendingVerifications + (stats.pendingDriverApplications || 0) + (stats.pendingBusOwnerApplications || 0) : 0
+  const counts = { requests: stats?.pendingPasswordRequests, inbox: stats?.unreadMessages, verifications: stats?.pendingVerifications, drivers: stats?.pendingDriverApplications, owners: stats?.pendingBusOwnerApplications, users: stats?.totalUsers }
   const kpis = [
     { tab: 'users', icon: Users, label: 'Total users', value: number(stats?.totalUsers), note: stats ? t('{count} new this week', { count: stats.newThisWeek }) : '', tone: 'neutral' },
     { tab: 'requests', icon: KeyRound, label: 'Password requests', value: number(stats?.pendingPasswordRequests), note: t('Waiting for a temporary password'), tone: stats?.pendingPasswordRequests ? 'warn' : 'ok' },
@@ -212,6 +236,7 @@ export function AdminPage({ user, token, signedIn, isAdmin, openAuth, notify, na
         {tab === 'inbox' && <AdminSupportInbox token={token} startWith={messageUser} onStarted={() => setMessageUser(null)} />}
         {tab === 'verifications' && <AdminVerificationCard token={token} navigate={navigate} pending={stats?.pendingVerifications} />}
         {tab === 'drivers' && <AdminDriverVerificationCard navigate={navigate} pending={stats?.pendingDriverApplications} />}
+        {tab === 'owners' && <AdminBusOwnerVerificationCard navigate={navigate} pending={stats?.pendingBusOwnerApplications} />}
         {tab === 'complaints' && <AdminComplaints token={token} notify={notify} />}
         {tab === 'suggestions' && <AdminRouteSuggestions token={token} notify={notify} />}
         {tab === 'offers' && <AdminPromotions token={token} notify={notify} />}
@@ -231,7 +256,7 @@ export function AdminPage({ user, token, signedIn, isAdmin, openAuth, notify, na
               <div className="ad-row ad-head" role="row"><span role="columnheader">{t('User')}</span><span role="columnheader">{t('Role')}</span><span role="columnheader">{t('Joined')}</span><span role="columnheader">{t('Last sign-in')}</span><span role="columnheader"><span className="sr-only">{t('Actions')}</span></span></div>
               {shown.map((item) => <div className="ad-row" role="row" key={item.id}>
                 <span className="ad-user" role="cell"><span className={`ad-avatar role-${item.role}`}>{item.role === 'admin' ? <ShieldCheck size={16} /> : item.name?.[0]?.toUpperCase() || 'U'}</span><span><b>{item.name}</b><small>{item.email}</small></span></span>
-                <span role="cell"><span className={`adm-role role-${item.role}`}>{t(item.role)}</span></span>
+                <span role="cell"><span className={`adm-role role-${item.role}`}>{t(String(item.role).replace('_', ' '))}</span></span>
                 <span role="cell" className="ad-meta"><small>{t('Joined')}</small>{shortDate(item.createdAt)}</span>
                 <span role="cell" className="ad-meta"><small>{t('Last sign-in')}</small>{item.lastLoginAt ? shortDate(item.lastLoginAt) : <em className="adm-never">{t('Never')}</em>}</span>
                 <span role="cell" className="ad-action">{item.role === 'admin'

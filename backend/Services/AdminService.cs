@@ -7,7 +7,8 @@ namespace SmartCommute.Server.Services;
 // Counts for the admin dashboard and profile.
 public record AdminOverview(
     int TotalUsers, int Commuters, int Drivers, int Admins, int NewThisWeek,
-    int PendingPasswordRequests, int UnreadMessages, int EmergencyMessages, int PendingVerifications, int PendingDriverApplications = 0);
+    int PendingPasswordRequests, int UnreadMessages, int EmergencyMessages, int PendingVerifications, int PendingDriverApplications = 0,
+    int BusOwners = 0, int PendingBusOwnerApplications = 0);
 
 // Account management for admins: list users and dashboard counts.
 public class AdminService(AppDbContext db, PasswordResetService passwordResets)
@@ -44,6 +45,8 @@ public class AdminService(AppDbContext db, PasswordResetService passwordResets)
             PendingVerifications: await db.Verifications.CountAsync(v => v.Status == VerificationStatus.Hold),
             // F21: driver applications waiting for a decision (pending or under review).
             PendingDriverApplications: await db.DriverProfiles.CountAsync(p =>
-                p.VerificationStatus == DriverVerificationStatus.Pending || p.VerificationStatus == DriverVerificationStatus.UnderReview));
+                p.VerificationStatus == DriverVerificationStatus.Pending || p.VerificationStatus == DriverVerificationStatus.UnderReview),
+            BusOwners: CountOf(UserRoles.BusOwner),
+            PendingBusOwnerApplications: await db.TransportOwners.CountAsync(o => o.VerificationStatus == TransportOwnerStatus.Pending));
     }
 }

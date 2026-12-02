@@ -126,9 +126,9 @@ public class LoginRequest
     [Required(ErrorMessage = "Please enter your password.")]
     public string Password { get; set; } = "";
 
-    // The role the person chose on the sign-in form (commuter, driver or admin). When given, the account must
-    // have exactly that role: a commuter cannot sign in as a driver, a user cannot sign in as admin, and so on.
-    [RegularExpression("^\\s*(?i:commuter|driver|admin)\\s*$", ErrorMessage = "Choose commuter, driver or admin.")]
+    // The role the person chose on the sign-in form (commuter, driver, bus owner or admin). When given, the account
+    // must have exactly that role: a commuter cannot sign in as a driver, a user cannot sign in as admin, and so on.
+    [RegularExpression("^\\s*(?i:commuter|driver|bus_owner|admin)\\s*$", ErrorMessage = "Choose commuter, driver, bus owner or admin.")]
     public string? Role { get; set; }
 }
 

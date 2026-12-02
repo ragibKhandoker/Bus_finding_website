@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, BusFront, Check, ChevronDown, CircleAlert, Eye, EyeOff, Home, KeyRound, Lock, Mail, ShieldCheck, UserRound, Users, X } from 'lucide-react'
+import { ArrowRight, Building2, BusFront, Check, ChevronDown, CircleAlert, Eye, EyeOff, Home, KeyRound, Lock, Mail, ShieldCheck, UserRound, Users, X } from 'lucide-react'
 import { ForgotPasswordPanel, RESET_STORAGE_KEY } from '../pages/Support'
 import { API_BASE, apiRequest as request, isTokenExpired } from '../../models/api'
 import { t } from '../../models/i18n'
@@ -77,11 +77,13 @@ export function SelectMenu({ value, options, onChange, labelledBy, icon: Icon })
 const SIGN_IN_ROLES = [
   { value: 'commuter', label: 'Commuter', icon: Users },
   { value: 'driver', label: 'Driver', icon: BusFront },
+  { value: 'bus_owner', label: 'Bus owner', icon: Building2 },
   { value: 'admin', label: 'Admin', icon: ShieldCheck },
 ]
 const WRONG_ROLE = {
   commuter: 'This is a commuter account. Choose Commuter to sign in.',
   driver: 'This is a driver account. Choose Driver to sign in.',
+  bus_owner: 'This is a bus owner account. Choose Bus owner to sign in.',
   admin: 'This is an admin account. Choose Admin to sign in.',
 }
 
@@ -157,7 +159,7 @@ export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegi
         <span className={`auth-mark${admin ? ' is-admin' : ''}`}>{admin ? <ShieldCheck size={22} /> : <BusFront size={22} />}</span>
         <div>
           <h2 id="auth-title">{signup ? t('Create your commuter account') : userForgot ? t('Reset your password') : admin ? t('Admin sign in') : t('Welcome back')}</h2>
-          <p>{signup ? t('All fields are required.') : userForgot ? t('The admin will send you a temporary password.') : admin ? t('Sign in with an admin account to manage users.') : loginRole === 'driver' ? t('Sign in with your driver account.') : t('Sign in with your commuter account.')}</p>
+          <p>{signup ? t('All fields are required.') : userForgot ? t('The admin will send you a temporary password.') : admin ? t('Sign in with an admin account to manage users.') : loginRole === 'driver' ? t('Sign in with your driver account.') : loginRole === 'bus_owner' ? t('Sign in with your bus owner account.') : t('Sign in with your commuter account.')}</p>
         </div>
       </header>
 
@@ -171,7 +173,7 @@ export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegi
       {!signup && lastAccount && onContinue && (lastAccount.role || 'commuter').toLowerCase() === signInRole && <>
         <button type="button" className="auth-continue" onClick={onContinue}>
           <span className={`avatar${lastAccount.role === 'admin' ? ' is-admin' : ''}`}>{lastAccount.role === 'admin' ? <ShieldCheck size={16} /> : (lastAccount.name?.[0] || 'U').toUpperCase()}</span>
-          <span><b>{t('Continue as {name}', { name: lastAccount.name || lastAccount.email })}</b><small>{lastAccount.email} · {t(lastAccount.role || 'commuter')}</small></span>
+          <span><b>{t('Continue as {name}', { name: lastAccount.name || lastAccount.email })}</b><small>{lastAccount.email} · {t((lastAccount.role || 'commuter').replace('_', ' '))}</small></span>
           <ArrowRight size={16} />
         </button>
         <div className="auth-or"><span>{t('or sign in with another account')}</span></div>

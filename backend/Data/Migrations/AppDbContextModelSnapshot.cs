@@ -4812,6 +4812,265 @@ namespace SmartCommute.Server.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SmartCommute.Server.Models.TransportOwner", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("NidNumberEncrypted")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("nid_number_encrypted");
+
+                    b.Property<string>("NidNumberHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("nid_number_hash");
+
+                    b.Property<string>("NidNumberLast4")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)")
+                        .HasColumnName("nid_number_last4");
+
+                    b.Property<string>("OfficeAddress")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("office_address");
+
+                    b.Property<string>("OrganizationEmail")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("organization_email");
+
+                    b.Property<string>("OrganizationName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("organization_name");
+
+                    b.Property<string>("OrganizationPhone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("organization_phone");
+
+                    b.Property<string>("OrganizationType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("organization_type");
+
+                    b.Property<string>("RegistrationNumber")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("registration_number");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("rejection_reason");
+
+                    b.Property<string>("RepresentativeDesignation")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("representative_designation");
+
+                    b.Property<string>("RepresentativeEmail")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("representative_email");
+
+                    b.Property<string>("RepresentativeName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("representative_name");
+
+                    b.Property<string>("RepresentativePhone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("representative_phone");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<Guid?>("ReviewedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewed_by_id");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<string>("TradeLicenseNumber")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("trade_license_number");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("VerificationStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("verification_status");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_transport_owners");
+
+                    b.HasIndex("NidNumberHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_transport_owners_nid_number_hash");
+
+                    b.HasIndex("RegistrationNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_transport_owners_registration_number")
+                        .HasFilter("registration_number IS NOT NULL");
+
+                    b.HasIndex("TradeLicenseNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_transport_owners_trade_license_number")
+                        .HasFilter("trade_license_number IS NOT NULL");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_transport_owners_user_id");
+
+                    b.HasIndex("VerificationStatus", "SubmittedAt")
+                        .HasDatabaseName("ix_transport_owners_verification_status_submitted_at");
+
+                    b.ToTable("transport_owners", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_transport_owners_status", "verification_status IN ('PENDING', 'APPROVED', 'REJECTED')");
+
+                            t.HasCheckConstraint("ck_transport_owners_type", "organization_type IN ('Individual Bus Owner', 'Transport Company', 'Bus Owners'' Association')");
+                        });
+                });
+
+            modelBuilder.Entity("SmartCommute.Server.Models.TransportOwnerDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("content_type");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("document_type");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint")
+                        .HasColumnName("file_size");
+
+                    b.Property<string>("PrivateStorageKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("private_storage_key");
+
+                    b.Property<Guid>("TransportOwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("transport_owner_id");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_transport_owner_documents");
+
+                    b.HasIndex("TransportOwnerId", "DocumentType")
+                        .IsUnique()
+                        .HasDatabaseName("ix_transport_owner_documents_transport_owner_id_document_type");
+
+                    b.ToTable("transport_owner_documents", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_transport_owner_documents_type", "document_type IN ('trade_license', 'registration_certificate', 'representative_id', 'organization_logo')");
+                        });
+                });
+
+            modelBuilder.Entity("SmartCommute.Server.Models.TransportOwnerVerificationHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AdminId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("admin_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("NewStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("new_status");
+
+                    b.Property<string>("PreviousStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("previous_status");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("TransportOwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("transport_owner_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_transport_owner_verification_history");
+
+                    b.HasIndex("AdminId")
+                        .HasDatabaseName("ix_transport_owner_verification_history_admin_id");
+
+                    b.HasIndex("TransportOwnerId", "CreatedAt")
+                        .HasDatabaseName("ix_transport_owner_verification_history_transport_owner_id_cre");
+
+                    b.ToTable("transport_owner_verification_history", (string)null);
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.TravelPreference", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5212,7 +5471,7 @@ namespace SmartCommute.Server.Data.Migrations
                         {
                             t.HasCheckConstraint("ck_users_friend_code_format", "friend_code ~ '^[A-Z0-9]{5}$'");
 
-                            t.HasCheckConstraint("ck_users_role", "role IN ('commuter', 'driver', 'admin')");
+                            t.HasCheckConstraint("ck_users_role", "role IN ('commuter', 'driver', 'admin', 'bus_owner')");
                         });
                 });
 
@@ -6888,6 +7147,50 @@ namespace SmartCommute.Server.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("SmartCommute.Server.Models.TransportOwner", b =>
+                {
+                    b.HasOne("SmartCommute.Server.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_transport_owners_users_user_id");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SmartCommute.Server.Models.TransportOwnerDocument", b =>
+                {
+                    b.HasOne("SmartCommute.Server.Models.TransportOwner", "TransportOwner")
+                        .WithMany("Documents")
+                        .HasForeignKey("TransportOwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_transport_owner_documents_transport_owners_transport_owner_");
+
+                    b.Navigation("TransportOwner");
+                });
+
+            modelBuilder.Entity("SmartCommute.Server.Models.TransportOwnerVerificationHistory", b =>
+                {
+                    b.HasOne("SmartCommute.Server.Models.User", "Admin")
+                        .WithMany()
+                        .HasForeignKey("AdminId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_transport_owner_verification_history_users_admin_id");
+
+                    b.HasOne("SmartCommute.Server.Models.TransportOwner", "TransportOwner")
+                        .WithMany("History")
+                        .HasForeignKey("TransportOwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_transport_owner_verification_history_transport_owners_trans");
+
+                    b.Navigation("Admin");
+
+                    b.Navigation("TransportOwner");
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.TravelPreference", b =>
                 {
                     b.HasOne("SmartCommute.Server.Models.Bus", "Bus")
@@ -7121,6 +7424,13 @@ namespace SmartCommute.Server.Data.Migrations
             modelBuilder.Entity("SmartCommute.Server.Models.RouteSuggestion", b =>
                 {
                     b.Navigation("Stops");
+                });
+
+            modelBuilder.Entity("SmartCommute.Server.Models.TransportOwner", b =>
+                {
+                    b.Navigation("Documents");
+
+                    b.Navigation("History");
                 });
 
             modelBuilder.Entity("SmartCommute.Server.Models.User", b =>

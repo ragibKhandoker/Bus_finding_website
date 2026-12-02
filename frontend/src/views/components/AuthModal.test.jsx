@@ -35,16 +35,26 @@ const signIn = async (user, tab, email = 'a@test.local') => {
 }
 
 describe('sign in by role', () => {
-  it('offers Commuter, Driver and Admin, and sends the chosen role', async () => {
+  it('offers Commuter, Driver, Bus owner and Admin, and sends the chosen role', async () => {
     const user = userEvent.setup()
     const onSuccess = vi.fn()
     routes['POST /auth/login'] = ({ body }) => reply(200, { success: true, token: 'tok', user: { _id: 'u1', name: 'Dina', role: body.role } })
     render(<Harness onSuccess={onSuccess} />)
-    expect(screen.getAllByRole('tab').map((tab) => tab.textContent.trim())).toEqual(['Commuter', 'Driver', 'Admin'])
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent.trim())).toEqual(['Commuter', 'Driver', 'Bus owner', 'Admin'])
 
     await signIn(user, 'Driver')
     expect(calls.find((c) => c.path === '/auth/login').body).toEqual({ email: 'a@test.local', password: 'secret123', role: 'driver' })
     expect(onSuccess).toHaveBeenCalled()
+  })
+
+  it('signs a bus owner in through the Bus owner tab', async () => {
+    const user = userEvent.setup()
+    const onSuccess = vi.fn()
+    routes['POST /auth/login'] = ({ body }) => reply(200, { success: true, token: 'tok', user: { _id: 'u2', name: 'Rahim', role: body.role } })
+    render(<Harness onSuccess={onSuccess} />)
+    await signIn(user, 'Bus owner')
+    expect(calls.find((c) => c.path === '/auth/login').body.role).toBe('bus_owner')
+    expect(onSuccess).toHaveBeenCalledWith(expect.objectContaining({ role: 'bus_owner' }), 'tok', expect.anything())
   })
 
   it('shows the server refusing an account on the wrong role button', async () => {

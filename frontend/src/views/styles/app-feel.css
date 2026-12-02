@@ -155,6 +155,13 @@
 /* Sign-in role tabs: the icon never shrinks (on phones "Commuter" took its room and squeezed it to 0px), and on narrow
    phones the label steps down a little so icon and label both fit. */
 .modal-backdrop .auth-modal .auth-tabs button svg{flex:none}
+/* Four roles (Commuter, Driver, Bus owner, Admin): one row of four, or two rows of two on phones so each label stays
+   whole. */
+.modal-backdrop .auth-modal .auth-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.modal-backdrop .auth-modal .auth-tabs button{white-space:nowrap}
+@media(max-width:520px){
+  .modal-backdrop .auth-modal .auth-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:420px){
   .modal-backdrop .auth-modal .auth-tabs{gap:3px}
   .modal-backdrop .auth-modal .auth-tabs button{gap:5px;padding:0 4px;font-size:13.5px;min-width:0}
