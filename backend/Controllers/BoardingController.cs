@@ -39,12 +39,30 @@ public class BoardingController(BoardingService boarding, BoardingInsightsServic
         return Created201(new { success = true, sessionId = view.Id, message = result.Message, data = view });
     }
 
-    /// <summary>The caller's open wait, or null.</summary>
+    /// <summary>The caller's open wait, or null, with the next live bus's arrival when a driver shares GPS.</summary>
+    /// <remarks>The page polls this while waiting; eta is null when no bus of the route heading that way is sharing its position.</remarks>
     [HttpGet("sessions/current")]
-    public async Task<IActionResult> Current()
+    public async Task<IActionResult> Current(CancellationToken ct)
     {
         var session = await boarding.CurrentAsync(CurrentUserId, Now);
-        return Ok(new { success = true, data = session is null ? null : await ViewAsync(session) });
+        if (session is null)
+        {
+            return Ok(new { success = true, data = (object?)null, eta = (object?)null });
+        }
+        var eta = await insights.LiveEtaAsync(session.BusId, session.BusStopId, session.Direction, Now, ct);
+        return Ok(new { success = true, data = await ViewAsync(session), eta });
+    }
+
+    /// <summary>Turn the "your bus is almost here" alert on or off for an open wait.</summary>
+    /// <remarks>Body: { "notifyOnApproach": false }.</remarks>
+    [EnableRateLimiting("boarding")]
+    [HttpPost("sessions/{id:guid}/notify")]
+    public async Task<IActionResult> SetNotify(Guid id, BoardingNotifyRequest request)
+    {
+        var result = await boarding.SetNotifyAsync(CurrentUserId, id, request.NotifyOnApproach!.Value);
+        return result.Succeeded
+            ? Ok(new { success = true, message = result.Message, data = await ViewAsync(result.Value!) })
+            : Error(result.StatusCode, result.Message);
     }
 
     /// <summary>The caller's recent waits with what they reported.</summary>

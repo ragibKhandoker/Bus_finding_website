@@ -22,6 +22,12 @@ public class StartBoardingSessionRequest
     public bool? NotifyOnApproach { get; set; }
 }
 
+public class BoardingNotifyRequest
+{
+    [Required(ErrorMessage = "Say whether to send bus alerts.")]
+    public bool? NotifyOnApproach { get; set; }
+}
+
 public class SubmitBoardingReportRequest
 {
     [Required(ErrorMessage = "The boarding session is missing.")]

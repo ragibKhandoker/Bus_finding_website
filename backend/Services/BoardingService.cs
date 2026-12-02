@@ -10,8 +10,13 @@ namespace SmartCommute.Server.Services;
 // F20: boarding sessions and reports for one commuter. The commuter is always the user in the token, so nobody can
 // start, end or report another person's wait. Statistics are never written here: reports are saved, and the
 // statistics job turns them into aggregates (so a request can never change aggregates directly).
-public class BoardingService(AppDbContext db, BusRouteCache routes, IOptions<BoardingOptions> options)
+public class BoardingService(AppDbContext db, BusRouteCache routes, NotificationService notifications, IOptions<BoardingOptions> options)
 {
+    // A live bus further past the stop than this (along the route) has passed it.
+    private const double PassedKm = 0.15;
+
+    // Used for an arrival time when the bus is not moving fast enough to judge its speed.
+    private const double TypicalBusSpeedKmh = 18;
     private BoardingOptions Options => options.Value;
 
     public BoardingSessionView View(BoardingSession s, BusViewModel? route, DateTime now) => BoardingSessionView.From(s, route, now, Options.ReportGraceMinutes);
@@ -170,6 +175,113 @@ public class BoardingService(AppDbContext db, BusRouteCache routes, IOptions<Boa
             return ServiceResult<BoardingSession>.Conflict("This wait has already ended.");
         }
         return ServiceResult<BoardingSession>.Ok(session, "Wait cancelled.");
+    }
+
+    // Turns the "your bus is almost here" alert on or off for one of the caller's open waits.
+    public async Task<ServiceResult<BoardingSession>> SetNotifyAsync(Guid userId, Guid sessionId, bool notify, DateTime? nowUtc = null)
+    {
+        var now = nowUtc ?? DateTime.UtcNow;
+        var session = await db.BoardingSessions.FirstOrDefaultAsync(s => s.Id == sessionId && s.UserId == userId);
+        if (session is null)
+        {
+            return ServiceResult<BoardingSession>.NotFound("Boarding session not found.");
+        }
+        if (session.Status != BoardingSessionStatus.Waiting)
+        {
+            return ServiceResult<BoardingSession>.Conflict("This wait has already ended.");
+        }
+        session.NotifyOnApproach = notify;
+        session.UpdatedAt = now;
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return ServiceResult<BoardingSession>.Conflict("This wait has just changed. Please try again.");
+        }
+        return ServiceResult<BoardingSession>.Ok(session, notify ? "We'll tell you when your bus is close." : "Bus alerts are off for this wait.");
+    }
+
+    // ---- "Your bus is almost here" ----
+
+    // Whether a bus this far (km along the route, negative once past) and this many minutes away is close enough to
+    // alert. Null distance means the bus could not be placed on the route: no alert, since closeness is unknown.
+    public static bool IsApproaching(double? kmToStop, int? etaMinutes, BoardingOptions o)
+    {
+        if (kmToStop is not { } km || km < -PassedKm)
+        {
+            return false;
+        }
+        return km * 1000 <= o.ApproachMeters || etaMinutes is { } eta && eta <= o.ApproachMinutes;
+    }
+
+    // Called when a driver's phone sends a new position: every commuter waiting for that route, in that direction,
+    // with alerts on and not yet alerted, is told once when the bus is close to their stop. Only real GPS from a trip
+    // in progress counts; without it nobody is told a bus is near. Returns how many commuters were alerted.
+    public async Task<int> NotifyApproachingForDriverAsync(Guid driverId, DateTime? nowUtc = null)
+    {
+        var now = nowUtc ?? DateTime.UtcNow;
+        var fix = await db.LiveLocations.AsNoTracking()
+            .Where(l => l.DriverId == driverId && l.IsSharing && l.Latitude != null && l.Longitude != null && l.Trip!.Status == DriverTripStatus.InProgress)
+            .OrderByDescending(l => l.LastUpdatedAt)
+            .Select(l => new { l.BusId, l.Trip!.Direction, Lat = l.Latitude!.Value, Lng = l.Longitude!.Value, l.Speed })
+            .FirstOrDefaultAsync();
+        if (fix is null)
+        {
+            return 0;
+        }
+        var waiting = await db.BoardingSessions.AsNoTracking()
+            .Where(s => s.BusId == fix.BusId && s.Direction == fix.Direction && s.Status == BoardingSessionStatus.Waiting
+                && s.NotifyOnApproach && s.ApproachNotifiedAt == null && s.ExpiresAt > now)
+            .Select(s => new { s.Id, s.UserId, s.BusStopId })
+            .ToListAsync();
+        if (waiting.Count == 0)
+        {
+            return 0;
+        }
+        var route = await routes.ByIdAsync(fix.BusId);
+        if (route is null)
+        {
+            return 0;
+        }
+        var stops = BookingRouteMatcher.Ordered(route);
+        var label = route.RouteNumber is { Length: > 0 } number ? $"{route.BusName} ({number})" : route.BusName;
+        var alerted = 0;
+        foreach (var w in waiting)
+        {
+            var index = stops.FindIndex(s => s.Id == w.BusStopId.ToString());
+            if (index < 0)
+            {
+                continue;
+            }
+            var km = BookingRouteMatcher.KmToPickup(stops, fix.Direction, index, fix.Lat, fix.Lng);
+            var distance = km is { } k ? Math.Max(0, k) : (double?)null;
+            var eta = BookingRouteMatcher.EtaMinutes(distance, fix.Speed, TypicalBusSpeedKmh);
+            if (!IsApproaching(km, eta, Options))
+            {
+                continue;
+            }
+            // Claimed in one statement, so two position updates arriving together cannot both alert.
+            var claimed = await db.BoardingSessions
+                .Where(s => s.Id == w.Id && s.ApproachNotifiedAt == null && s.Status == BoardingSessionStatus.Waiting && s.NotifyOnApproach)
+                .ExecuteUpdateAsync(x => x.SetProperty(s => s.ApproachNotifiedAt, now));
+            if (claimed == 0)
+            {
+                continue;
+            }
+            var meters = Math.Max(50, (int)Math.Round(distance!.Value * 1000 / 50) * 50);
+            notifications.Notify(w.UserId, "Your bus is almost here",
+                $"A {label} bus is about {meters} m from {stops[index].Name}" + (eta is { } m ? $" (about {Math.Max(1, m)} min)." : ".")
+                + " Get ready, then tell us whether you got on.",
+                NotificationTypes.Info, "/boarding-assistant", NotificationCategories.Boarding, relatedId: w.Id);
+            alerted++;
+        }
+        if (alerted > 0)
+        {
+            await db.SaveChangesAsync();
+        }
+        return alerted;
     }
 
     private Task<int> ExpireAsync(Guid sessionId, DateTime now) => db.BoardingSessions

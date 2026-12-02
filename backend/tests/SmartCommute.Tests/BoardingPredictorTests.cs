@@ -311,6 +311,27 @@ public class BoardingPredictorTests
         Assert.Equal(expected, BoardingService.NormalizeReason(input));
     }
 
+    // ---- "Your bus is almost here" ----
+
+    [Theory]
+    [InlineData(0.5, 6, true)]     // within 800 m
+    [InlineData(0.8, 10, true)]    // exactly 800 m
+    [InlineData(2.0, 3, true)]     // far, but 3 minutes away (fast road)
+    [InlineData(2.0, 8, false)]    // far and 8 minutes away
+    [InlineData(0.0, 0, true)]     // at the stop
+    [InlineData(-0.1, null, true)] // just reaching it
+    [InlineData(-0.5, null, false)] // already passed
+    public void The_approach_alert_uses_distance_or_time(double km, int? eta, bool alert)
+    {
+        Assert.Equal(alert, BoardingService.IsApproaching(km, eta, new BoardingOptions { ApproachMeters = 800, ApproachMinutes = 4 }));
+    }
+
+    [Fact]
+    public void No_alert_when_the_bus_cannot_be_placed_on_the_route()
+    {
+        Assert.False(BoardingService.IsApproaching(null, 1, new BoardingOptions()));
+    }
+
     [Fact]
     public void Difficulty_levels_follow_the_success_rate()
     {

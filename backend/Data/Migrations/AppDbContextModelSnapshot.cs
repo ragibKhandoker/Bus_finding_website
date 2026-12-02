@@ -3209,7 +3209,7 @@ namespace SmartCommute.Server.Data.Migrations
 
                     b.ToTable("notifications", null, t =>
                         {
-                            t.HasCheckConstraint("ck_notifications_category", "category IN ('general', 'account', 'friend', 'ride', 'reward', 'sos', 'bus-favourite', 'bus-fare', 'bus-availability', 'bus-reminder', 'bus-route', 'booking')");
+                            t.HasCheckConstraint("ck_notifications_category", "category IN ('general', 'account', 'friend', 'ride', 'reward', 'sos', 'bus-favourite', 'bus-fare', 'bus-availability', 'bus-reminder', 'bus-route', 'booking', 'boarding')");
                         });
                 });
 

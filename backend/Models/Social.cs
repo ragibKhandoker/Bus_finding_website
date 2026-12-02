@@ -29,9 +29,11 @@ public static class NotificationCategories
     public const string BusRoute = "bus-route";
     // On-demand bus pickup bookings: accepted, rejected, bus approaching, boarded, paid, completed.
     public const string Booking = "booking";
+    // F20 Missed Boarding Assistant: "your bus is almost here" for a commuter waiting at a stop.
+    public const string Boarding = "boarding";
     public static readonly string[] Bus = [BusFavourite, BusFare, BusAvailability, BusReminder, BusRoute];
 
-    public static readonly string[] All = [General, Account, Friend, Ride, Reward, Sos, Booking, .. Bus];
+    public static readonly string[] All = [General, Account, Friend, Ride, Reward, Sos, Booking, Boarding, .. Bus];
 }
 
 public class Notification

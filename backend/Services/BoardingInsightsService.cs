@@ -171,6 +171,18 @@ public class BoardingInsightsService(AppDbContext db, BusRouteCache routes, Live
         return best;
     }
 
+    // The arrival of the next live bus of this route at this stop, or null when no bus heading that way shares GPS.
+    public async Task<LiveEtaView?> LiveEtaAsync(Guid busId, Guid stopId, string direction, DateTime nowUtc, CancellationToken ct = default)
+    {
+        var route = await routes.ByIdAsync(busId, ct);
+        if (route is null)
+        {
+            return null;
+        }
+        var index = BookingRouteMatcher.Ordered(route).FindIndex(s => s.Id == stopId.ToString());
+        return await NextLiveAsync(route, index, direction, nowUtc);
+    }
+
     // ---- Suggestions ----
 
     // Ranking score: the probability, less a little for every minute of waiting or walking. Suggestions without a

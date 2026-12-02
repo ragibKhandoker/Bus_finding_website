@@ -430,7 +430,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(x => new { x.UserId, x.IsRead, x.CreatedAt });
             e.HasIndex(x => new { x.UserId, x.CreatedAt });
             e.ToTable(t => t.HasCheckConstraint("ck_notifications_category",
-                "category IN ('general', 'account', 'friend', 'ride', 'reward', 'sos', 'bus-favourite', 'bus-fare', 'bus-availability', 'bus-reminder', 'bus-route', 'booking')"));
+                "category IN ('general', 'account', 'friend', 'ride', 'reward', 'sos', 'bus-favourite', 'bus-fare', 'bus-availability', 'bus-reminder', 'bus-route', 'booking', 'boarding')"));
         });
 
         b.Entity<Chat>(e =>

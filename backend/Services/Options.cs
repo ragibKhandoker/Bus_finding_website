@@ -55,6 +55,13 @@ public class BoardingOptions
     // A second report by the same user for the same bus and stop within this many minutes is not counted.
     public int RepeatReportMinutes { get; set; } = 30;
 
+    // ---- "Your bus is almost here" ----
+
+    // A waiting commuter is told once when a bus of their route, heading their way and sharing live GPS, comes within
+    // this distance of their stop along the route, or is expected there within this many minutes.
+    public int ApproachMeters { get; set; } = 800;
+    public int ApproachMinutes { get; set; } = 4;
+
     // ---- Suggestions ----
 
     // Another route's stop within this distance of the waiting stop counts as the same place.

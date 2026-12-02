@@ -13,7 +13,7 @@ namespace SmartCommute.Server.Controllers;
 // served from a short shared cache, so many commuters watching the same bus cost one database read every few
 // seconds.
 [Route("api/live-location")]
-public class LiveLocationController(LiveLocationService live, BusBookingService bookings, ILogger<LiveLocationController> logger) : ApiControllerBase
+public class LiveLocationController(LiveLocationService live, BusBookingService bookings, BoardingService boarding, ILogger<LiveLocationController> logger) : ApiControllerBase
 {
     private static DateTime Now => DateTime.UtcNow;
 
@@ -53,6 +53,9 @@ public class LiveLocationController(LiveLocationService live, BusBookingService 
             // never breaks location sharing.
             try { await bookings.NotifyApproachingForDriverAsync(CurrentUserId); }
             catch (Exception e) { logger.LogWarning(e, "Could not check approaching pickups for driver {Driver}", CurrentUserId); }
+            // F20: commuters waiting at a stop for this route (Missed Boarding Assistant) are told the same way.
+            try { await boarding.NotifyApproachingForDriverAsync(CurrentUserId); }
+            catch (Exception e) { logger.LogWarning(e, "Could not check waiting commuters for driver {Driver}", CurrentUserId); }
         }
         return Ok(new { success = true, message = result.Message, throttled, lastUpdatedAt = row.LastUpdatedAt, freshness = RouteProgress.Freshness(row.LastUpdatedAt, Now, live.Settings) });
     }
