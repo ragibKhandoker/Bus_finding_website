@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { Radio, ArrowRight, BadgeCheck, Bell, BusFront, ChevronDown, CircleHelp, ClipboardList, CreditCard, Gift, Heart, Lightbulb, House, Languages, LayoutDashboard, LayoutGrid, Map as MapIcon, MessageCircle, Menu, PackageSearch, Route, Search, ShieldCheck, Ticket, UserPlus, Users, Wallet, X, Flame } from 'lucide-react'
+import { Radio, Hourglass, ArrowRight, BadgeCheck, Bell, BusFront, ChevronDown, CircleHelp, ClipboardList, CreditCard, Gift, Heart, Lightbulb, House, Languages, LayoutDashboard, LayoutGrid, Map as MapIcon, MessageCircle, Menu, PackageSearch, Route, Search, ShieldCheck, Ticket, UserPlus, Users, Wallet, X, Flame } from 'lucide-react'
 import { useUnreadCount } from '../controllers/useUnreadCount'
 import { ADMIN_FOCUS_EVENT, useAdminAlerts } from '../controllers/useAdminAlerts'
 import { AdminAlert } from './components/AdminAlert'
@@ -53,6 +53,7 @@ const AdminBookingsPage = lazyPage(() => import('./pages/AdminBookings'), 'Admin
 const DriverBookingsPage = lazyPage(() => import('./pages/driver/DriverBookingsPage'), 'DriverBookingsPage')
 const DemandHeatmapPage = lazyPage(() => import('./pages/DemandHeatmap'), 'DemandHeatmapPage')
 const DriverDemandPage = lazyPage(() => import('./pages/driver/DriverDemandPage'), 'DriverDemandPage')
+const BoardingAssistantPage = lazyPage(() => import('./pages/BoardingAssistant'), 'BoardingAssistantPage')
 const BusDetailPage = lazyPage(() => import('./pages/BusRoutesPage'), 'BusDetailPage')
 const BusRoutesPage = lazyPage(() => import('./pages/BusRoutesPage'), 'BusRoutesPage')
 const BusPage = lazyPage(() => import('./pages/BusPage'), 'BusPage')
@@ -105,14 +106,14 @@ const NAV_ITEMS = [['Home', House], ['Find a bus', Search], ['Bus routes', Route
 
 // The phone bottom tab bar: three groups, each opening its main page and lit while any of its pages is open.
 const APP_TABS = [
-  { label: 'Commute', icon: BusFront, target: 'Find a bus', pages: ['Book a bus', 'Demand heatmap', 'Find a bus', 'Bus routes', 'Bus details', 'Live tracking', 'Crowd reports', 'My crowd reports', 'Ride share', 'Ride details', 'My rides', 'Map', 'Favourites', 'Travel preferences', 'My trips'] },
+  { label: 'Commute', icon: BusFront, target: 'Find a bus', pages: ['Book a bus', 'Demand heatmap', 'Boarding assistant','Find a bus', 'Bus routes', 'Bus details', 'Live tracking', 'Crowd reports', 'My crowd reports', 'Ride share', 'Ride details', 'My rides', 'Map', 'Favourites', 'Travel preferences', 'My trips'] },
   { label: 'Payments', icon: Wallet, target: 'Wallet', pages: ['Wallet', 'GPay', 'Offers'] },
   { label: 'Community', icon: Users, target: 'Complaints', pages: ['Complaints', 'Route suggestions', 'Lost & found', 'Friends', 'Messages', 'Notifications', 'Verification'] },
 ]
 
 // The More menu, in sections. Driver and admin sections appear only for those accounts.
 const MORE_SECTIONS = (isDriver, isAdmin) => [
-  ['Commute', [['Book a bus', 'Book a bus pickup', BusFront], ['Demand heatmap', 'Bus demand heatmap', Flame], ['Live tracking', 'Live bus tracking', Radio], ['Crowd reports', 'Bus crowd & seats', Users], ['Map', 'Map & fare calculator', MapIcon], ['Favourites', 'Favourite buses', Heart], ['Travel preferences', 'Travel preferences', Route]]],
+  ['Commute', [['Book a bus', 'Book a bus pickup', BusFront], ['Boarding assistant', 'Boarding assistant', Hourglass], ['Demand heatmap', 'Bus demand heatmap', Flame], ['Live tracking', 'Live bus tracking', Radio], ['Crowd reports', 'Bus crowd & seats', Users], ['Map', 'Map & fare calculator', MapIcon], ['Favourites', 'Favourite buses', Heart], ['Travel preferences', 'Travel preferences', Route]]],
   ['People', [['Friends', 'Friends', UserPlus], ['Messages', 'Messages', MessageCircle], ['Notifications', 'Notifications', Bell]]],
   ['Payments & rewards', [['Wallet', 'My wallet', Wallet], ['GPay', 'GPay & recharge', CreditCard], ['Offers', 'Offers & rewards', Gift]]],
   ['Help', [['Lost & found', 'Lost & found', PackageSearch], ['Complaints', 'Complaint & Feedback', ClipboardList], ['Route suggestions', 'Suggest a route or stop', Lightbulb], ['Verification', 'Account verification', BadgeCheck], ['Support', 'Contact admin', CircleHelp]]],
@@ -424,6 +425,7 @@ export function App() {
         })()}
         {page === 'Live tracking' && <LiveBusTrackingPage token={token} signedIn={signedIn} openAuth={() => setAuthMode('login')} />}
         {page === 'Demand heatmap' && <DemandHeatmapPage token={token} signedIn={signedIn} openAuth={() => setAuthMode('login')} />}
+        {page === 'Boarding assistant' && <BoardingAssistantPage token={token} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} />}
         {page === 'Book a bus' && <BookBusPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} />}
         {page === 'Admin bookings' && <AdminBookingsPage token={token} signedIn={signedIn} isAdmin={isAdmin} openAuth={() => setAuthMode('admin')} navigate={navigate} />}
         {page === 'Driver operations' && <AdminDriverOperationsPage token={token} signedIn={signedIn} isAdmin={isAdmin} openAuth={() => setAuthMode('admin')} navigate={navigate} notify={notify} />}
@@ -443,7 +445,7 @@ export function App() {
           </div>
           {/* On phones each group folds open like an app's settings list; on wider screens all groups are shown. */}
           {[
-            ['Commute', [['Book a bus', 'Book a bus pickup', BusFront], ['Demand heatmap', 'Bus demand heatmap', Flame], ['Find a bus', 'Find a bus', Search], ['Live tracking', 'Live bus tracking', Radio], ['Crowd reports', 'Bus crowd & seats', Users], ['Ride share', 'Ride share', Users], ['Map', 'Map & fare calculator', MapIcon], ['Favourites', 'Favourite buses', Heart], ['Travel preferences', 'Travel preferences', Route], ['My trips', 'My trips', Ticket]]],
+            ['Commute', [['Book a bus', 'Book a bus pickup', BusFront], ['Boarding assistant', 'Boarding assistant', Hourglass], ['Demand heatmap', 'Bus demand heatmap', Flame], ['Find a bus', 'Find a bus', Search], ['Live tracking', 'Live bus tracking', Radio], ['Crowd reports', 'Bus crowd & seats', Users], ['Ride share', 'Ride share', Users], ['Map', 'Map & fare calculator', MapIcon], ['Favourites', 'Favourite buses', Heart], ['Travel preferences', 'Travel preferences', Route], ['My trips', 'My trips', Ticket]]],
             ['Payments', [['Wallet', 'Travel wallet', Wallet], ['GPay', 'GPay & recharge', CreditCard], ['Offers', 'Offers & rewards', Gift]]],
             ['Community', [['Complaints', 'Complaint & Feedback', ClipboardList], ['Route suggestions', 'Suggest a route or stop', Lightbulb], ['Lost & found', 'Lost & found', PackageSearch], ['Friends', 'Friends', UserPlus], ['Messages', 'Messages', MessageCircle], ['Notifications', 'Notifications', Bell], ['Verification', 'Account verification', BadgeCheck]]],
           ].map(([heading, links]) => {

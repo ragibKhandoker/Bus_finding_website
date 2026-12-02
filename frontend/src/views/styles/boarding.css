@@ -1,0 +1,200 @@
+/* ---- Missed Boarding Assistant (BoardingAssistant.jsx; mb- classes) ----
+   One column, phone first: choose a bus and stop, then wait (arrival line, chance card, two big buttons), then a
+   reason sheet and suggestions. Colours come from theme tokens; a chance's colour always comes with its number and
+   words. Cards carry a border and shadow so they stand clearly apart from the page background. */
+.mb-page{max-width:720px}
+.mb-flow{display:grid;gap:14px;min-width:0}
+
+.mb-hero{position:relative;margin:4px 0 16px;padding:22px 22px 20px;border-radius:22px;overflow:hidden;color:#fff;
+  background:radial-gradient(110% 140% at 100% 0%,#2f6fde 0%,transparent 48%),linear-gradient(135deg,#0f5a40 0%,#14744f 60%,#1a8a5f 100%);box-shadow:0 18px 40px -24px rgba(10,60,40,.7)}
+html:is([data-theme="dark"],[data-theme="night"]) .mb-hero{background:radial-gradient(110% 140% at 100% 0%,#1d4a99 0%,transparent 48%),linear-gradient(135deg,#0b3d2d 0%,#0f553d 60%,#136447 100%)}
+.mb-eyebrow{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);font-size:11px;font-weight:800;letter-spacing:1.1px}
+.mb-hero h1{margin:10px 0 6px;font:800 30px/1.1 var(--font-head);letter-spacing:-.8px;color:#fff}
+.mb-hero p{margin:0;max-width:560px;font-size:15px;line-height:1.55;color:rgba(255,255,255,.92)}
+
+.mb-card{display:grid;gap:14px;align-content:start;padding:18px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:20px;
+  background:var(--surface);color:var(--ink);box-shadow:0 14px 30px -22px rgba(10,40,28,.55);min-width:0}
+.mb-card-title{display:flex;align-items:center;gap:9px;margin:0;font:800 18px/1.25 var(--font-head);color:var(--ink)}
+.mb-step{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;font:800 13px var(--font-body,inherit)}
+.mb-muted{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.mb-fine{display:flex;align-items:flex-start;gap:6px;margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.mb-fine svg{flex:none;margin-top:2px}
+.mb-spin{animation:mb-spin .9s linear infinite}
+@keyframes mb-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.mb-spin,.mb-skeleton i{animation:none}}
+
+.mb-error{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;margin:0;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,#c2412d 11%,var(--surface));color:#a83a2a;font-size:13.5px;font-weight:600;line-height:1.45}
+html:is([data-theme="dark"],[data-theme="night"]) .mb-error{color:#ffb4a6}
+.mb-error svg{flex:none;margin-top:1px}
+.mb-error span{flex:1 1 180px}
+.mb-error button{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
+
+/* Loading skeleton */
+.mb-skeleton{display:grid;gap:10px}
+.mb-skeleton i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 8%,transparent) 0%,color-mix(in srgb,var(--ink) 15%,transparent) 50%,color-mix(in srgb,var(--ink) 8%,transparent) 100%);background-size:200% 100%;animation:mb-shimmer 1.3s ease-in-out infinite}
+.mb-skeleton i:first-child{height:22px;width:55%}
+.mb-skeleton i:last-child{width:75%}
+@keyframes mb-shimmer{to{background-position:-200% 0}}
+
+/* Step 1: choose */
+.mb-fields{display:grid;gap:12px}
+/* The shared bus-name search (BusNameSearch) is styled by its home page's form; here it gets the same box as the selects. */
+.mb-fields .bns,.mb-fields .bns:focus-within{display:grid;gap:6px;margin:0;padding:0;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none;outline:0}
+.mb-fields .bns>label small{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.mb-fields .bns>span{display:flex;align-items:center;gap:9px;height:46px;padding:0 12px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:12px;background:var(--surface);color:var(--muted)}
+.mb-fields .bns>span:focus-within{border-color:var(--green);box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 25%,transparent)}
+.mb-fields .bns>span svg{flex:none}
+.mb-fields .bns input{display:block;flex:1;min-width:0;width:auto;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600}
+.mb-fields .bns input::placeholder{color:var(--muted);font-weight:500}
+.mb-field{display:grid;gap:6px;margin:0;padding:0;border:0;min-width:0}
+.mb-field>span,.mb-field legend{padding:0;font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.mb-field select{width:100%;height:46px;padding:0 12px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600}
+.mb-field select:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.mb-direction div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.mb-direction label{position:relative;display:flex;align-items:center;gap:7px;min-height:46px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:12px;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer}
+.mb-direction label svg{flex:none;color:var(--green)}
+.mb-direction label.is-on{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,var(--surface));box-shadow:inset 0 0 0 1px var(--green)}
+.mb-direction input{position:absolute;opacity:0;pointer-events:none}
+.mb-direction label:has(input:focus-visible){outline:2px solid var(--green);outline-offset:2px}
+
+.mb-switch{position:relative;display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,var(--surface));border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);cursor:pointer}
+.mb-switch input{position:absolute;opacity:0;pointer-events:none}
+.mb-switch-ui{position:relative;flex:none;width:42px;height:24px;margin-top:1px;border-radius:999px;background:color-mix(in srgb,var(--ink) 25%,transparent);transition:background .15s}
+.mb-switch-ui::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.mb-switch input:checked+.mb-switch-ui{background:var(--green)}
+.mb-switch input:checked+.mb-switch-ui::after{transform:translateX(18px)}
+.mb-switch input:focus-visible+.mb-switch-ui{outline:2px solid var(--green);outline-offset:2px}
+.mb-switch b{display:block;font-size:14px}
+.mb-switch small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+
+.mb-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 18px;border:0;border-radius:14px;background:var(--green);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 10px 22px -14px rgba(10,80,50,.9)}
+.mb-primary:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.mb-primary:not(:disabled):hover{filter:brightness(1.06)}
+.mb-secondary{flex:none;align-self:center;min-height:40px;padding:0 14px;border:1px solid var(--green);border-radius:11px;background:transparent;color:var(--green);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.mb-secondary:hover{background:color-mix(in srgb,var(--green) 10%,transparent)}
+.mb-link{display:inline-flex;align-items:center;justify-self:center;gap:6px;padding:8px 10px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mb-icon{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:10px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);cursor:pointer}
+
+/* Chance card */
+.mb-chance{--tone:var(--muted);display:grid;gap:8px;padding:16px 18px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-left:5px solid var(--tone);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 14px 30px -22px rgba(10,40,28,.55)}
+.mb-chance.is-good{--tone:#1d8a57}
+.mb-chance.is-fair{--tone:#c27a12}
+.mb-chance.is-poor{--tone:#c2412d}
+.mb-chance.is-compact{padding:12px 14px;box-shadow:none;background:color-mix(in srgb,var(--ink) 3%,var(--surface))}
+.mb-chance-label{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.mb-chance-main{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.mb-chance-value{font:800 44px/1 var(--font-head);letter-spacing:-1.5px;color:var(--tone)}
+.mb-chance.is-compact .mb-chance-value{font-size:32px}
+.mb-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:800;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.mb-badge.is-high{background:color-mix(in srgb,#1d8a57 15%,transparent);color:#156b43}
+.mb-badge.is-medium{background:color-mix(in srgb,#c27a12 16%,transparent);color:#8a560c}
+html:is([data-theme="dark"],[data-theme="night"]) .mb-badge.is-high{color:#8ee0b5}
+html:is([data-theme="dark"],[data-theme="night"]) .mb-badge.is-medium{color:#f5c77a}
+.mb-meter{height:8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.mb-meter i{display:block;height:100%;border-radius:inherit;background:var(--tone)}
+.mb-chance-meta{margin:0;font-size:13.5px;font-weight:600;color:var(--ink)}
+.mb-chance-basis{display:flex;align-items:flex-start;gap:6px;margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.mb-chance-basis svg{flex:none;margin-top:2px}
+.mb-lowdata{display:flex;align-items:flex-start;gap:11px}
+.mb-lowdata svg{flex:none;color:var(--muted);margin-top:1px}
+.mb-lowdata b{display:block;font-size:15px;line-height:1.35}
+.mb-lowdata p{margin:3px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
+
+/* Step 2: waiting */
+.mb-wait-head{display:flex;align-items:flex-start;gap:12px}
+.mb-wait-icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.mb-wait-head small{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.mb-wait-head h2{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 0 4px;font:800 21px/1.2 var(--font-head);color:var(--ink)}
+.mb-wait-head h2 em,.mb-option-main b em{font-style:normal;padding:2px 8px;border-radius:7px;background:color-mix(in srgb,var(--ink) 8%,transparent);font:700 12px var(--font-body,inherit)}
+.mb-wait-head p{margin:0;font-size:14px;font-weight:600;line-height:1.45;color:var(--ink)}
+.mb-wait-head p svg{display:inline-block;vertical-align:-2px;margin-right:3px;color:var(--green)}
+.mb-eta{display:flex;align-items:flex-start;gap:10px;margin:0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.mb-eta svg{flex:none;margin-top:2px;color:var(--muted)}
+.mb-eta.is-live{background:color-mix(in srgb,#2f6fde 10%,var(--surface));border-color:color-mix(in srgb,#2f6fde 30%,transparent)}
+.mb-eta.is-live svg{color:#2f6fde}
+.mb-eta b{display:block;font-size:15px}
+.mb-eta small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.mb-alert-toggle{display:inline-flex;align-items:center;justify-self:start;gap:7px;min-height:38px;padding:0 13px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.mb-alert-toggle.is-on{border-color:var(--green);color:var(--green);background:color-mix(in srgb,var(--green) 8%,transparent)}
+
+.mb-big-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mb-big{display:grid;justify-items:center;align-content:center;gap:4px;min-height:118px;padding:14px 10px;border:2px solid transparent;border-radius:18px;font:inherit;color:#fff;cursor:pointer;box-shadow:0 12px 24px -16px rgba(0,0,0,.6);transition:transform .1s}
+.mb-big:active:not(:disabled){transform:scale(.98)}
+.mb-big:disabled{opacity:.6;cursor:not-allowed}
+.mb-big b{font-size:18px;font-weight:800}
+.mb-big small{font-size:12.5px;opacity:.92}
+.mb-big.is-yes{background:#18804f}
+.mb-big.is-no{background:#b93c2a}
+.mb-big:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+.mb-more{border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:16px;background:var(--surface);color:var(--ink)}
+.mb-more summary{display:flex;align-items:center;gap:8px;padding:14px 16px;font-size:14.5px;font-weight:800;cursor:pointer;list-style:none}
+.mb-more summary::-webkit-details-marker{display:none}
+.mb-more summary svg:first-child{color:var(--green)}
+.mb-more-chev{margin-left:auto;transition:transform .15s}
+.mb-more[open] .mb-more-chev{transform:rotate(180deg)}
+.mb-more>:not(summary){margin:0 16px 14px}
+.mb-hard{display:grid;gap:8px;padding:0;list-style:none}
+.mb-hard li{display:grid;gap:2px;padding:10px 12px;border-radius:12px;border-left:4px solid #c27a12;background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+.mb-hard li.is-high{border-left-color:#c2412d}
+.mb-hard b{font-size:14px}
+.mb-hard span{font-size:12.5px;color:var(--muted)}
+
+/* Step 3: reason sheet (bottom sheet on phones, dialog on wide screens) */
+.mb-sheet-backdrop{position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,20,14,.55)}
+.mb-sheet{display:grid;gap:14px;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--au-popup,var(--bg-ffffff,#fff));color:var(--ink);box-shadow:0 -12px 40px rgba(0,0,0,.3);animation:mb-up .2s ease-out}
+/* The theme's surface colour is see-through; a sheet over the page must be solid so nothing shows through it. */
+.mb-sheet :is(.mb-reasons label,.mb-crowd button){background:var(--au-popup,var(--bg-ffffff,#fff))}
+@keyframes mb-up{from{transform:translateY(30px);opacity:.4}}
+@media(min-width:700px){.mb-sheet-backdrop{align-items:center}.mb-sheet{border-radius:22px}}
+.mb-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mb-sheet-head h2{margin:0;font:800 19px var(--font-head)}
+.mb-reasons{display:grid;gap:8px}
+.mb-reasons label{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:14px;cursor:pointer}
+.mb-reasons label.is-on{border-color:#b93c2a;background:color-mix(in srgb,#b93c2a 9%,var(--au-popup,#fff));box-shadow:inset 0 0 0 1px #b93c2a}
+.mb-reasons label:has(input:focus-visible){outline:2px solid var(--green);outline-offset:2px}
+.mb-reasons input{position:absolute;opacity:0;pointer-events:none}
+.mb-reasons span{flex:1}
+.mb-reasons b{display:block;font-size:15px}
+.mb-reasons small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+.mb-reasons svg{flex:none;color:#b93c2a}
+.mb-crowd{margin:0;padding:0;border:0}
+.mb-crowd legend{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:13.5px;font-weight:800}
+.mb-crowd legend em{font-style:normal;font-weight:600;color:var(--muted)}
+.mb-crowd div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mb-crowd button{min-height:42px;padding:0 6px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:11px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.mb-crowd button.is-on{border-color:var(--green);background:color-mix(in srgb,var(--green) 13%,var(--au-popup,#fff));color:var(--green)}
+
+/* Step 4: suggestions */
+.mb-thanks{display:flex;align-items:center;gap:8px;margin:0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--green) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--green) 30%,transparent);color:var(--ink);font-size:14px;font-weight:700}
+.mb-thanks svg{color:var(--green)}
+.mb-sub{display:flex;align-items:center;gap:7px;margin:4px 0 0;font-size:13px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.mb-options{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.mb-options li{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:16px;background:color-mix(in srgb,var(--ink) 3%,var(--surface))}
+.mb-option-main{display:grid;gap:4px;flex:1;min-width:0}
+.mb-option-main b{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15px;line-height:1.3}
+.mb-option-main small{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.mb-tag{padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--green) 13%,transparent);color:var(--green);font-size:11.5px;font-weight:800}
+.mb-option-chance{justify-self:start;padding:3px 9px;border-radius:8px;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.mb-option-chance.is-good{background:color-mix(in srgb,#1d8a57 14%,transparent);color:#156b43}
+.mb-option-chance.is-fair{background:color-mix(in srgb,#c27a12 15%,transparent);color:#8a560c}
+.mb-option-chance.is-poor{background:color-mix(in srgb,#c2412d 13%,transparent);color:#a83a2a}
+.mb-option-chance.is-none{font-weight:600;color:var(--muted)}
+html:is([data-theme="dark"],[data-theme="night"]) .mb-option-chance.is-good{color:#8ee0b5}
+html:is([data-theme="dark"],[data-theme="night"]) .mb-option-chance.is-fair{color:#f5c77a}
+html:is([data-theme="dark"],[data-theme="night"]) .mb-option-chance.is-poor{color:#ffb4a6}
+
+.mb-done{justify-items:center;text-align:center}
+.mb-done>svg{color:var(--green)}
+.mb-done h2{margin:0;font:800 22px var(--font-head)}
+.mb-done p{margin:0;color:var(--muted)}
+
+@media(max-width:640px){
+  .mb-hero{padding:18px 16px;border-radius:18px}
+  .mb-hero h1{font-size:25px}
+  .mb-hero p{font-size:14px}
+  .mb-card{padding:15px 14px;border-radius:18px}
+  .mb-big{min-height:108px}
+  .mb-options li{flex-direction:column;gap:10px}
+  .mb-secondary{align-self:stretch;width:100%}
+}

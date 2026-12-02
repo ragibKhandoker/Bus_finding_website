@@ -73,8 +73,9 @@ public record BoardingPredictionView(string BusId, string StopId, double? Probab
 
 public record LiveEtaView(int Minutes, double DistanceKm, string Freshness, DateTime? LastUpdatedAt);
 
+// Direction is the way this bus runs to head the same way as the commuter (FORWARD or RETURN along its own stops).
 public record NextBusSuggestionView(string BusId, string BusName, string? RouteNumber, string StopId, string StopName, bool SameRoute,
-    LiveEtaView? Eta, BoardingPredictionView Prediction);
+    string Direction, LiveEtaView? Eta, BoardingPredictionView Prediction);
 
 public record AlternativeStopSuggestionView(string StopId, string StopName, double Lat, double Lng, string Position, double WalkingKm,
     int WalkingMinutes, LiveEtaView? Eta, BoardingPredictionView Prediction);

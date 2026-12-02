@@ -24,6 +24,8 @@ export const PAGE_PATHS = {
   'Book a bus': '/book-bus', 'Driver bookings': '/driver/bookings', 'Admin bookings': '/admin/bookings',
   // Bus demand heatmap for passengers, and passenger demand for drivers.
   'Demand heatmap': '/demand-heatmap', 'Driver demand': '/driver/demand',
+  // Missed Boarding Assistant: waiting for a bus, reporting whether you got on, and other options if not.
+  'Boarding assistant': '/boarding-assistant',
 }
 
 // The pages of the driver console (F22), all shown inside its sidebar layout.
@@ -123,6 +125,7 @@ export const PAGE_LOADER_NAMES = {
   'Live tracking': 'Live bus tracking',
   'Book a bus': 'Book a bus', 'Driver bookings': 'Pickup bookings', 'Admin bookings': 'Bus bookings & cash',
   'Demand heatmap': 'Bus demand heatmap', 'Driver demand': 'Passenger demand',
+  'Boarding assistant': 'Boarding assistant',
 }
 
 // Which Admin page section a profile shortcut should scroll to.
