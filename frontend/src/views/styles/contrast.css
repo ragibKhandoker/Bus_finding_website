@@ -95,3 +95,23 @@ html:is([data-theme="dark"],[data-theme="night"]) body .cx-lift.cx-lift{
 html[data-theme="dark"]{--cx-line:rgba(127,240,194,.42)}
 html[data-theme="night"]{--cx-line:rgba(150,190,255,.46)}
 :is(.cx-edge,.cx-lift):not(:focus-visible){outline:1px solid var(--cx-line);outline-offset:-1px}
+
+/* Registration and verification forms (dv-input: driver and bus owner forms, admin filters).
+   The placeholder ("e.g. 01712-345678") had no colour of its own, so dark and night themes showed the browser's dim
+   grey on a dark field and it could hardly be read. It is now a clear, lighter tone, still softer than typed text so
+   the two are not confused. The wrapper (.dv-control) also lost the square dark well aurora.css gives field wrappers:
+   the input inside has its own rounded edge, so the square showed at the corners. The input itself is the well. */
+.dv-input::placeholder{color:color-mix(in srgb,var(--muted) 85%,transparent);opacity:1;font-weight:400}
+/* Same weight as the aurora.css rule (an ancestor class plus .dv-control) and loaded after it, so this one wins. */
+html:is([data-theme="dark"],[data-theme="night"]) :is(.dv-page,.dv-backdrop,.page) .dv-control{background-color:transparent!important;border-color:transparent!important}
+html:is([data-theme="dark"],[data-theme="night"]) .dv-input{background-color:rgba(0,0,0,.24);border-color:color-mix(in srgb,var(--ink) 34%,transparent)}
+/* Typed text is bright and a little bolder; the placeholder is a calmer tone, so a filled field never looks empty
+   and an empty one never looks filled. */
+html[data-theme="dark"] .dv-input{color:#f4fbf7;font-weight:600}
+html[data-theme="night"] .dv-input{color:#f4f7ff;font-weight:600}
+html[data-theme="dark"] .dv-input::placeholder{color:#9fbcae}
+html[data-theme="night"] .dv-input::placeholder{color:#a3b3dc}
+html:is([data-theme="dark"],[data-theme="night"]) .dv-control>svg{color:var(--au-hd-muted)}
+html:is([data-theme="dark"],[data-theme="night"]) .dv-input:focus{border-color:var(--dv-green);background-color:rgba(0,0,0,.32)}
+/* The input draws its own rounded focus ring; the wrapper's square glow (aurora.css) is not needed. */
+:is(.dv-page,.dv-backdrop,.page) .dv-control:focus-within{box-shadow:none}
