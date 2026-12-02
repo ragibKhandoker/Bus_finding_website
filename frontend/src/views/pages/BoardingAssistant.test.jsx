@@ -60,6 +60,7 @@ async function chooseBusAndStop() {
   const input = await screen.findByRole('combobox')
   await userEvent.type(input, 'Achim')
   await userEvent.click(await screen.findByRole('option', { name: /Achim Paribahan/ }))
+  await userEvent.click(await screen.findByRole('radio', { name: /Towards Rampura/ }))
   await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Your stop' }), 's1')
 }
 
@@ -189,7 +190,30 @@ describe('Boarding assistant', () => {
     const input = screen.getByRole('combobox')
     await userEvent.type(input, 'Achim')
     await userEvent.click(await screen.findByRole('option', { name: /Achim Paribahan/ }))
+    expect(await screen.findByText('Now choose which way the bus is going.')).toBeTruthy()
+    await userEvent.click(screen.getByRole('radio', { name: /Towards Rampura/ }))
     expect(await screen.findByText('Now choose the stop where you are waiting.')).toBeTruthy()
+  })
+
+  it('asks which way the bus is going, with each side described, and chooses nothing for the passenger', async () => {
+    render(<BoardingAssistantPage {...props} />)
+    const input = await screen.findByRole('combobox')
+    await userEvent.type(input, 'Achim')
+    await userEvent.click(await screen.findByRole('option', { name: /Achim Paribahan/ }))
+    const group = screen.getByRole('radiogroup', { name: 'Which way is the bus going?' })
+    const [forward, back] = within(group).getAllByRole('radio')
+    expect(forward.checked).toBe(false)
+    expect(back.checked).toBe(false)
+    expect(forward.closest('label').textContent).toMatch(/Towards\s*Rampura\s*From Shahjadpur · via Uttar Badda, Badda/)
+    expect(back.closest('label').textContent).toMatch(/Towards\s*Shahjadpur\s*From Rampura/)
+    // The stop list only appears once a side is chosen.
+    expect(screen.queryByRole('combobox', { name: 'Your stop' })).toBeNull()
+    await userEvent.click(back)
+    expect(back.checked).toBe(true)
+    expect(back.closest('label').textContent).toMatch(/Selected/)
+    // Going back towards Shahjadpur, Shahjadpur itself (the end) is not a stop to board at.
+    const stopsBack = within(screen.getByRole('combobox', { name: 'Your stop' })).getAllByRole('option').map((o) => o.textContent)
+    expect(stopsBack).not.toContain('Shahjadpur')
   })
 
   it('explains the chance in plain words', async () => {
@@ -206,6 +230,7 @@ describe('Boarding assistant', () => {
     const input = await screen.findByRole('combobox')
     await userEvent.type(input, 'Achim')
     await userEvent.click(await screen.findByRole('option', { name: /Achim Paribahan/ }))
+    await userEvent.click(screen.getByRole('radio', { name: /Towards Rampura/ }))
     await userEvent.click(screen.getByRole('button', { name: /Use my location/ }))
     expect(screen.getByRole('combobox', { name: 'Your stop' }).value).toBe('s1')
     expect(screen.getByText(/Picked Uttar Badda/)).toBeTruthy()

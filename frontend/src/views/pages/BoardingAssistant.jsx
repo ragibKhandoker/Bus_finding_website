@@ -143,8 +143,9 @@ function Chooser({ token, onStarted, preset, notify }) {
   const [routeId, setRouteId] = useState(preset?.busId || '')
   const route = options.find((r) => r._id === routeId) || (options.length === 1 ? options[0] : null)
   const directions = directionsOf(route)
-  const [direction, setDirection] = useState(preset?.direction || 'FORWARD')
-  const stops = boardableStops(route, direction)
+  // Nothing is chosen for the passenger: with two directions they pick one (a one-way route has only one).
+  const [direction, setDirection] = useState(preset?.direction || '')
+  const stops = direction ? boardableStops(route, direction) : []
   const [stopId, setStopId] = useState(preset?.stopId || '')
   const stop = stops.find((s) => s.id === stopId)
   const [alerts, setAlerts] = useState(true)
@@ -155,7 +156,11 @@ function Chooser({ token, onStarted, preset, notify }) {
   const [locateNote, setLocateNote] = useState('')
   const [recent] = useState(() => readStore(RECENT_KEY, []).filter((n) => typeof n === 'string').slice(0, 3))
 
-  useEffect(() => { if (route && !directions.some((d) => d.value === direction)) setDirection('FORWARD') }, [route]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!route) return
+    if (directions.length === 1) setDirection(directions[0].value)
+    else if (direction && !directions.some((d) => d.value === direction)) setDirection('')
+  }, [route]) // eslint-disable-line react-hooks/exhaustive-deps
   // A stop not served in the chosen route and direction is cleared (only once the routes have loaded).
   useEffect(() => { if (route && stopId && !stops.some((s) => s.id === stopId)) setStopId('') }, [route, direction]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -168,7 +173,7 @@ function Chooser({ token, onStarted, preset, notify }) {
     return () => { live = false }
   }, [route?._id, stop?.id, token]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pickBus = (name) => { setPicked(name); setRouteId(''); setStopId(''); setError(''); setLocateNote('') }
+  const pickBus = (name) => { setPicked(name); setRouteId(''); setDirection(''); setStopId(''); setError(''); setLocateNote('') }
   const pickRecent = (name) => { setBusName(name); pickBus(name) }
 
   // Optional: the nearest stop of this route to where the passenger is. GPS is never required.
@@ -186,7 +191,8 @@ function Chooser({ token, onStarted, preset, notify }) {
     }, () => { setLocating(false); setLocateNote(t('Location is off. Choose the stop from the list.')) }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 })
   }
 
-  const missing = !route ? t('First, find your bus by its name.') : !stop ? t('Now choose the stop where you are waiting.') : ''
+  const missing = !route ? t('First, find your bus by its name.') : !direction ? t('Now choose which way the bus is going.')
+    : !stop ? t('Now choose the stop where you are waiting.') : ''
   const start = async () => {
     if (!route || !stop) { setError(missing); return }
     setBusy(true); setError('')
@@ -222,16 +228,27 @@ function Chooser({ token, onStarted, preset, notify }) {
         </label>
         <Hint id="mb-route-hint">{t('This bus has more than one route. Pick the one that passes your stop.')}</Hint>
       </div>}
-      {route && directions.length > 1 && <fieldset className="mb-field mb-direction">
-        <legend>{t('Going towards')}</legend>
-        <div role="radiogroup">
-          {directions.map((d) => <label key={d.value} className={direction === d.value ? 'is-on' : ''}>
-            <input type="radio" name="mb-direction" value={d.value} checked={direction === d.value} onChange={() => setDirection(d.value)} />
-            <Navigation size={14} aria-hidden="true" /> {t(d.towards)}</label>)}
+      {route && directions.length > 1 && <fieldset className="mb-field mb-direction" aria-describedby="mb-direction-hint">
+        <legend>{t('Which way is the bus going?')}</legend>
+        <Hint id="mb-direction-hint">{t('Tap the side you want to go to. It matches the place written on the front of the bus.')}</Hint>
+        <div role="radiogroup" aria-label={t('Which way is the bus going?')} className="mb-dir-options">
+          {directions.map((d) => {
+            const on = direction === d.value
+            return <label key={d.value} className={`mb-dir${on ? ' is-on' : ''}`}>
+              <input type="radio" name="mb-direction" value={d.value} checked={on} onChange={() => { setDirection(d.value); setLocateNote('') }} />
+              <span className="mb-dir-radio" aria-hidden="true">{on && <Check size={13} strokeWidth={3.2} />}</span>
+              <span className="mb-dir-text">
+                <small><Navigation size={12} aria-hidden="true" /> {t('Towards')}</small>
+                <b>{t(d.towards)}</b>
+                <span className="mb-dir-path">{t('From {from}', { from: t(d.from) })}{d.via.length > 0 && <> · {t('via {stops}', { stops: d.via.map((s) => t(s)).join(', ') })}</>}</span>
+              </span>
+              {on && <span className="mb-dir-chosen">{t('Selected')}</span>}
+            </label>
+          })}
         </div>
-        <Hint>{t('Pick the last stop of the side you want to go to. The bus going the other way is a different wait.')}</Hint>
       </fieldset>}
-      {route && <div className="mb-field">
+      {route && directions.length === 1 && <p className="mb-oneway"><Navigation size={14} aria-hidden="true" /> {t('This bus runs one way only: towards {place}.', { place: t(directions[0].towards) })}</p>}
+      {route && direction && <div className="mb-field">
         <label className="mb-field">
           <span>{t('Your stop')}</span>
           <select value={stopId} aria-describedby="mb-stop-hint" onChange={(e) => { setStopId(e.target.value); setLocateNote('') }}>
@@ -241,7 +258,7 @@ function Chooser({ token, onStarted, preset, notify }) {
         </label>
         <Hint id="mb-stop-hint">{t('The stop where you are standing now.')}</Hint>
       </div>}
-      {route && <button type="button" className="mb-locate" onClick={useLocation} disabled={locating}>
+      {route && direction && <button type="button" className="mb-locate" onClick={useLocation} disabled={locating}>
         {locating ? <Loader2 size={15} className="mb-spin" /> : <Crosshair size={15} />} {t('Use my location to pick the nearest stop')}</button>}
       {locateNote && <p className="mb-locate-note" role="status"><MapPin size={13} aria-hidden="true" /> {locateNote}</p>}
     </div>

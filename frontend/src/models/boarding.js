@@ -51,12 +51,22 @@ export const boardableStops = (route, direction) => {
   return direction === 'RETURN' ? stops.slice(1) : stops.slice(0, -1)
 }
 
-// "Towards Demra Staff Quarter" for each direction the route runs.
+// Up to `count` stops spread evenly between the two ends, to show which way a direction runs.
+const viaStops = (stops, count = 2) => {
+  const middle = stops.slice(1, -1)
+  if (middle.length <= count) return middle.map((s) => s.name)
+  return Array.from({ length: count }, (_, i) => middle[Math.round((i + 1) * (middle.length + 1) / (count + 1)) - 1].name)
+}
+
+// Each direction the route runs: where it ends (towards), where it starts (from) and a few stops on the way (via).
 export const directionsOf = (route) => {
   const stops = [...(route?.stops || [])].sort((a, b) => a.order - b.order)
   if (stops.length < 2) return []
-  const list = [{ value: 'FORWARD', towards: stops[stops.length - 1].name }]
-  if (route.runsBothWays !== false) list.push({ value: 'RETURN', towards: stops[0].name })
+  const list = [{ value: 'FORWARD', towards: stops[stops.length - 1].name, from: stops[0].name, via: viaStops(stops) }]
+  if (route.runsBothWays !== false) {
+    const back = [...stops].reverse()
+    list.push({ value: 'RETURN', towards: back[back.length - 1].name, from: back[0].name, via: viaStops(back) })
+  }
   return list
 }
 
