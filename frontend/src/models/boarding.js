@@ -1,5 +1,12 @@
 import { apiRequest } from './api'
 import { formatNumber, t } from './i18n'
+import { errorText } from './messages'
+
+// The words for a failed boarding request. A 404 with no message of its own means the server does not have these
+// endpoints yet (the website was updated before the API), which is said plainly instead of "Request failed (404)".
+export const boardingError = (e) => e?.status === 404 && /^Request failed/.test(e?.message || '')
+  ? t('The boarding assistant is not available on the server yet. It is being updated, so please try again in a few minutes.')
+  : errorText(e)
 
 // F20 Missed Boarding Assistant: calls to the server and the words shown for its values. Every number comes from the
 // server; a probability is only shown when the server gives one (mode "predicted"), never worked out here.

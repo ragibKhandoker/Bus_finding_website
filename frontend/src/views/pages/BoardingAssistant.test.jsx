@@ -265,6 +265,22 @@ describe('Boarding assistant', () => {
     expect(screen.getByText('The bus stops there before your stop, so it is often less full.')).toBeTruthy()
   })
 
+  it('explains plainly when the server does not have the boarding assistant yet', async () => {
+    delete routes['GET /api/boarding/sessions/current'] // the stub answers 404 with no message, like an older API
+    routes['GET /api/boarding/sessions/current'] = () => Promise.resolve(new Response('', { status: 404 }))
+    render(<BoardingAssistantPage {...props} />)
+    expect(await screen.findByText(/not available on the server yet/)).toBeTruthy()
+    expect(screen.queryByText('Request failed (404)')).toBeNull()
+  })
+
+  it('still shows a real 404 message from the server as it is', async () => {
+    waiting()
+    routes['POST /api/boarding/reports'] = () => reply(404, { success: false, message: 'Boarding session not found.' })
+    render(<BoardingAssistantPage {...props} />)
+    await userEvent.click(await screen.findByRole('button', { name: /^Boarded/ }))
+    expect(await screen.findByText('Boarding session not found.')).toBeTruthy()
+  })
+
   it('shows an error with a retry when the page cannot load', async () => {
     let fail = true
     routes['GET /api/boarding/sessions/current'] = () => fail ? reply(500, { success: false, message: 'Something went wrong on the server.' }) : reply(200, { success: true, data: null })

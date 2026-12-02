@@ -4,8 +4,7 @@ import { BusNameSearch } from '../components/BusNameSearch'
 import { RequireSignIn } from '../components/PageParts'
 import { useBusRoutes } from '../../controllers/useBusRoutes'
 import { formatNumber, t } from '../../models/i18n'
-import { errorText } from '../../models/messages'
-import { BASIS_LABEL, CONFIDENCE_LABEL, CROWD_CHOICES, DAY_TYPES, OUTCOME, REASONS, ago, boardableStops, boardingApi, chanceTone, directionsOf, hourLabel, walkLabel } from '../../models/boarding'
+import { BASIS_LABEL, CONFIDENCE_LABEL, boardingError, CROWD_CHOICES, DAY_TYPES, OUTCOME, REASONS, ago, boardableStops, boardingApi, chanceTone, directionsOf, hourLabel, walkLabel } from '../../models/boarding'
 
 // F20 Missed Boarding Assistant. Pick the bus and the stop you are waiting at; while you wait the page shows how
 // likely boarding usually is there (from other passengers' reports, only when there are enough of them) and when a
@@ -169,7 +168,7 @@ function Chooser({ token, onStarted, preset, notify }) {
     setChance({ status: 'loading' })
     boardingApi.prediction(route._id, stop.id, token)
       .then((data) => live && setChance({ status: 'ready', data }))
-      .catch((e) => live && setChance({ status: 'error', error: errorText(e) }))
+      .catch((e) => live && setChance({ status: 'error', error: boardingError(e) }))
     return () => { live = false }
   }, [route?._id, stop?.id, token]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -214,7 +213,7 @@ function Chooser({ token, onStarted, preset, notify }) {
       writeStore(RECENT_KEY, [route.busName, ...readStore(RECENT_KEY, []).filter((n) => n !== route.busName)].slice(0, 3))
       notify?.(t('You are waiting for {bus} at {stop}.', { bus: t(route.busName), stop: t(stop.name) }))
       onStarted(res.data)
-    } catch (e) { setError(errorText(e)) } finally { setBusy(false) }
+    } catch (e) { setError(boardingError(e)) } finally { setBusy(false) }
   }
 
   return <section className="mb-card" aria-labelledby="mb-choose-title">
@@ -299,7 +298,7 @@ function HardTimes({ busId, token }) {
   useEffect(() => {
     if (!open || state.status !== 'idle') return
     setState({ status: 'loading' })
-    boardingApi.hardTimes(busId, token).then((data) => setState({ status: 'ready', data })).catch((e) => setState({ status: 'error', error: errorText(e) }))
+    boardingApi.hardTimes(busId, token).then((data) => setState({ status: 'ready', data })).catch((e) => setState({ status: 'error', error: boardingError(e) }))
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const hard = state.data?.windows?.filter((w) => w.difficulty !== 'Low') || []
   return <details className="mb-more" onToggle={(e) => setOpen(e.currentTarget.open)}>
@@ -335,7 +334,7 @@ function Waiting({ token, session, eta, onReported, onCancelled, onSessionChange
     setChance({ status: 'loading' })
     boardingApi.prediction(session.busId, session.stopId, token)
       .then((data) => setChance({ status: 'ready', data }))
-      .catch((e) => setChance({ status: 'error', error: errorText(e) }))
+      .catch((e) => setChance({ status: 'error', error: boardingError(e) }))
   }, [session.busId, session.stopId, token])
   useEffect(() => { loadChance() }, [loadChance])
 
@@ -345,15 +344,15 @@ function Waiting({ token, session, eta, onReported, onCancelled, onSessionChange
       const res = await boardingApi.report({ sessionId: session.id, outcome, reason, crowdLevel }, token)
       setAsking(false)
       onReported(outcome, res.message)
-    } catch (e) { setError(errorText(e)) } finally { setBusy('') }
+    } catch (e) { setError(boardingError(e)) } finally { setBusy('') }
   }
   const cancel = async () => {
     setBusy('cancel'); setError('')
-    try { await boardingApi.cancel(session.id, token); onCancelled() } catch (e) { setError(errorText(e)) } finally { setBusy('') }
+    try { await boardingApi.cancel(session.id, token); onCancelled() } catch (e) { setError(boardingError(e)) } finally { setBusy('') }
   }
   const toggleAlerts = async () => {
     setBusy('notify'); setError('')
-    try { const res = await boardingApi.setNotify(session.id, !session.notifyOnApproach, token); onSessionChange(res.data) } catch (e) { setError(errorText(e)) } finally { setBusy('') }
+    try { const res = await boardingApi.setNotify(session.id, !session.notifyOnApproach, token); onSessionChange(res.data) } catch (e) { setError(boardingError(e)) } finally { setBusy('') }
   }
 
   return <>
@@ -455,7 +454,7 @@ function Suggestions({ token, from, onWaitFor, onDone }) {
     setState({ status: 'loading' })
     boardingApi.suggestions(from.busId, from.stopId, from.direction, token)
       .then((data) => setState({ status: 'ready', data }))
-      .catch((e) => setState({ status: 'error', error: errorText(e) }))
+      .catch((e) => setState({ status: 'error', error: boardingError(e) }))
   }, [from.busId, from.stopId, from.direction, token])
   useEffect(() => { load() }, [load])
   const d = state.data
@@ -525,7 +524,7 @@ export function BoardingAssistantPage({ token, signedIn, openAuth, notify }) {
     try {
       const res = await boardingApi.current(token)
       setCurrent({ status: 'ready', session: res.data, eta: res.eta })
-    } catch (e) { if (!quiet) setCurrent({ status: 'error', error: errorText(e) }) }
+    } catch (e) { if (!quiet) setCurrent({ status: 'error', error: boardingError(e) }) }
   }, [token])
   useEffect(() => { if (signedIn) load() }, [signedIn, load])
   const session = current.session

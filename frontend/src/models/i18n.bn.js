@@ -3707,6 +3707,7 @@ export default {
   'You are not near a stop of this bus. Choose the stop from the list.': 'আপনি এই বাসের কোনো স্টপের কাছে নেই। তালিকা থেকে স্টপ বেছে নিন।',
   'Picked {stop}, about {dist} from you. Change it if that is not your stop.': '{stop} বাছাই হয়েছে, আপনার থেকে প্রায় {dist} দূরে। এটি আপনার স্টপ না হলে বদলে নিন।',
   'Picked {stop}, right where you are. Change it if that is not your stop.': '{stop} বাছাই হয়েছে, আপনি ঠিক সেখানেই আছেন। এটি আপনার স্টপ না হলে বদলে নিন।',
+  'The boarding assistant is not available on the server yet. It is being updated, so please try again in a few minutes.': 'বাসে ওঠার সহায়ক এখনো সার্ভারে চালু হয়নি। এটি আপডেট হচ্ছে, তাই কয়েক মিনিট পরে আবার চেষ্টা করুন।',
   'Location is blocked for this site. Allow it in your browser settings, or choose the stop from the list.': 'এই সাইটের জন্য লোকেশন বন্ধ করা আছে। ব্রাউজারের সেটিংসে চালু করুন, অথবা তালিকা থেকে স্টপ বেছে নিন।',
   'We could not find your location right now. Try again, or choose the stop from the list.': 'এই মুহূর্তে আপনার লোকেশন পাওয়া যায়নি। আবার চেষ্টা করুন, অথবা তালিকা থেকে স্টপ বেছে নিন।',
   'First, find your bus by its name.': 'প্রথমে নাম দিয়ে আপনার বাস খুঁজুন।',

@@ -1,0 +1,54 @@
+# Deploys the ASP.NET backend to Render after every push to main that changes it, then waits until the live API
+# reports the pushed commit (GET /health returns { version }). Vercel deploys the frontend by itself; this makes the
+# backend follow the same push, and turns the run red when the live API did not update, instead of failing silently.
+#
+# One-time setup: Render dashboard -> smartcommute-dhaka-api -> Settings -> Deploy Hook -> copy the URL, then
+# GitHub repo -> Settings -> Secrets and variables -> Actions -> New repository secret:
+#   name: RENDER_DEPLOY_HOOK_URL   value: https://api.render.com/deploy/srv-...?key=...
+name: Deploy backend to Render
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-backend.yml"
+  workflow_dispatch:
+
+# A newer push replaces a deploy that is still waiting.
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      API_URL: https://smartcommute-dhaka-api.onrender.com
+    steps:
+      - name: Trigger the Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::The RENDER_DEPLOY_HOOK_URL secret is not set. See the setup note at the top of this file."
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 60 -X POST "$HOOK" > /dev/null
+          echo "Render deploy requested for ${GITHUB_SHA::7}."
+
+      - name: Wait until the live API runs this commit
+        run: |
+          want="${GITHUB_SHA::7}"
+          for i in $(seq 1 50); do
+            live=$(curl --silent --max-time 60 "$API_URL/health" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')
+            echo "Attempt $i: live version '${live:-unknown}', want '$want'."
+            if [ "$live" = "$want" ]; then
+              echo "The live API is running $want."
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::The live API did not switch to $want within 25 minutes. Open the deploy log in the Render dashboard."
+          exit 1

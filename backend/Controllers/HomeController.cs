@@ -28,8 +28,12 @@ public class HomeController(StatusService status) : Controller
         return View(model);
     }
 
+    // Render sets RENDER_GIT_COMMIT to the commit it deployed, so /health shows which code is live (the deploy
+    // workflow in .github/workflows checks it after every push). "local" when not running on Render.
+    private static readonly string Version = Environment.GetEnvironmentVariable("RENDER_GIT_COMMIT") is { Length: >= 7 } commit ? commit[..7] : "local";
+
     [HttpGet("/health")]
     public async Task<IActionResult> Health() => await status.IsHealthyAsync()
-        ? Ok(new { success = true, status = "healthy" })
+        ? Ok(new { success = true, status = "healthy", version = Version })
         : StatusCode(StatusCodes.Status503ServiceUnavailable, new ErrorResponse("Database unavailable"));
 }
