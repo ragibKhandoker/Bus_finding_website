@@ -78,6 +78,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<TravelPreference> TravelPreferences => Set<TravelPreference>();
     public DbSet<RouteSuggestion> RouteSuggestions => Set<RouteSuggestion>();
     public DbSet<RouteSuggestionStop> RouteSuggestionStops => Set<RouteSuggestionStop>();
+    public DbSet<BoardingSession> BoardingSessions => Set<BoardingSession>();
+    public DbSet<BoardingReport> BoardingReports => Set<BoardingReport>();
+    public DbSet<StopBoardingStats> StopBoardingStats => Set<StopBoardingStats>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -896,6 +899,78 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.HasOne(x => x.Suggestion).WithMany(s => s.Stops).HasForeignKey(x => x.SuggestionId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => new { x.SuggestionId, x.Order }).IsUnique();
+        });
+
+        // F20: Missed Boarding Assistant. Deleting an account deletes its sessions and reports; deleting a route or a
+        // stop deletes its sessions, reports and statistics.
+        b.Entity<BoardingSession>(e =>
+        {
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Bus).WithMany().HasForeignKey(x => x.BusId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.BusStop).WithMany().HasForeignKey(x => x.BusStopId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.Version).IsRowVersion();
+            // One open wait per commuter, enforced by the database even when two requests race.
+            e.HasIndex(x => x.UserId).IsUnique().HasFilter("status = 'WAITING'")
+                .HasDatabaseName("ix_boarding_sessions_one_waiting_per_user");
+            e.HasIndex(x => new { x.UserId, x.CreatedAt });
+            // The approach alert looks up waiting sessions by route; the expiry job by status and expiry time.
+            e.HasIndex(x => new { x.BusId, x.Status });
+            e.HasIndex(x => new { x.Status, x.ExpiresAt });
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("ck_boarding_sessions_status", "status IN ('WAITING','BOARDED','COULD_NOT_BOARD','EXPIRED','CANCELLED')");
+                t.HasCheckConstraint("ck_boarding_sessions_direction", "direction IN ('FORWARD','RETURN')");
+                t.HasCheckConstraint("ck_boarding_sessions_expiry", "expires_at > started_at");
+                t.HasCheckConstraint("ck_boarding_sessions_completed", "status = 'WAITING' OR completed_at IS NOT NULL");
+            });
+        });
+
+        b.Entity<BoardingReport>(e =>
+        {
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Session).WithOne(s => s.Report).HasForeignKey<BoardingReport>(x => x.SessionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Bus).WithMany().HasForeignKey(x => x.BusId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.BusStop).WithMany().HasForeignKey(x => x.BusStopId).OnDelete(DeleteBehavior.Cascade);
+            // One report per session; demo rows have no session.
+            e.HasIndex(x => x.SessionId).IsUnique().HasFilter("session_id IS NOT NULL")
+                .HasDatabaseName("ix_boarding_reports_one_per_session");
+            // Statistics read reports by bus and stop over a time window; insights by bus; anti-spam by user.
+            e.HasIndex(x => new { x.BusId, x.BusStopId, x.ReportedAt });
+            e.HasIndex(x => new { x.BusId, x.ReportedAt });
+            e.HasIndex(x => new { x.BusStopId, x.ReportedAt });
+            e.HasIndex(x => new { x.UserId, x.CreatedAt });
+            e.HasIndex(x => x.ReportedAt);
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("ck_boarding_reports_outcome",
+                    "(outcome = 'BOARDED' AND reason IS NULL) OR (outcome = 'COULD_NOT_BOARD' AND reason IN ('CROWDED','DID_NOT_STOP','OTHER'))");
+                t.HasCheckConstraint("ck_boarding_reports_crowd_level", "crowd_level IS NULL OR crowd_level IN ('LOW','MEDIUM','HIGH')");
+                t.HasCheckConstraint("ck_boarding_reports_direction", "direction IN ('FORWARD','RETURN')");
+                t.HasCheckConstraint("ck_boarding_reports_hour", "local_hour BETWEEN 0 AND 23");
+                t.HasCheckConstraint("ck_boarding_reports_day_type", "day_type IN ('WORKDAY','FRIDAY','SATURDAY','HOLIDAY')");
+                // A real report always belongs to a session; only demo rows may stand alone.
+                t.HasCheckConstraint("ck_boarding_reports_session", "is_demo OR session_id IS NOT NULL");
+            });
+        });
+
+        b.Entity<StopBoardingStats>(e =>
+        {
+            e.HasOne(x => x.Bus).WithMany().HasForeignKey(x => x.BusId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.BusStop).WithMany().HasForeignKey(x => x.BusStopId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.BusId, x.BusStopId, x.Hour, x.DayType }).IsUnique()
+                .HasDatabaseName("ix_stop_boarding_stats_bucket");
+            e.HasIndex(x => x.BusStopId);
+            e.ToTable("stop_boarding_stats", t =>
+            {
+                t.HasCheckConstraint("ck_stop_boarding_stats_hour", "hour BETWEEN 0 AND 23");
+                t.HasCheckConstraint("ck_stop_boarding_stats_day_type", "day_type IN ('WORKDAY','FRIDAY','SATURDAY','HOLIDAY')");
+                t.HasCheckConstraint("ck_stop_boarding_stats_counts",
+                    "total_reports >= 0 AND successful_boardings >= 0 AND failed_boardings >= 0 AND successful_boardings + failed_boardings = total_reports "
+                    + "AND did_not_stop_reports BETWEEN 0 AND failed_boardings AND crowded_reports BETWEEN 0 AND failed_boardings");
+                t.HasCheckConstraint("ck_stop_boarding_stats_weights",
+                    "effective_sample_size >= 0 AND weighted_successes >= 0 AND weighted_successes <= effective_sample_size + 0.000001 "
+                    + "AND weighted_success_rate BETWEEN 0 AND 1");
+            });
         });
     }
 }

@@ -23,6 +23,218 @@ namespace SmartCommute.Server.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("SmartCommute.Server.Models.BoardingReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bus_id");
+
+                    b.Property<Guid>("BusStopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bus_stop_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CrowdLevel")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("crowd_level");
+
+                    b.Property<string>("DayType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("day_type");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("direction");
+
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_demo");
+
+                    b.Property<bool>("IsSuspicious")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_suspicious");
+
+                    b.Property<int>("LocalHour")
+                        .HasColumnType("integer")
+                        .HasColumnName("local_hour");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("outcome");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTime>("ReportedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reported_at");
+
+                    b.Property<Guid?>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<string>("SuspiciousReason")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("suspicious_reason");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_boarding_reports");
+
+                    b.HasIndex("ReportedAt")
+                        .HasDatabaseName("ix_boarding_reports_reported_at");
+
+                    b.HasIndex("SessionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_boarding_reports_one_per_session")
+                        .HasFilter("session_id IS NOT NULL");
+
+                    b.HasIndex("BusId", "ReportedAt")
+                        .HasDatabaseName("ix_boarding_reports_bus_id_reported_at");
+
+                    b.HasIndex("BusStopId", "ReportedAt")
+                        .HasDatabaseName("ix_boarding_reports_bus_stop_id_reported_at");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_boarding_reports_user_id_created_at");
+
+                    b.HasIndex("BusId", "BusStopId", "ReportedAt")
+                        .HasDatabaseName("ix_boarding_reports_bus_id_bus_stop_id_reported_at");
+
+                    b.ToTable("boarding_reports", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_boarding_reports_crowd_level", "crowd_level IS NULL OR crowd_level IN ('LOW','MEDIUM','HIGH')");
+
+                            t.HasCheckConstraint("ck_boarding_reports_day_type", "day_type IN ('WORKDAY','FRIDAY','SATURDAY','HOLIDAY')");
+
+                            t.HasCheckConstraint("ck_boarding_reports_direction", "direction IN ('FORWARD','RETURN')");
+
+                            t.HasCheckConstraint("ck_boarding_reports_hour", "local_hour BETWEEN 0 AND 23");
+
+                            t.HasCheckConstraint("ck_boarding_reports_outcome", "(outcome = 'BOARDED' AND reason IS NULL) OR (outcome = 'COULD_NOT_BOARD' AND reason IN ('CROWDED','DID_NOT_STOP','OTHER'))");
+
+                            t.HasCheckConstraint("ck_boarding_reports_session", "is_demo OR session_id IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("SmartCommute.Server.Models.BoardingSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("ApproachNotifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approach_notified_at");
+
+                    b.Property<Guid>("BusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bus_id");
+
+                    b.Property<Guid>("BusStopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bus_stop_id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("direction");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<bool>("NotifyOnApproach")
+                        .HasColumnType("boolean")
+                        .HasColumnName("notify_on_approach");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_boarding_sessions");
+
+                    b.HasIndex("BusStopId")
+                        .HasDatabaseName("ix_boarding_sessions_bus_stop_id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_boarding_sessions_one_waiting_per_user")
+                        .HasFilter("status = 'WAITING'");
+
+                    b.HasIndex("BusId", "Status")
+                        .HasDatabaseName("ix_boarding_sessions_bus_id_status");
+
+                    b.HasIndex("Status", "ExpiresAt")
+                        .HasDatabaseName("ix_boarding_sessions_status_expires_at");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_boarding_sessions_user_id_created_at");
+
+                    b.ToTable("boarding_sessions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_boarding_sessions_completed", "status = 'WAITING' OR completed_at IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_boarding_sessions_direction", "direction IN ('FORWARD','RETURN')");
+
+                            t.HasCheckConstraint("ck_boarding_sessions_expiry", "expires_at > started_at");
+
+                            t.HasCheckConstraint("ck_boarding_sessions_status", "status IN ('WAITING','BOARDED','COULD_NOT_BOARD','EXPIRED','CANCELLED')");
+                        });
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.Bus", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4457,6 +4669,93 @@ namespace SmartCommute.Server.Data.Migrations
                     b.ToTable("route_suggestion_stops", (string)null);
                 });
 
+            modelBuilder.Entity("SmartCommute.Server.Models.StopBoardingStats", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bus_id");
+
+                    b.Property<Guid>("BusStopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bus_stop_id");
+
+                    b.Property<int>("CrowdedReports")
+                        .HasColumnType("integer")
+                        .HasColumnName("crowded_reports");
+
+                    b.Property<string>("DayType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("day_type");
+
+                    b.Property<int>("DidNotStopReports")
+                        .HasColumnType("integer")
+                        .HasColumnName("did_not_stop_reports");
+
+                    b.Property<double>("EffectiveSampleSize")
+                        .HasColumnType("double precision")
+                        .HasColumnName("effective_sample_size");
+
+                    b.Property<int>("FailedBoardings")
+                        .HasColumnType("integer")
+                        .HasColumnName("failed_boardings");
+
+                    b.Property<int>("Hour")
+                        .HasColumnType("integer")
+                        .HasColumnName("hour");
+
+                    b.Property<DateTime?>("LastReportAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_report_at");
+
+                    b.Property<DateTime>("LastUpdated")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_updated");
+
+                    b.Property<int>("SuccessfulBoardings")
+                        .HasColumnType("integer")
+                        .HasColumnName("successful_boardings");
+
+                    b.Property<int>("TotalReports")
+                        .HasColumnType("integer")
+                        .HasColumnName("total_reports");
+
+                    b.Property<double>("WeightedSuccessRate")
+                        .HasColumnType("double precision")
+                        .HasColumnName("weighted_success_rate");
+
+                    b.Property<double>("WeightedSuccesses")
+                        .HasColumnType("double precision")
+                        .HasColumnName("weighted_successes");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stop_boarding_stats");
+
+                    b.HasIndex("BusStopId")
+                        .HasDatabaseName("ix_stop_boarding_stats_bus_stop_id");
+
+                    b.HasIndex("BusId", "BusStopId", "Hour", "DayType")
+                        .IsUnique()
+                        .HasDatabaseName("ix_stop_boarding_stats_bucket");
+
+                    b.ToTable("stop_boarding_stats", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_stop_boarding_stats_counts", "total_reports >= 0 AND successful_boardings >= 0 AND failed_boardings >= 0 AND successful_boardings + failed_boardings = total_reports AND did_not_stop_reports BETWEEN 0 AND failed_boardings AND crowded_reports BETWEEN 0 AND failed_boardings");
+
+                            t.HasCheckConstraint("ck_stop_boarding_stats_day_type", "day_type IN ('WORKDAY','FRIDAY','SATURDAY','HOLIDAY')");
+
+                            t.HasCheckConstraint("ck_stop_boarding_stats_hour", "hour BETWEEN 0 AND 23");
+
+                            t.HasCheckConstraint("ck_stop_boarding_stats_weights", "effective_sample_size >= 0 AND weighted_successes >= 0 AND weighted_successes <= effective_sample_size + 0.000001 AND weighted_success_rate BETWEEN 0 AND 1");
+                        });
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.SupportMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5365,6 +5664,74 @@ namespace SmartCommute.Server.Data.Migrations
                         .HasDatabaseName("ix_wallet_transactions_wallet_id_created_at");
 
                     b.ToTable("wallet_transactions", (string)null);
+                });
+
+            modelBuilder.Entity("SmartCommute.Server.Models.BoardingReport", b =>
+                {
+                    b.HasOne("SmartCommute.Server.Models.Bus", "Bus")
+                        .WithMany()
+                        .HasForeignKey("BusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_boarding_reports_buses_bus_id");
+
+                    b.HasOne("SmartCommute.Server.Models.BusStop", "BusStop")
+                        .WithMany()
+                        .HasForeignKey("BusStopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_boarding_reports_bus_stops_bus_stop_id");
+
+                    b.HasOne("SmartCommute.Server.Models.BoardingSession", "Session")
+                        .WithOne("Report")
+                        .HasForeignKey("SmartCommute.Server.Models.BoardingReport", "SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_boarding_reports_boarding_sessions_session_id");
+
+                    b.HasOne("SmartCommute.Server.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_boarding_reports_users_user_id");
+
+                    b.Navigation("Bus");
+
+                    b.Navigation("BusStop");
+
+                    b.Navigation("Session");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SmartCommute.Server.Models.BoardingSession", b =>
+                {
+                    b.HasOne("SmartCommute.Server.Models.Bus", "Bus")
+                        .WithMany()
+                        .HasForeignKey("BusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_boarding_sessions_buses_bus_id");
+
+                    b.HasOne("SmartCommute.Server.Models.BusStop", "BusStop")
+                        .WithMany()
+                        .HasForeignKey("BusStopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_boarding_sessions_bus_stops_bus_stop_id");
+
+                    b.HasOne("SmartCommute.Server.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_boarding_sessions_users_user_id");
+
+                    b.Navigation("Bus");
+
+                    b.Navigation("BusStop");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("SmartCommute.Server.Models.BusAvailabilityAlert", b =>
@@ -6480,6 +6847,27 @@ namespace SmartCommute.Server.Data.Migrations
                     b.Navigation("Suggestion");
                 });
 
+            modelBuilder.Entity("SmartCommute.Server.Models.StopBoardingStats", b =>
+                {
+                    b.HasOne("SmartCommute.Server.Models.Bus", "Bus")
+                        .WithMany()
+                        .HasForeignKey("BusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_stop_boarding_stats_buses_bus_id");
+
+                    b.HasOne("SmartCommute.Server.Models.BusStop", "BusStop")
+                        .WithMany()
+                        .HasForeignKey("BusStopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_stop_boarding_stats_bus_stops_bus_stop_id");
+
+                    b.Navigation("Bus");
+
+                    b.Navigation("BusStop");
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.SupportMessage", b =>
                 {
                     b.HasOne("SmartCommute.Server.Models.User", "Sender")
@@ -6672,6 +7060,11 @@ namespace SmartCommute.Server.Data.Migrations
                         .HasConstraintName("fk_wallet_transactions_wallets_wallet_id");
 
                     b.Navigation("Wallet");
+                });
+
+            modelBuilder.Entity("SmartCommute.Server.Models.BoardingSession", b =>
+                {
+                    b.Navigation("Report");
                 });
 
             modelBuilder.Entity("SmartCommute.Server.Models.Bus", b =>
