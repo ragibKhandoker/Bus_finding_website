@@ -1,0 +1,65 @@
+# Builds the backend exactly as Render does (backend/Dockerfile on Linux), starts it against a fresh PostgreSQL in
+# Production mode (so every migration and the seeder run), and checks the API answers. If this passes while the live
+# API stays old, the code is fine and the problem is on Render's side (deploys not triggered or not finishing).
+name: Backend Docker check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-docker-check.yml"
+  workflow_dispatch:
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image (backend/Dockerfile, as on Render)
+        run: docker build -t smartcommute-api backend
+
+      - name: Start it in Production against an empty database
+        run: |
+          docker run -d --name api --network host \
+            -e PORT=3000 \
+            -e ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=postgres" \
+            -e Jwt__Secret="$(openssl rand -hex 32)" \
+            -e RENDER_GIT_COMMIT="$GITHUB_SHA" \
+            smartcommute-api
+
+      - name: Wait for /health
+        run: |
+          for i in $(seq 1 60); do
+            body=$(curl --silent --max-time 5 http://localhost:3000/health || true)
+            echo "Attempt $i: ${body:-no answer}"
+            if echo "$body" | grep -q '"healthy"'; then exit 0; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' api)" != "true" ]; then echo "::error::The server process exited."; exit 1; fi
+            sleep 5
+          done
+          echo "::error::The server did not become healthy in 5 minutes."
+          exit 1
+
+      - name: Check the boarding API and the reported version
+        run: |
+          curl --silent http://localhost:3000/health
+          echo
+          code=$(curl --silent -o /dev/null -w '%{http_code}' http://localhost:3000/api/boarding/sessions/current)
+          echo "GET /api/boarding/sessions/current -> $code (401 means the endpoint exists and needs a sign-in)"
+          [ "$code" = "401" ] || { echo "::error::The boarding API answered $code instead of 401."; exit 1; }
+          curl --silent http://localhost:3000/health | grep -q "\"version\":\"${GITHUB_SHA::7}\"" \
+            || { echo "::error::/health does not report the commit."; exit 1; }
+
+      - name: Server log
+        if: always()
+        run: docker logs api 2>&1 | tail -n 120
