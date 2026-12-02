@@ -60,7 +60,7 @@ html:is([data-theme="dark"],[data-theme="night"]) .dm-hero{background:radial-gra
   background:var(--au-popup,var(--bg-ffffff));color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px -8px rgba(0,0,0,.4)}
 .dm-mylocation svg{color:#2467d1}
 .dm-mylocation.is-on{border-color:#2467d1}
-.dm-map-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.dm-map-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
 /* "How to read this map": three short steps above the map, each with the mark it talks about. */
 .dm-guide{display:grid;gap:8px;padding:12px 14px;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent);background:color-mix(in srgb,var(--green) 7%,var(--surface))}
 .dm-guide-title{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:var(--ink)}
@@ -72,9 +72,11 @@ html:is([data-theme="dark"],[data-theme="night"]) .dm-hero{background:radial-gra
 .dm-guide-tap{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:6px;background:var(--green);color:#fff}
 .dm-map-area{position:relative}
 /* The legend in two groups (stops by demand, other marks); each swatch is drawn like its mark on the map. */
-.dm-key{display:grid;gap:9px}
-.dm-key-group{display:grid;gap:5px}
-.dm-key-title{font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.dm-key{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;width:100%}
+.dm-key-group{display:grid;align-content:start;gap:10px;padding:12px;border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+.dm-key-title{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:var(--ink)}
+.dm-key-title svg{flex:none;color:var(--green)}
+.dm-swatch{display:grid;place-items:center;flex:none;width:22px;height:22px}
 .dm-legend i.is-none{width:9px;height:9px;border-width:1.5px}
 .dm-legend i.is-selected{width:13px;height:13px;background:#fff;border-width:3px!important;box-shadow:0 0 0 2px #fff,0 0 0 3px color-mix(in srgb,var(--ink) 25%,transparent)}
 .dm-legend i.is-me{width:12px;height:12px;border:2px solid #fff!important;box-shadow:0 0 0 3px rgba(36,103,209,.3)}
@@ -83,11 +85,11 @@ html:is([data-theme="dark"],[data-theme="night"]) .dm-hero{background:radial-gra
 .dm-place-pin{background:none;border:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 .leaflet-tooltip.dm-selected-label{padding:3px 8px;border:0;border-radius:8px;background:#111827;color:#fff;font-size:12.5px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .leaflet-tooltip.dm-selected-label::before{border-top-color:#111827}
-.dm-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;list-style:none}
-.dm-legend li{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.dm-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.dm-legend li{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px 6px 7px;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:10px;background:var(--surface);font-size:13px;font-weight:600;line-height:1.25;color:var(--ink)}
 .dm-legend i{display:inline-block;border-radius:50%;border:1.5px solid rgba(10,25,18,.7)}
 .dm-legend i.is-very-high{width:16px;height:16px}.dm-legend i.is-high{width:14px;height:14px}.dm-legend i.is-medium{width:12px;height:12px}.dm-legend i.is-low{width:10px;height:10px}
-.dm-updated{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+.dm-updated{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--green) 10%,transparent);font-size:12px;font-weight:700;color:var(--green)}
 .dm-map-loading{position:absolute;left:50%;top:50%;z-index:500;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--au-popup,var(--bg-ffffff));color:var(--ink);font-weight:700;box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
 .dm-pin{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:12px;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .dm-pin.is-me{width:20px;height:20px;margin:5px;background:#2467d1;border:3px solid #fff;box-shadow:0 0 0 6px rgba(36,103,209,.25),0 2px 6px rgba(0,0,0,.35)}
@@ -151,6 +153,10 @@ html:is([data-theme="dark"],[data-theme="night"]) .dm-tag.is-predicted{color:#b9
   .dm-hero h1{font-size:26px}
   .dm-map{height:420px;min-height:320px}
   .dm-predict-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .dm-map-foot{padding:12px}
+  .dm-key-group{padding:10px}
+  .dm-legend{gap:6px}
+  .dm-legend li{padding:6px 8px 6px 5px;font-size:12.5px}
 }
 
 /* The page keeps its own layers (search list, map buttons, Leaflet panes) inside itself, so the site header and its

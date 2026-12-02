@@ -143,18 +143,18 @@ const MapGuide = () => <div className="dm-guide">
 const PlacePinIcon = () => <svg width="12" height="16" viewBox="0 0 28 38" aria-hidden="true"><path d="M14 1C7 1 1.5 6.4 1.5 13.3 1.5 22.6 14 37 14 37s12.5-14.4 12.5-23.7C26.5 6.4 21 1 14 1z" fill={MARKS.place} /><circle cx="14" cy="13.5" r="5" fill="#fff" /></svg>
 export const Legend = () => <div className="dm-key">
   <div className="dm-key-group">
-    <small className="dm-key-title">{t('Bus stops, by how many people want a bus')}</small>
+    <span className="dm-key-title"><Flame size={14} aria-hidden="true" />{t('Demand levels')}</span>
     <ul className="dm-legend" aria-label={t('Demand levels')}>
-      {LEVELS.map(([id, label]) => <li key={id}><i className={`is-${id}`} style={{ background: levelColor(id) }} aria-hidden="true" />{t(label)}</li>)}
-      <li><i className="is-none" style={{ background: MARKS.quietFill, borderColor: MARKS.quietStroke }} aria-hidden="true" />{t('No bookings yet')}</li>
+      {LEVELS.map(([id, label]) => <li key={id}><span className="dm-swatch"><i className={`is-${id}`} style={{ background: levelColor(id) }} aria-hidden="true" /></span>{t(label)}</li>)}
+      <li><span className="dm-swatch"><i className="is-none" style={{ background: MARKS.quietFill, borderColor: MARKS.quietStroke }} aria-hidden="true" /></span>{t('No bookings yet')}</li>
     </ul>
   </div>
   <div className="dm-key-group">
-    <small className="dm-key-title">{t('Other marks')}</small>
+    <span className="dm-key-title"><MapPin size={14} aria-hidden="true" />{t('Map symbols')}</span>
     <ul className="dm-legend" aria-label={t('Map symbols')}>
-      <li><i className="is-selected" style={{ borderColor: MARKS.selected }} aria-hidden="true" />{t('The stop you tapped')}</li>
-      <li><i className="is-me" style={{ background: MARKS.me }} aria-hidden="true" />{t('You are here')}</li>
-      <li><PlacePinIcon />{t('The place you searched')}</li>
+      <li><span className="dm-swatch"><i className="is-selected" style={{ borderColor: MARKS.selected }} aria-hidden="true" /></span>{t('The stop you tapped')}</li>
+      <li><span className="dm-swatch"><i className="is-me" style={{ background: MARKS.me }} aria-hidden="true" /></span>{t('You are here')}</li>
+      <li><span className="dm-swatch"><PlacePinIcon /></span>{t('The place you searched')}</li>
     </ul>
   </div>
 </div>
