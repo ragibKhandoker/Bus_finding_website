@@ -398,6 +398,14 @@ using (var scope = app.Services.CreateScope())
         {
             await rewardConfig.SeedDemoOffersAsync();
         }
+        // F20: synthetic Dhaka boarding reports, only in Development and only when Boarding:SeedDemoData is on. They
+        // are flagged as demo and only counted where Boarding:IncludeDemoData is on (in memory, never in the shared table).
+        var boardingOptions = app.Configuration.GetSection("Boarding").Get<BoardingOptions>() ?? new BoardingOptions();
+        if (app.Environment.IsDevelopment() && boardingOptions.SeedDemoData)
+        {
+            var demo = await BoardingDemoSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<FriendCodeGenerator>(), boardingOptions, DateTime.UtcNow);
+            Console.WriteLine($"✅ Boarding demo data: {demo.Reports} reports on {string.Join(", ", demo.Routes)}");
+        }
         // Every user has a wallet: sign-up creates one, and this fills in any account made before that.
         var walletsCreated = await scope.ServiceProvider.GetRequiredService<WalletService>().CreateMissingWalletsAsync();
         if (walletsCreated > 0)

@@ -68,6 +68,15 @@ public class BoardingInsightsService(AppDbContext db, BusRouteCache routes, Live
             .Where(s => s.TotalReports > 0)
             .ToList();
 
+        if (includeDemo)
+        {
+            // Demo figures stay in this server's memory: the shared table is never touched (see IncludeDemoData).
+            cache.Set(DemoStatsKey, buckets.Select(s => new StatRow(s.BusId, s.BusStopId, s.Hour, s.DayType, s.TotalReports, s.SuccessfulBoardings,
+                s.DidNotStopReports, s.WeightedSuccesses, s.EffectiveSampleSize, s.LastReportAt, s.LastUpdated)).ToList());
+            cache.Set(GenerationKey, Generation + 1);
+            return buckets.Count;
+        }
+
         // Swap the whole table in one transaction, so readers see either the old or the new figures, never half.
         var strategy = db.Database.CreateExecutionStrategy();
         await strategy.ExecuteAsync(async () =>
@@ -94,8 +103,11 @@ public class BoardingInsightsService(AppDbContext db, BusRouteCache routes, Live
 
     private static BoardingTally Sum(IEnumerable<StatRow> rows) => rows.Aggregate(BoardingTally.Empty, (t, r) => t + r.Tally);
 
-    private Task<List<StatRow>> RowsForBusAsync(Guid busId, CancellationToken ct) =>
-        cache.GetOrCreateAsync($"boarding:stats:{Generation}:{busId}", e =>
+    private const string DemoStatsKey = "boarding:stats:demo";
+
+    private Task<List<StatRow>> RowsForBusAsync(Guid busId, CancellationToken ct) => Options.IncludeDemoData
+        ? Task.FromResult(cache.TryGetValue(DemoStatsKey, out List<StatRow>? demo) && demo is not null ? demo.Where(r => r.BusId == busId).ToList() : [])
+        : cache.GetOrCreateAsync($"boarding:stats:{Generation}:{busId}", e =>
         {
             e.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(Math.Max(5, Options.CacheSeconds));
             return db.StopBoardingStats.AsNoTracking().Where(s => s.BusId == busId)
@@ -217,7 +229,7 @@ public class BoardingInsightsService(AppDbContext db, BusRouteCache routes, Live
         // this route's next stop (so they head the same way, not somewhere unrelated).
         var nextBuses = new List<NextBusSuggestionView>
         {
-            new(route.Id, route.BusName, route.RouteNumber, here.Id!, here.Name, true,
+            new(route.Id, route.BusName, route.RouteNumber, here.Id!, here.Name, true, direction,
                 await NextLiveAsync(route, index, direction, nowUtc), await PredictAsync(busId, stopId, nowUtc, ct)),
         };
         if (next is not null)
@@ -245,7 +257,7 @@ public class BoardingInsightsService(AppDbContext db, BusRouteCache routes, Live
                 {
                     continue;
                 }
-                nextBuses.Add(new NextBusSuggestionView(other.Id, other.BusName, other.RouteNumber, otherStop.Id!, otherStop.Name, false,
+                nextBuses.Add(new NextBusSuggestionView(other.Id, other.BusName, other.RouteNumber, otherStop.Id!, otherStop.Name, false, otherDirection,
                     await NextLiveAsync(other, from, otherDirection, nowUtc), await PredictAsync(otherId, otherStopId, nowUtc, ct)));
             }
         }

@@ -21,8 +21,13 @@ public class BoardingOptions
     public double MediumConfidenceSample { get; set; } = 20;
     public double HighConfidenceSample { get; set; } = 50;
 
-    // Demo rows from the development seeder are only counted when this is on (never in production).
+    // Demo rows from the development seeder are only counted when this is on (never in production). With it on,
+    // statistics are kept in this server's memory and never written to the shared stop_boarding_stats table, so a
+    // local demo can never leak demo figures into another server reading the same database.
     public bool IncludeDemoData { get; set; }
+
+    // In Development only: (re)create the reproducible Dhaka demo reports at startup (BoardingDemoSeeder).
+    public bool SeedDemoData { get; set; }
 
     // How a Dhaka weekday is bucketed. Bangladesh works Sunday-Thursday; Friday is the weekly holiday and Saturday a
     // half-holiday for many offices. Days not listed are WORKDAY.
