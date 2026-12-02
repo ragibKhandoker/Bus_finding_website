@@ -3896,7 +3896,7 @@ export default {
   'Register as Driver': 'চালক হিসেবে নিবন্ধন',
   'Join SmartCommute Dhaka as a bus driver, manage your driving profile, submit verification documents, and access driver services.': 'বাস চালক হিসেবে SmartCommute Dhaka-তে যোগ দিন, ড্রাইভিং প্রোফাইল পরিচালনা করুন, যাচাইয়ের কাগজপত্র জমা দিন এবং চালক সেবা ব্যবহার করুন।',
   'Have your driving licence and NID ready': 'ড্রাইভিং লাইসেন্স ও এনআইডি হাতে রাখুন',
-  'For bus owners & transport companies': 'বাস মালিক ও পরিবহন কোম্পানির জন্য',
+  'For bus owners & companies': 'বাস মালিক ও কোম্পানির জন্য',
   'Register as Bus Owner': 'বাস মালিক হিসেবে নিবন্ধন',
   'Register your bus company, owners’ association or your own buses with SmartCommute Dhaka. An administrator verifies your organisation first.': 'আপনার বাস কোম্পানি, মালিক সমিতি বা নিজের বাস SmartCommute Dhaka-তে নিবন্ধন করুন। প্রথমে একজন অ্যাডমিন আপনার প্রতিষ্ঠান যাচাই করবেন।',
   'Have your trade licence and the representative’s NID ready': 'ট্রেড লাইসেন্স ও প্রতিনিধির এনআইডি হাতে রাখুন',

@@ -3,11 +3,16 @@
 
 /* The account-type cards: three side by side now (commuter, driver, bus owner). */
 .dv-choose-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* A card never grows past its column: the eyebrow label is width:max-content (aurora.css), which made a long label
+   push the whole card wider than its column and cut off its right side. The label wraps instead. */
+.dv-choose-grid>.dv-choice{min-width:0}
+.dv-choose .dv-choice .dv-choice-eyebrow{width:auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .dv-choice.is-owner .dv-choice-icon{background:#2459d6;color:#fff}
 .dv-choice.is-owner .dv-choice-eyebrow{color:var(--dv-blue)}
 /* The terminal photo is mostly sky at the top; show the buses. */
 .dv-choice.is-owner .dv-choice-photo img{object-position:center 78%}
 @media(max-width:1100px) and (min-width:901px){
+  .page.dv-choose{width:calc(100% - 48px)}
   .dv-choose-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dv-choice.is-owner{grid-column:1/-1}
   .dv-choice.is-owner .dv-choice-photo{height:220px}

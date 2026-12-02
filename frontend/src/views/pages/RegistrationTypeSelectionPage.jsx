@@ -26,7 +26,7 @@ const OPTIONS = [
     button: 'Register as Driver', note: 'Have your driving licence and NID ready',
   },
   {
-    id: 'owner', icon: Building2, photo: ownerPhoto, eyebrow: 'For bus owners & transport companies', title: 'Register as Bus Owner',
+    id: 'owner', icon: Building2, photo: ownerPhoto, eyebrow: 'For bus owners & companies', title: 'Register as Bus Owner',
     text: 'Register your bus company, owners’ association or your own buses with SmartCommute Dhaka. An administrator verifies your organisation first.',
     points: [[Building2, 'Organisation and representative details'], [ClipboardCheck, 'Trade licence and ID checked by an admin'], [ShieldCheck, 'Bus owner area once approved']],
     button: 'Register as Bus Owner', note: 'Have your trade licence and the representative’s NID ready',
