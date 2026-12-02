@@ -101,6 +101,43 @@ public static class BoardingPredictor
         return tally;
     }
 
+    // ---- Choosing which reports a prediction rests on ----
+
+    public const string BasisThisHour = "this_hour";
+    public const string BasisNearbyHours = "nearby_hours";
+    public const string BasisAllTimes = "all_times";
+
+    // Hours an hour apart, counting 23:00 and 00:00 as neighbours.
+    public static bool NearHour(int hour, int target) => Math.Min(Math.Abs(hour - target), 24 - Math.Abs(hour - target)) <= 1;
+
+    // The prediction for `hour` and `dayType` from one stop's buckets. It uses the most specific group with enough
+    // weighted reports: the same hour and day type, then an hour either side, then every time at the stop (trusted
+    // one confidence level less, since it mixes rush hour with quiet times). When none has enough, the estimate is
+    // observed_only, with the raw counts of the most specific group that has any reports.
+    public static (string Basis, BoardingEstimate Estimate) Choose(IEnumerable<(int Hour, string DayType, BoardingTally Tally)> buckets,
+        int hour, string dayType, BoardingOptions o)
+    {
+        var rows = buckets.ToList();
+        BoardingTally SumOf(Func<(int Hour, string DayType, BoardingTally Tally), bool> keep) =>
+            rows.Where(keep).Aggregate(BoardingTally.Empty, (t, r) => t + r.Tally);
+        var levels = new (string Basis, BoardingTally Tally)[]
+        {
+            (BasisThisHour, SumOf(r => r.Hour == hour && r.DayType == dayType)),
+            (BasisNearbyHours, SumOf(r => NearHour(r.Hour, hour) && r.DayType == dayType)),
+            (BasisAllTimes, SumOf(_ => true)),
+        };
+        foreach (var (basis, tally) in levels)
+        {
+            var estimate = Estimate(tally, o);
+            if (estimate.Mode == BoardingPredictionMode.Predicted)
+            {
+                return (basis, basis == BasisAllTimes ? estimate with { Confidence = Lower(estimate.Confidence) } : estimate);
+            }
+        }
+        var (observedBasis, observed) = levels.FirstOrDefault(l => l.Tally.Total > 0);
+        return observedBasis is null ? (BasisAllTimes, Estimate(BoardingTally.Empty, o)) : (observedBasis, Estimate(observed, o));
+    }
+
     // ---- Dhaka calendar ----
 
     public static int LocalHour(DateTime utc) => DhakaTime.FromUtc(utc).Hour;

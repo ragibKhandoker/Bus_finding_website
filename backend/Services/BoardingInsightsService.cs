@@ -17,9 +17,11 @@ public class BoardingInsightsService(AppDbContext db, BusRouteCache routes, Live
 {
     private BoardingOptions Options => options.Value;
 
-    public const string BasisThisHour = "this_hour";
-    public const string BasisNearbyHours = "nearby_hours";
-    public const string BasisAllTimes = "all_times";
+    // Cached statistics are keyed by a generation number that each rebuild moves on, so new figures are served as
+    // soon as they exist instead of when the old cache entry times out.
+    private const string GenerationKey = "boarding:stats:generation";
+
+    private long Generation => cache.TryGetValue(GenerationKey, out long g) ? g : 0;
 
     // A live bus this close to (or past) the stop is the one just missed, not the next one.
     private const double JustPassedKm = 0.15;
@@ -78,6 +80,7 @@ public class BoardingInsightsService(AppDbContext db, BusRouteCache routes, Live
             await tx.CommitAsync(ct);
         });
         db.ChangeTracker.Clear();
+        cache.Set(GenerationKey, Generation + 1);
         return buckets.Count;
     }
 
@@ -92,7 +95,7 @@ public class BoardingInsightsService(AppDbContext db, BusRouteCache routes, Live
     private static BoardingTally Sum(IEnumerable<StatRow> rows) => rows.Aggregate(BoardingTally.Empty, (t, r) => t + r.Tally);
 
     private Task<List<StatRow>> RowsForBusAsync(Guid busId, CancellationToken ct) =>
-        cache.GetOrCreateAsync($"boarding:stats:{busId}", e =>
+        cache.GetOrCreateAsync($"boarding:stats:{Generation}:{busId}", e =>
         {
             e.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(Math.Max(5, Options.CacheSeconds));
             return db.StopBoardingStats.AsNoTracking().Where(s => s.BusId == busId)
@@ -101,54 +104,33 @@ public class BoardingInsightsService(AppDbContext db, BusRouteCache routes, Live
                 .ToListAsync(ct);
         })!;
 
-    private static bool NearHour(int hour, int target) => Math.Min(Math.Abs(hour - target), 24 - Math.Abs(hour - target)) <= 1;
-
-    // The prediction for one bus at one stop at a moment. Tries the same hour and day type, then an hour either
-    // side, then every time at that stop, and says which one it used.
+    // The prediction for one bus at one stop at a moment (see BoardingPredictor.Choose for which reports it uses).
     public async Task<BoardingPredictionView> PredictAsync(Guid busId, Guid stopId, DateTime atUtc, CancellationToken ct = default)
     {
         var hour = BoardingPredictor.LocalHour(atUtc);
         var dayType = BoardingPredictor.DayTypeOf(atUtc, Options);
         var rows = (await RowsForBusAsync(busId, ct)).Where(r => r.BusStopId == stopId).ToList();
-        var levels = new (string Basis, BoardingTally Tally)[]
-        {
-            (BasisThisHour, Sum(rows.Where(r => r.Hour == hour && r.DayType == dayType))),
-            (BasisNearbyHours, Sum(rows.Where(r => NearHour(r.Hour, hour) && r.DayType == dayType))),
-            (BasisAllTimes, Sum(rows)),
-        };
         var lastUpdated = rows.Count == 0 ? (DateTime?)null : rows.Max(r => r.LastUpdated);
-
-        foreach (var (basis, tally) in levels)
+        var (basis, e) = BoardingPredictor.Choose(rows.Select(r => (r.Hour, r.DayType, r.Tally)), hour, dayType, Options);
+        string message;
+        if (e.Mode == BoardingPredictionMode.Predicted)
         {
-            var estimate = BoardingPredictor.Estimate(tally, Options);
-            if (estimate.Mode != BoardingPredictionMode.Predicted)
-            {
-                continue;
-            }
-            // Every hour of every day mixes rush hour with quiet times, so it is trusted one level less.
-            var confidence = basis == BasisAllTimes ? BoardingPredictor.Lower(estimate.Confidence) : estimate.Confidence;
             var when = basis switch
             {
-                BasisThisHour => "at this time of day",
-                BasisNearbyHours => "around this time of day",
+                BoardingPredictor.BasisThisHour => "at this time of day",
+                BoardingPredictor.BasisNearbyHours => "around this time of day",
                 _ => "at all times of day",
             };
-            return new BoardingPredictionView(busId.ToString(), stopId.ToString(), estimate.Probability, confidence, estimate.SampleSize,
-                estimate.EffectiveSampleSize, estimate.Mode, basis, hour, dayType, estimate.ObservedBoarded, estimate.ObservedFailed,
-                estimate.LastReportAt, lastUpdated,
-                $"Based on {estimate.SampleSize} passenger reports {when}. This is an estimate, not a guarantee.");
+            message = $"Based on {e.SampleSize} passenger reports {when}. This is an estimate, not a guarantee.";
         }
-
-        // Not enough for a probability: show the most specific raw counts there are, and say so.
-        var (observedBasis, observed) = levels.FirstOrDefault(l => l.Tally.Total > 0);
-        observed = observedBasis is null ? BoardingTally.Empty : observed;
-        var plain = BoardingPredictor.Estimate(observed, Options);
-        var message = observed.Total == 0
-            ? "Not enough boarding reports yet. Your report will help improve future predictions."
-            : $"Not enough data for a reliable prediction. {observed.Successful} of {observed.Total} recent reports boarded.";
-        return new BoardingPredictionView(busId.ToString(), stopId.ToString(), null, BoardingConfidence.Low, plain.SampleSize,
-            plain.EffectiveSampleSize, BoardingPredictionMode.ObservedOnly, observedBasis ?? BasisAllTimes, hour, dayType,
-            plain.ObservedBoarded, plain.ObservedFailed, plain.LastReportAt, lastUpdated, message);
+        else
+        {
+            message = e.SampleSize == 0
+                ? "Not enough boarding reports yet. Your report will help improve future predictions."
+                : $"Not enough data for a reliable prediction. {e.ObservedBoarded} of {e.SampleSize} recent reports boarded.";
+        }
+        return new BoardingPredictionView(busId.ToString(), stopId.ToString(), e.Probability, e.Confidence, e.SampleSize, e.EffectiveSampleSize,
+            e.Mode, basis, hour, dayType, e.ObservedBoarded, e.ObservedFailed, e.LastReportAt, lastUpdated, message);
     }
 
     // ---- Live arrival ----
