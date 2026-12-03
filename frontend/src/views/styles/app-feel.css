@@ -152,23 +152,19 @@
   .hp-hero::before,.cr-hero::before{display:none!important}
 }
 
-/* Sign-in role tabs: the icon never shrinks (on phones "Commuter" took its room and squeezed it to 0px), and on narrow
-   phones the label steps down a little so icon and label both fit. */
-.modal-backdrop .auth-modal .auth-tabs button svg{flex:none}
-/* Four roles (Commuter, Driver, Bus owner, Admin): one row of four, or two rows of two on phones so each label stays
-   whole. */
-.modal-backdrop .auth-modal .auth-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
-.modal-backdrop .auth-modal .auth-tabs button{white-space:nowrap}
-/* In the row of four, the icon sits above the label: side by side they are wider than a quarter of the form. */
-@media(min-width:521px){
-  .modal-backdrop .auth-modal .auth-tabs button{flex-direction:column;gap:4px;height:54px;min-width:0;padding:0 2px;font-size:14px;line-height:1.2}
-}
-@media(max-width:520px){
-  .modal-backdrop .auth-modal .auth-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:420px){
-  .modal-backdrop .auth-modal .auth-tabs{gap:3px}
-  .modal-backdrop .auth-modal .auth-tabs button{gap:5px;padding:0 4px;font-size:13.5px;min-width:0}
+/* Sign-in role tabs (Commuter, Driver, Bus owner, Admin): always one row, icon above label. Each column is as wide as
+   its label needs plus an equal share of what is left, so all four fit on narrow phones too. The chosen role is filled
+   with the theme's colour, dark enough for its white label. */
+.modal-backdrop .auth-modal{--auth-tab:linear-gradient(135deg,#0b8059,#0a6a62)}
+html[data-theme="night"] .modal-backdrop .auth-modal{--auth-tab:linear-gradient(135deg,#2f6be8,#1f55c4)}
+.modal-backdrop .auth-modal .auth-tabs{grid-template-columns:repeat(4,auto);gap:4px;padding:5px;border-radius:16px}
+.modal-backdrop .auth-modal .auth-tabs button{flex-direction:column;gap:5px;height:58px;min-width:0;padding:0 2px;border-radius:12px;
+  font-size:14px;line-height:1.2;white-space:nowrap}
+.modal-backdrop .auth-modal .auth-tabs button svg{flex:none;width:19px;height:19px}
+html .modal-backdrop .auth-modal .auth-tabs button.selected{background:var(--auth-tab);color:#fff;border-color:transparent;box-shadow:0 8px 16px -8px rgba(6,60,48,.6)}
+@media(max-width:380px){
+  .modal-backdrop .auth-modal .auth-tabs{gap:2px;padding:4px}
+  .modal-backdrop .auth-modal .auth-tabs button{font-size:13px}
 }
 
 /* Phones, "Find your bus": the route search was three columns (from · swap · to) of ~124px, which cut the place
