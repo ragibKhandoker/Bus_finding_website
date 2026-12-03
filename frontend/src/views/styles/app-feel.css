@@ -159,6 +159,10 @@
    whole. */
 .modal-backdrop .auth-modal .auth-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 .modal-backdrop .auth-modal .auth-tabs button{white-space:nowrap}
+/* In the row of four, the icon sits above the label: side by side they are wider than a quarter of the form. */
+@media(min-width:521px){
+  .modal-backdrop .auth-modal .auth-tabs button{flex-direction:column;gap:4px;height:54px;min-width:0;padding:0 2px;font-size:14px;line-height:1.2}
+}
 @media(max-width:520px){
   .modal-backdrop .auth-modal .auth-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
