@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import {
-  ArrowRight, BadgeCheck, Building2, CheckCircle2, CircleAlert, CircleX, Clock3, FileText, Headset, Loader2, Mail, MapPin, Phone, RefreshCw, UserCheck,
+  ArrowRight, BadgeCheck, Building2, BusFront, CheckCircle2, CircleAlert, CircleX, Clock3, FileText, Headset, Loader2, Mail, MapPin, Phone, Plus, RefreshCw, UserCheck,
 } from 'lucide-react'
 import { t } from '../../models/i18n'
 import { dayTime } from '../../models/driver'
@@ -111,8 +111,12 @@ export function BusOwnerStatusPage({ token, user, signedIn, openAuth, navigate }
       <header className="bo-area-head">
         <span className="dv-big-icon green"><Building2 size={24} /></span>
         <div><small>{t('Bus owner area')}</small><h2 id="bo-area-title">{area?.organizationName || s.organizationName}</h2>
-          <p>{t('Your organisation is verified. Bus owner tools will appear here as they become available.')}</p></div>
+          <p>{t('Your organisation is verified. You can now add and manage your buses.')}</p></div>
       </header>
+      <div className="dv-row">
+        <button type="button" className="button button-green" onClick={() => navigate('Owner buses')}><BusFront size={16} /> {t('My buses')}</button>
+        <button type="button" className="button button-outline" onClick={() => navigate('Owner bus new')}><Plus size={16} /> {t('Add new bus')}</button>
+      </div>
       {area ? <dl className="dv-facts">
         <div><dt><MapPin size={13} aria-hidden="true" /> {t('Office address')}</dt><dd>{area.officeAddress}</dd></div>
         <div><dt><Phone size={13} aria-hidden="true" /> {t('Organisation phone')}</dt><dd>{area.organizationPhone}</dd></div>

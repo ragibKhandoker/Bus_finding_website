@@ -39,11 +39,11 @@ export function usePrivateImage(url, token) {
   return state
 }
 
-export function DocumentPreviewModal({ document: doc, label, token, onClose }) {
+export function DocumentPreviewModal({ document: doc, label, token, onClose, subtitle = 'Private document · visible to administrators only' }) {
   const image = usePrivateImage(doc?.url, token)
   const [zoom, setZoom] = useState(1)
   const [turn, setTurn] = useState(0)
-  return <DvModal title={t(label)} subtitle={t('Private document · visible to administrators only')} onClose={onClose} wide>
+  return <DvModal title={t(label)} subtitle={t(subtitle)} onClose={onClose} wide>
     <div className="dv-viewer">
       {image.status === 'loading' && <div className="dv-center"><Loader2 size={22} className="dv-spin" /> {t('Loading document…')}</div>}
       {image.status === 'error' && <p className="dv-alert danger" role="alert"><CircleAlert size={16} /> {image.error}</p>}

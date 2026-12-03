@@ -294,6 +294,8 @@ builder.Services.AddScoped<DriverRegistrationService>();
 builder.Services.AddScoped<DriverVerificationService>();
 // Bus owner / transport owner registration and its admin verification.
 builder.Services.AddScoped<BusOwnerService>();
+// A verified bus owner's own buses.
+builder.Services.AddScoped<OwnerBusService>();
 // F22: driver duty schedules, trips and working status.
 builder.Services.AddScoped<DriverTripService>();
 builder.Services.AddScoped<DriverScheduleService>();

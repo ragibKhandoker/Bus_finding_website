@@ -71,6 +71,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<TransportOwner> TransportOwners => Set<TransportOwner>();
     public DbSet<TransportOwnerDocument> TransportOwnerDocuments => Set<TransportOwnerDocument>();
     public DbSet<TransportOwnerVerificationHistory> TransportOwnerVerificationHistory => Set<TransportOwnerVerificationHistory>();
+    public DbSet<OwnerBus> OwnerBuses => Set<OwnerBus>();
+    public DbSet<OwnerBusDocument> OwnerBusDocuments => Set<OwnerBusDocument>();
     public DbSet<DriverDocument> DriverDocuments => Set<DriverDocument>();
     public DbSet<DriverVerificationHistory> DriverVerificationHistory => Set<DriverVerificationHistory>();
     public DbSet<DriverBusAssignment> DriverBusAssignments => Set<DriverBusAssignment>();
@@ -801,6 +803,31 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(x => x.TransportOwner).WithMany(o => o.History).HasForeignKey(x => x.TransportOwnerId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Admin).WithMany().HasForeignKey(x => x.AdminId).OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(x => new { x.TransportOwnerId, x.CreatedAt });
+        });
+
+        // Buses an approved owner registered. A registration number is unique among buses that are not deleted;
+        // deleted rows are kept. Documents go with their bus, and buses with their organisation.
+        b.Entity<OwnerBus>(e =>
+        {
+            e.ToTable("owner_buses", t =>
+            {
+                t.HasCheckConstraint("ck_owner_buses_capacity", "capacity BETWEEN 1 AND 150");
+                t.HasCheckConstraint("ck_owner_buses_type", "bus_type IN ('AC', 'Non-AC')");
+                t.HasCheckConstraint("ck_owner_buses_status", "status IN ('ACTIVE', 'INACTIVE')");
+                t.HasCheckConstraint("ck_owner_buses_year", "manufacturing_year IS NULL OR manufacturing_year BETWEEN 1970 AND 2200");
+            });
+            e.HasOne(x => x.TransportOwner).WithMany().HasForeignKey(x => x.TransportOwnerId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.Version).IsRowVersion();
+            e.HasIndex(x => x.RegistrationKey).IsUnique().HasFilter("deleted_at IS NULL");
+            e.HasIndex(x => new { x.TransportOwnerId, x.CreatedAt });
+        });
+
+        b.Entity<OwnerBusDocument>(e =>
+        {
+            e.ToTable("owner_bus_documents", t => t.HasCheckConstraint("ck_owner_bus_documents_type",
+                "document_type IN ('registration_certificate', 'fitness_certificate', 'route_permit', 'other')"));
+            e.HasOne(x => x.OwnerBus).WithMany(o => o.Documents).HasForeignKey(x => x.OwnerBusId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.OwnerBusId, x.DocumentType }).IsUnique();
         });
 
         b.Entity<DriverDocument>(e =>

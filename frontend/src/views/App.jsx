@@ -10,7 +10,7 @@ import { formatNumber, getLang, loadBangla, setLang, t } from '../models/i18n'
 import { loadFullStyles } from './styles/fullStyles'
 import { getTheme, setTheme, syncThemeColor } from '../models/theme'
 import { continueLastSession, endSession, forgetLastSession, loadSession, saveSessionUser, startSession } from '../models/session'
-import { ADMIN_FOCUS_KEY, NAVIGATE_EVENT, PAGE_LOADER_MS, PAGE_LOADER_NAMES, PAGE_PATHS, DRIVER_CONSOLE_PAGES, busOwnerApplicationPath, busPath, currentUrl, driverApplicationPath, driverTripPath, historyIndex, pageFromPath, paramFromPath, pushEntry, replaceEntry, ridePath } from '../controllers/router'
+import { ADMIN_FOCUS_KEY, NAVIGATE_EVENT, PAGE_LOADER_MS, PAGE_LOADER_NAMES, PAGE_PATHS, DRIVER_CONSOLE_PAGES, busOwnerApplicationPath, busPath, currentUrl, ownerBusPath, driverApplicationPath, driverTripPath, historyIndex, pageFromPath, paramFromPath, pushEntry, replaceEntry, ridePath } from '../controllers/router'
 import { THEME_OPTIONS, ThemeMenu } from './components/common'
 import { HomePage } from './pages/HomePage'
 import { PageErrorBoundary } from './components/PageErrorBoundary'
@@ -83,6 +83,10 @@ const BusOwnerRegistrationPage = lazyPage(() => import('./pages/BusOwnerRegistra
 const BusOwnerStatusPage = lazyPage(() => import('./pages/BusOwnerStatusPage'), 'BusOwnerStatusPage')
 const AdminBusOwnerVerificationPage = lazyPage(() => import('./pages/AdminBusOwnerVerificationPage'), 'AdminBusOwnerVerificationPage')
 const AdminBusOwnerApplicationPage = lazyPage(() => import('./pages/AdminBusOwnerVerificationPage'), 'AdminBusOwnerApplicationPage')
+// A verified bus owner's own buses.
+const OwnerBusesPage = lazyPage(() => import('./pages/OwnerBusesPage'), 'OwnerBusesPage')
+const OwnerBusDetailsPage = lazyPage(() => import('./pages/OwnerBusesPage'), 'OwnerBusDetailsPage')
+const OwnerBusFormPage = lazyPage(() => import('./pages/OwnerBusesPage'), 'OwnerBusFormPage')
 
 export function PageLoader({ page }) {
   return (
@@ -116,6 +120,9 @@ const APP_TABS = [
   { label: 'Community', icon: Users, target: 'Complaints', pages: ['Complaints', 'Route suggestions', 'Lost & found', 'Friends', 'Messages', 'Notifications', 'Verification'] },
 ]
 
+// A verified bus owner's bus management.
+const OWNER_BUS_PAGES = ['Owner buses', 'Owner bus new', 'Owner bus', 'Owner bus edit']
+
 // The More menu, in sections. Driver, bus owner and admin sections appear only for those accounts.
 const MORE_SECTIONS = (isDriver, isAdmin, isBusOwner = false) => [
   ['Commute', [['Book a bus', 'Book a bus pickup', BusFront], ['Boarding assistant', 'Boarding assistant', Hourglass], ['Demand heatmap', 'Bus demand heatmap', Flame], ['Live tracking', 'Live bus tracking', Radio], ['Crowd reports', 'Bus crowd & seats', Users], ['Map', 'Map & fare calculator', MapIcon], ['Favourites', 'Favourite buses', Heart], ['Travel preferences', 'Travel preferences', Route]]],
@@ -123,7 +130,7 @@ const MORE_SECTIONS = (isDriver, isAdmin, isBusOwner = false) => [
   ['Payments & rewards', [['Wallet', 'My wallet', Wallet], ['GPay', 'GPay & recharge', CreditCard], ['Offers', 'Offers & rewards', Gift]]],
   ['Help', [['Lost & found', 'Lost & found', PackageSearch], ['Complaints', 'Complaint & Feedback', ClipboardList], ['Route suggestions', 'Suggest a route or stop', Lightbulb], ['Verification', 'Account verification', BadgeCheck], ['Support', 'Contact admin', CircleHelp]]],
   ...(isDriver ? [['Driver', [['Driver dashboard', 'Driver dashboard', LayoutDashboard]]]] : []),
-  ...(isBusOwner ? [['Bus owner', [['Bus owner status', 'My organisation & verification', Building2]]]] : []),
+  ...(isBusOwner ? [['Bus owner', [['Owner buses', 'My buses', BusFront], ['Bus owner status', 'My organisation & verification', Building2]]]] : []),
   ...(isAdmin ? [['Admin', [['Admin', 'Admin · Users', ShieldCheck], ['Driver verification', 'Admin · Driver verification', BadgeCheck], ['Bus owner verification', 'Admin · Bus owner verification', Building2], ['Driver operations', 'Admin · Driver schedules', BusFront], ['Admin bookings', 'Admin · Bus bookings & cash', Ticket]]]] : []),
 ]
 
@@ -176,7 +183,8 @@ export function App() {
   const showPage = useCallback((target, { replace = false, route = null, search = '' } = {}) => {
     const path = target === 'Bus details' && route ? busPath(route) : target === 'Ride details' && route ? ridePath(route)
       : target === 'Driver application' && route ? driverApplicationPath(route) : target === 'Driver trip' && route ? driverTripPath(route)
-      : target === 'Bus owner application' && route ? busOwnerApplicationPath(route) : PAGE_PATHS[target] || '/'
+      : target === 'Bus owner application' && route ? busOwnerApplicationPath(route)
+      : (target === 'Owner bus' || target === 'Owner bus edit') && route ? ownerBusPath(route, target === 'Owner bus edit') : PAGE_PATHS[target] || '/'
     const same = search ? currentUrl() === path + search : window.location.pathname === path
     if (!same) {
       if (replace) replaceEntry(path + search, { page: target, scrollY: 0, busView: undefined })
@@ -303,7 +311,7 @@ export function App() {
     navigate('Admin')
   }
   // A short loading screen each time the page changes (tabs, links, back and forward), then the page fades in.
-  const pageKey = page === 'Bus details' || page === 'Ride details' || page === 'Driver application' || page === 'Driver trip' || page === 'Bus owner application' ? `${page}:${routeNumber}` : page
+  const pageKey = page === 'Bus details' || page === 'Ride details' || page === 'Driver application' || page === 'Driver trip' || page === 'Bus owner application' || page === 'Owner bus' || page === 'Owner bus edit' ? `${page}:${routeNumber}` : page
   const [loadingPage, setLoadingPage] = useState('')
   const shownKey = useRef(pageKey)
   // True until the first move to another page: the page the site opens on is drawn without the fade-in.
@@ -342,12 +350,13 @@ export function App() {
               <Icon size={16} aria-hidden="true" className="nav-icon" /><span>{t(item)}</span></button>
           })}
           <div className="more-nav-wrap" ref={moreRef}>
-            <button className={['Friends', 'Messages', 'Notifications', 'Offers', 'Lost & found', 'Complaints', 'Travel preferences', 'Route suggestions', 'Crowd reports', 'My crowd reports', 'Map', 'Favourites', 'Wallet', 'GPay', 'Verification', 'Admin', 'Driver status', 'Driver verification', 'Driver application', 'Driver operations', 'Live tracking', 'Bus owner status', 'Bus owner verification', 'Bus owner application', ...DRIVER_CONSOLE_PAGES].includes(page) ? 'nav-link active' : 'nav-link'} aria-expanded={moreMenu} onClick={() => setMoreMenu(!moreMenu)}><LayoutGrid size={16} aria-hidden="true" className="nav-icon" /><span>{t('More')}</span> <ChevronDown size={13} className="nav-chevron" /></button>
+            <button className={['Friends', 'Messages', 'Notifications', 'Offers', 'Lost & found', 'Complaints', 'Travel preferences', 'Route suggestions', 'Crowd reports', 'My crowd reports', 'Map', 'Favourites', 'Wallet', 'GPay', 'Verification', 'Admin', 'Driver status', 'Driver verification', 'Driver application', 'Driver operations', 'Live tracking', 'Bus owner status', 'Bus owner verification', 'Bus owner application', ...OWNER_BUS_PAGES, ...DRIVER_CONSOLE_PAGES].includes(page) ? 'nav-link active' : 'nav-link'} aria-expanded={moreMenu} onClick={() => setMoreMenu(!moreMenu)}><LayoutGrid size={16} aria-hidden="true" className="nav-icon" /><span>{t('More')}</span> <ChevronDown size={13} className="nav-chevron" /></button>
             {moreMenu && <div className="more-nav-menu">{MORE_SECTIONS(isDriver, isAdmin, isBusOwner).map(([heading, items]) => <div key={heading} className="more-nav-section">
               <small className="more-nav-heading">{t(heading)}</small>
               {items.map(([target, label, Icon]) => {
                 const current = page === target || (target === 'Crowd reports' && page === 'My crowd reports') || (target === 'Driver verification' && page === 'Driver application')
                   || (target === 'Bus owner verification' && page === 'Bus owner application')
+                  || (target === 'Owner buses' && OWNER_BUS_PAGES.includes(page))
                   || (target === 'Driver dashboard' && (page === 'Driver status' || DRIVER_CONSOLE_PAGES.includes(page)))
                 return <button key={target} className={current ? 'current' : ''} onClick={() => navigate(target)}>
                   <span className="more-nav-icon"><Icon size={15} aria-hidden="true" /></span><span className="more-nav-label">{t(label)}</span><ArrowRight size={13} /></button>
@@ -429,6 +438,12 @@ export function App() {
           setUser(nextUser)
         }} />}
         {page === 'Bus owner status' && <BusOwnerStatusPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} navigate={navigate} />}
+        {OWNER_BUS_PAGES.includes(page) && (() => {
+          const ownerProps = { token, user, signedIn, openAuth: () => setAuthMode('login'), navigate, notify }
+          if (page === 'Owner buses') return <OwnerBusesPage {...ownerProps} />
+          if (page === 'Owner bus') return <OwnerBusDetailsPage key={pageKey} {...ownerProps} busId={routeNumber} />
+          return <OwnerBusFormPage key={pageKey} {...ownerProps} busId={page === 'Owner bus edit' ? routeNumber : null} />
+        })()}
         {page === 'Bus owner verification' && <AdminBusOwnerVerificationPage token={token} signedIn={signedIn} isAdmin={isAdmin} openAuth={() => setAuthMode('admin')} navigate={navigate} />}
         {page === 'Bus owner application' && <AdminBusOwnerApplicationPage key={routeNumber} userId={routeNumber} token={token} signedIn={signedIn} isAdmin={isAdmin} openAuth={() => setAuthMode('admin')} navigate={navigate} notify={notify} />}
         {page === 'Driver status' && <DriverVerificationStatusPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} navigate={navigate} notify={notify} />}
