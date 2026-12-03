@@ -17,6 +17,13 @@
   .dv-choice.is-owner{grid-column:1/-1}
   .dv-choice.is-owner .dv-choice-photo{height:220px}
 }
+/* Cards side by side share their rows (photo, eyebrow, title, text, list, button, note), so the buttons line up
+   however long each card's text is. */
+@media(min-width:901px){
+  .dv-choose-grid>.dv-choice{display:grid;grid-row:span 7;grid-template-rows:subgrid;row-gap:0}
+  .dv-choose-grid .dv-choice-body{grid-row:span 6;grid-template-rows:subgrid;row-gap:10px}
+  .dv-choose-grid .dv-choice ul{align-content:start}
+}
 @media(max-width:900px){
   .dv-choose-grid{grid-template-columns:1fr}
 }
