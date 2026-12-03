@@ -144,20 +144,26 @@
 .adm-kpi.danger .adm-kpi-icon{background:var(--bg-bb463d);color:var(--fg-ffffff);animation:adm-blink 1.6s ease-in-out infinite}
 .adm-kpi.danger .adm-kpi-text em{color:var(--fg-b4402f);font-weight:700}
 
-.adm-tabs{position:relative;z-index:5;display:flex;gap:4px;padding:5px;margin-bottom:18px;border:1px solid var(--bd-e2e9e4);border-radius:14px;background:var(--bg-ffffff);box-shadow:0 10px 24px -20px rgba(22,66,48,.4)}
-/* Every section fits inside the box: side by side when there is room, otherwise in even rows, never scrolling sideways. */
-.adm-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
-/* Too narrow for all seven in one row: two even rows (4 + 3) instead of a long row and a short one. */
-@media(max-width:1320px){.adm-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.adm-tabs::-webkit-scrollbar{display:none}
-.adm-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;padding:6px 12px;line-height:1.25;text-align:center;border:0;border-radius:10px;background:none;color:var(--fg-5f6f66);font-size:14px;font-weight:700;transition:background .15s,color .15s}
+/* The section menu: equal tiles, icon above a short name, the number waiting in the corner. Nine sections, so one row of
+   nine on a computer and three even rows of three on smaller screens. */
+.adm-tabs{position:relative;z-index:5;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;padding:10px;margin-bottom:18px;border:1px solid var(--bd-e2e9e4);border-radius:18px;background:var(--bg-ffffff);box-shadow:0 10px 24px -20px rgba(22,66,48,.4)}
+.adm-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:88px;padding:12px 4px 10px;border:1px solid transparent;border-radius:13px;background:none;color:var(--fg-4b5d54);font-size:13.5px;font-weight:700;line-height:1.2;text-align:center;transition:background .15s,color .15s,border-color .15s}
+.adm-tab-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--bg-e2f4e9);color:var(--fg-14805a);transition:background .15s,color .15s}
+.adm-tab-label{max-width:100%;overflow-wrap:anywhere}
 .adm-tab:hover{background:var(--bg-f0f5f1);color:var(--fg-13281f)}
 .adm-tab.selected{background:var(--bg-13281f);color:var(--fg-ffffff)}
-.adm-tab-count{min-width:22px;height:22px;padding:0 7px;border-radius:999px;display:grid;place-items:center;background:var(--bg-19865e);color:var(--fg-ffffff);font-size:12px;font-weight:800}
-.adm-tab-count.muted{background:var(--bg-eef3f0);color:var(--fg-5f6f66)}
-.adm-tab.selected .adm-tab-count.muted{background:rgba(255,255,255,.18);color:var(--fg-ffffff)}
-.adm-tab>svg,.adm-tab-count{flex:none}
-.adm-tab-count.alert{background:var(--bg-bb463d)}
+.adm-tab.selected .adm-tab-icon{background:rgba(255,255,255,.16);color:inherit}
+.adm-tab-count{position:absolute;top:6px;left:calc(50% + 10px);min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:grid;place-items:center;background:#c2410c;color:#fff;font-size:11.5px;font-weight:800;line-height:1;box-shadow:0 0 0 2px var(--bg-ffffff)}
+.adm-tab-count.muted{background:var(--bg-eef3f0);color:var(--fg-4b5d54)}
+.adm-tab-count.alert{background:#b91c1c}
+.adm-tab.selected .adm-tab-count{box-shadow:0 0 0 2px var(--bg-13281f)}
+@media(max-width:1000px){
+  .adm-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .adm-tab{border-color:var(--bd-e2e9e4)}
+}
+@media(max-width:360px){.adm-tabs .adm-tab{padding-inline:2px;font-size:11.5px}}
+html[data-theme="night"] .adm-tab.selected{background:#101a3c}
+html[data-theme="night"] .adm-tab.selected .adm-tab-count{box-shadow:0 0 0 2px #101a3c}
 .adm-panel{animation:adm-in .25s ease-out}
 .adm-panel .sp-admin-card{margin-bottom:0}
 .adm-loading{display:grid;place-items:center;min-height:220px}
@@ -194,12 +200,10 @@
   .adm-hero h1{font-size:28px}
   .adm-updated{right:22px;top:14px}
   .adm-kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin:-30px 10px 18px;gap:10px}
-  /* Sticks under the site header while the section below scrolls; solid so nothing shows through it. */
-  .adm-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:520px){
-  .adm-tabs{grid-template-columns:1fr 1fr}
-  .adm-tab{justify-content:flex-start;font-size:13px;padding:6px 10px}
+  .adm-tabs{gap:7px;padding:8px}
+  .adm-tab{min-height:84px;font-size:13px}
   .adm-kpis{margin:-28px 0 16px}
   .adm-kpi{padding:13px;gap:10px}
   .adm-kpi-icon{width:36px;height:36px}

@@ -89,17 +89,18 @@ export function AdminBusOwnerVerificationCard({ navigate, pending }) {
   </section>
 }
 
-// The Admin page's sections, in tab order. focus: the section id a profile shortcut asks for.
+// The Admin page's sections, in tab order. focus: the section id a profile shortcut asks for. label: the short name on
+// the menu tile; the section's own heading has the full one.
 export const ADMIN_TABS = [
-  { id: 'requests', focus: 'sp-requests-title', icon: KeyRound, label: 'Password requests' },
-  { id: 'inbox', focus: 'sp-inbox-title', icon: Inbox, label: 'Support inbox' },
+  { id: 'requests', focus: 'sp-requests-title', icon: KeyRound, label: 'Passwords' },
+  { id: 'inbox', focus: 'sp-inbox-title', icon: Inbox, label: 'Inbox' },
   { id: 'verifications', focus: 'admin-verifications', icon: BadgeCheck, label: 'Verifications' },
-  { id: 'drivers', focus: 'admin-drivers', icon: BusFront, label: 'Driver verification' },
-  { id: 'owners', focus: 'admin-bus-owners', icon: Building2, label: 'Bus owner verification' },
+  { id: 'drivers', focus: 'admin-drivers', icon: BusFront, label: 'Drivers' },
+  { id: 'owners', focus: 'admin-bus-owners', icon: Building2, label: 'Bus owners' },
   { id: 'users', focus: 'admin-users', icon: Users, label: 'Users' },
-  { id: 'complaints', focus: 'admin-complaints', icon: ClipboardList, label: 'Complaint Management' },
-  { id: 'suggestions', focus: 'admin-route-suggestions', icon: Lightbulb, label: 'Route & Stop Suggestions' },
-  { id: 'offers', focus: 'admin-offers', icon: Gift, label: 'Offers & rewards' },
+  { id: 'complaints', focus: 'admin-complaints', icon: ClipboardList, label: 'Complaints' },
+  { id: 'suggestions', focus: 'admin-route-suggestions', icon: Lightbulb, label: 'Suggestions' },
+  { id: 'offers', focus: 'admin-offers', icon: Gift, label: 'Offers' },
 ]
 
 export const USER_ROLE_FILTERS = [['all', 'All'], ['commuter', 'Commuters'], ['driver', 'Drivers'], ['bus_owner', 'Bus owners'], ['admin', 'Admins']]
@@ -224,7 +225,7 @@ export function AdminPage({ user, token, signedIn, isAdmin, openAuth, notify, na
         const alert = item.id === 'inbox' && stats?.emergencyMessages > 0
         return <button key={item.id} type="button" role="tab" id={`adm-tab-${item.id}`} aria-selected={tab === item.id} aria-controls="adm-panel"
           className={`adm-tab${tab === item.id ? ' selected' : ''}`} onClick={() => setTab(item.id)}>
-          <Icon size={16} /> <span>{t(item.label)}</span>
+          <span className="adm-tab-icon"><Icon size={19} /></span><span className="adm-tab-label">{t(item.label)}</span>
           {stats && (item.id === 'users' || count > 0) && <span className={`adm-tab-count${alert ? ' alert' : item.id === 'users' ? ' muted' : ''}`}>{formatNumber(count || 0)}</span>}
         </button>
       })}

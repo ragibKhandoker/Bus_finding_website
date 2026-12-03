@@ -62,7 +62,7 @@ describe('admin profile', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Admin panel.' })).toBeTruthy()
     expect(window.location.pathname).toBe('/admin')
     expect(within(document.querySelector('main')).getByText('Forgot-password requests')).toBeTruthy()
-    expect(screen.getByRole('tab', { name: /Password requests/ }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('tab', { name: /Passwords/ }).getAttribute('aria-selected')).toBe('true')
   })
 
   it('shows live numbers on the admin dashboard and switches sections with the tabs', async () => {
