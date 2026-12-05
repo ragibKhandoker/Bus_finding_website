@@ -90,22 +90,22 @@ phones it becomes app-like, with a bottom tab bar (Commute, Help, Community) and
   <tr>
     <td align="center"><b>Home</b><br><sub>☀️ Light</sub></td>
     <td><img src="screenshots/home-web.png" alt="Home page, light theme, desktop" width="600"></td>
-    <td align="center"><img src="screenshots/home-mobile.png" alt="Home page, light theme, phone" width="220"></td>
+    <td align="center"><img src="screenshots/home-phone.png" alt="Home page, light theme, phone" width="220"></td>
   </tr>
   <tr>
     <td align="center"><b>Find a bus</b><br><sub>🌙 Dark</sub></td>
     <td><img src="screenshots/find-bus-web.png" alt="Find a bus page, dark theme, desktop" width="600"></td>
-    <td align="center"><img src="screenshots/find-bus-mobile.png" alt="Find a bus page, dark theme, phone" width="220"></td>
+    <td align="center"><img src="screenshots/find-bus-phone.png" alt="Find a bus page, dark theme, phone" width="220"></td>
   </tr>
   <tr>
     <td align="center"><b>Bus routes</b><br><sub>🌌 Night</sub></td>
     <td><img src="screenshots/bus-routes-web.png" alt="Bus routes page, night theme, desktop" width="600"></td>
-    <td align="center"><img src="screenshots/bus-routes-mobile.png" alt="Bus routes page, night theme, phone" width="220"></td>
+    <td align="center"><img src="screenshots/bus-routes-phone.png" alt="Bus routes page, night theme, phone" width="220"></td>
   </tr>
   <tr>
     <td align="center"><b>Map &amp; fare</b><br><sub>🌙 Dark</sub></td>
     <td><img src="screenshots/map-web.png" alt="Map and fare calculator, dark theme, desktop" width="600"></td>
-    <td align="center"><img src="screenshots/map-mobile.png" alt="Map and fare calculator, dark theme, phone" width="220"></td>
+    <td align="center"><img src="screenshots/map-phone.png" alt="Map and fare calculator, dark theme, phone" width="220"></td>
   </tr>
 </table>
 
