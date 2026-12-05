@@ -77,9 +77,9 @@ ASP.NET Core API and a PostgreSQL database, deployed and live.
 
 ## Screenshots
 
-The same four pages of the live site on a desktop browser and on an Android phone, shown across the app's three
-themes. On desktop the app uses a top navigation bar and wide grids; on phones it becomes app-like, with a bottom tab
-bar and stacked cards.
+The same four pages of the live site on a desktop browser and on an Android phone (Pixel 7 emulator, Android 15),
+shown across the app's three themes, as of 6 Dec 2026. On desktop the app uses a top navigation bar and wide grids; on
+phones it becomes app-like, with a bottom tab bar (Commute, Help, Community) and stacked cards.
 
 <table>
   <tr>
