@@ -125,7 +125,9 @@ function FleetDashboard({ token, navigate, notify }) {
         <button type="button" className="button button-green" onClick={() => navigate('Bus owner status')}>{t('See verification status')}</button></div>
     }
     return <><FleetHeader connection={connection} onRefresh={() => load()} /><div className="dv-alert danger" role="alert"><CircleAlert size={18} />
-      <span>{t(state.error?.message || 'Could not load your fleet.')}</span>
+      <span>{state.error?.status === 404
+        ? t('Live fleet tracking is not available on the server yet. Please try again in a few minutes.')
+        : t(state.error?.message || 'Could not load your fleet.')}</span>
       <button type="button" className="dv-chip" onClick={() => load()}><RefreshCw size={13} /> {t('Try again')}</button></div></>
   }
 

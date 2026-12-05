@@ -3996,6 +3996,7 @@ export default {
   'A bus with this registration number is already registered.': 'এই রেজিস্ট্রেশন নম্বরের বাস আগে থেকেই নিবন্ধিত।',
   'This bus was changed at the same time somewhere else. Reload it and try again.': 'এই বাসটি একই সময়ে অন্য কোথাও বদলানো হয়েছে। আবার লোড করে চেষ্টা করুন।',
   // ---- Live fleet tracking (bus owner) ----
+  'Live fleet tracking is not available on the server yet. Please try again in a few minutes.': 'লাইভ ফ্লিট ট্র্যাকিং এখনো সার্ভারে চালু হয়নি। কয়েক মিনিট পর আবার চেষ্টা করুন।',
   'Live fleet tracking': 'লাইভ ফ্লিট ট্র্যাকিং',
   'Where your buses are, whether they keep to their routes and schedules, and anything that needs your attention.': 'আপনার বাসগুলো কোথায়, রুট ও সময়সূচি মেনে চলছে কি না, আর কোথায় আপনার নজর দরকার।',
   'Live updates on': 'লাইভ আপডেট চালু',
