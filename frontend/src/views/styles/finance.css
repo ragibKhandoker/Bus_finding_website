@@ -38,7 +38,11 @@ html:is([data-theme="dark"],[data-theme="night"]) :is(.fin-page,.fin-form,.fin-r
   box-shadow:var(--dv-shadow);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
 .fin-hub-card:hover{border-color:color-mix(in srgb,var(--dv-green) 55%,var(--dv-border));transform:translateY(-2px)}
 .fin-hub-card:focus-visible{outline:2px solid var(--dv-green);outline-offset:2px}
-.fin-hub-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:color-mix(in srgb,var(--dv-green) 14%,transparent);color:var(--dv-green)}
+.fin-hub-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:var(--dv-green);color:#fff;
+  box-shadow:0 6px 14px -8px var(--dv-green),inset 0 0 0 1px rgba(255,255,255,.18)}
+/* Solid tile, icon in a contrasting colour: never green on green, whatever the theme's surface. */
+html:is([data-theme="dark"],[data-theme="night"]) .fin-hub-icon{background:#4fc48f;color:#06231a;box-shadow:0 6px 14px -8px rgba(0,0,0,.6)}
+.fin-hub-icon svg{stroke-width:2.3}
 .fin-hub-text{display:grid;gap:3px;min-width:0;flex:1}
 .fin-hub-text b{font-size:15.5px;color:var(--ink)}
 .fin-hub-text small{font-size:13px;line-height:1.4;color:var(--muted)}
