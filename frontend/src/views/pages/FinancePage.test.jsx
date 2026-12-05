@@ -1,7 +1,7 @@
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { FinancePage } from './FinancePage'
+import { FinancePage, labelTableCells } from './FinancePage'
 import { fuelTotal, periodRange, taka, takaShort } from '../../models/finance'
 
 const owner = { role: 'bus_owner', name: 'Owner' }
@@ -68,6 +68,18 @@ describe('finance helpers', () => {
     expect(periodRange('lastMonth', '2026-03-10')).toEqual({ from: '2026-02-01', to: '2026-02-28' })
     expect(periodRange('week', '2026-12-05')).toEqual({ from: '2026-12-05', to: '2026-12-05' }) // 5 Dec 2026 is a Saturday
     expect(periodRange('custom', '2026-12-05', { from: '2026-10-01', to: '2026-10-31' })).toEqual({ from: '2026-10-01', to: '2026-10-31' })
+  })
+})
+
+describe('tables on phones', () => {
+  it('gives every cell its column name, but not the screen-reader-only action column', () => {
+    const root = document.createElement('div')
+    root.innerHTML = '<table class="fin-table"><thead><tr><th>Bus</th><th>Revenue</th><th><span class="sr-only">Actions</span></th></tr></thead>'
+      + '<tbody><tr><td>DHAKA-11</td><td>৳0</td><td>x</td></tr><tr><td colspan="3">No records</td></tr></tbody></table>'
+    labelTableCells(root)
+    const cells = root.querySelectorAll('td')
+    expect([...cells].map((c) => c.getAttribute('data-label'))).toEqual(['Bus', 'Revenue', '', ''])
+    expect(root.querySelector('table').classList.contains('is-stackable')).toBe(true)
   })
 })
 

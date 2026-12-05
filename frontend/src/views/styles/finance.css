@@ -222,6 +222,27 @@ html:is([data-theme="dark"],[data-theme="night"]) .fin-anomalies li>svg{color:#f
   .fin-section-head .dv-row .button{flex:1 1 auto;justify-content:center}
 }
 
+/* ---- Phones: each table row becomes a card, "column name — value" per line, so nothing runs off the side ---- */
+@media (max-width:640px){
+  .fin-table-wrap:has(.is-stackable){overflow:visible;border:0;background:transparent}
+  .fin-table.is-stackable,.fin-table.is-stackable tbody,.fin-table.is-stackable tr,.fin-table.is-stackable td{display:block;width:100%}
+  .fin-table.is-stackable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .fin-table.is-stackable tbody{display:grid;gap:10px}
+  .fin-table.is-stackable tr{padding:4px 14px;border:1px solid var(--dv-border);border-radius:14px;background:var(--surface);box-shadow:var(--dv-shadow)}
+  .fin-table.is-stackable tbody tr:hover td{background:transparent}
+  .fin-table.is-stackable td{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--dv-border);
+    text-align:right;white-space:normal;overflow-wrap:anywhere;max-width:none}
+  .fin-table.is-stackable td:last-child{border-bottom:0}
+  .fin-table.is-stackable td::before{content:attr(data-label);flex:none;max-width:48%;text-align:left;color:var(--muted);font-size:12.5px;font-weight:700}
+  .fin-table.is-stackable td[data-label=""]::before{content:none}
+  .fin-table.is-stackable td[data-label=""]{justify-content:flex-end}
+  /* The first cell names the row (bus, trip, route, date): shown as the card's title. */
+  .fin-table.is-stackable td:first-child{justify-content:flex-start;text-align:left;font-size:15px;font-weight:800;color:var(--ink)}
+  .fin-table.is-stackable td:first-child::before{content:none}
+  .fin-table.is-stackable td.fin-actions{justify-content:flex-end}
+  .fin-table.is-stackable .fin-sub{display:inline;margin-left:6px}
+}
+
 /* ---- Print / save as PDF: only the report ---- */
 @media print{
   body *{visibility:hidden}

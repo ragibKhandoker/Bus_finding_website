@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle, ArrowDownRight, ArrowUpRight, BarChart3, BusFront, ChevronLeft, ChevronRight, CircleAlert, Download, Eye, FileText, Fuel, Landmark,
   LayoutDashboard, Loader2, Lock, Pencil, Plus, Printer, Receipt, RefreshCw, Route, Trash2, TrendingUp, Trophy, Wallet, Wrench,
@@ -31,7 +31,35 @@ export function FinancePage({ token, user, signedIn, openAuth, navigate, notify 
     return <div className="page inner-page dv-page"><div className="dv-panel dv-empty"><span><BusFront size={24} /></span><b>{t('This page is for bus owners')}</b>
       <small>{t('Register as a bus owner to apply for a bus owner account.')}</small></div></div>
   }
-  return <div className="page inner-page dv-page fin-page"><FinanceApp token={token} navigate={navigate} notify={notify} /></div>
+  return <FinancePageShell><FinanceApp token={token} navigate={navigate} notify={notify} /></FinancePageShell>
+}
+
+// On phones each table row is shown as a card (see finance.css), which needs every cell to know its column's name.
+// The cells get it from the table's header, also as tables load and change.
+export function labelTableCells(root) {
+  root.querySelectorAll('table.fin-table').forEach((table) => {
+    // A header that is only there for screen readers (the action buttons' column) gives no visible label.
+    const heads = [...table.querySelectorAll('thead th')].map((th) => (th.querySelector('.sr-only') ? '' : th.textContent.trim()))
+    if (!heads.length) return
+    table.classList.add('is-stackable')
+    table.querySelectorAll('tbody tr').forEach((row) => [...row.children].forEach((cell, i) => {
+      const label = cell.colSpan > 1 ? '' : heads[i] || ''
+      if (cell.getAttribute('data-label') !== label) cell.setAttribute('data-label', label)
+    }))
+  })
+}
+
+function FinancePageShell({ children }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const root = ref.current
+    if (!root) return undefined
+    labelTableCells(root)
+    const watch = new MutationObserver(() => labelTableCells(root))
+    watch.observe(root, { childList: true, subtree: true, characterData: true })
+    return () => watch.disconnect()
+  }, [])
+  return <div ref={ref} className="page inner-page dv-page fin-page">{children}</div>
 }
 
 function FinanceApp({ token, navigate, notify }) {
