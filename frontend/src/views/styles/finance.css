@@ -180,14 +180,21 @@ html:is([data-theme="dark"],[data-theme="night"]) .fin-anomalies li>svg{color:#f
 }
 @media (max-width:900px){
   .fin-layout{grid-template-columns:1fr}
-  .fin-nav{position:static;display:flex;overflow-x:auto;scrollbar-width:none}
-  .fin-nav button{flex:none;white-space:nowrap}
+  /* Every section stays in view: a tidy grid of equal tabs instead of a strip that scrolls off the edge. */
+  .fin-nav{position:static;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px}
+  .fin-nav button{justify-content:center;gap:7px;min-height:44px;padding:8px 10px;font-size:13.5px;text-align:center;line-height:1.25;
+    border:1px solid transparent}
+  .fin-nav button span{min-width:0;overflow-wrap:anywhere}
+  .fin-nav button svg{flex:none}
+  .fin-nav button.is-active{border-color:color-mix(in srgb,var(--dv-green) 45%,transparent)}
   .fin-chart-grid,.fin-insights{grid-template-columns:1fr}
 }
 @media (max-width:640px){
   .fin-page{width:calc(100% - 24px)}
   .fin-cards,.fin-cards.is-small,.fin-report-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fin-filter{max-width:none;flex:1 1 140px}
+  .fin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fin-nav button{justify-content:flex-start;text-align:left;font-size:13px}
   .fin-form .fin-pair-fields{grid-template-columns:1fr}
   .fin-section-head .dv-row{width:100%}
   .fin-section-head .dv-row .button{flex:1 1 auto;justify-content:center}
