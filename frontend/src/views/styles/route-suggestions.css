@@ -113,7 +113,8 @@
 .sug-primary:disabled,.sug-ghost:disabled{opacity:.55;cursor:not-allowed}
 
 /* Action bar */
-.sug-actions{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:16px 28px;border-radius:0 0 12px 12px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(6px)}
+/* The submit bar sits at the end of the form and scrolls with it (it used to stick to the bottom of the screen). */
+.sug-actions{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:16px 28px;border-radius:0 0 12px 12px;background:color-mix(in srgb,var(--surface) 92%,transparent)}
 .sug-note{display:flex;align-items:center;gap:7px;margin:0;font-size:13px;color:var(--muted)}
 .sug-note svg{color:var(--cp-green);flex:none}
 .sug-form-error{flex-basis:100%;order:-1;margin:0;padding:9px 12px;border-radius:8px;background:color-mix(in srgb,var(--cp-red) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--cp-red) 30%,transparent)}
