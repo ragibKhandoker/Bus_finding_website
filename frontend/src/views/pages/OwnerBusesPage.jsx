@@ -12,6 +12,7 @@ import { SignInPrompt } from '../components/common'
 import { DvField, SectionCard } from '../components/driver/DriverFormSections'
 import { DocumentUploadField } from '../components/driver/DocumentUploadField'
 import { ConfirmDialog, DocumentPreviewModal, usePrivateImage } from '../components/driver/DriverModals'
+import { OwnerBusDriverSection } from '../components/FleetDriverLink'
 
 // A bus owner's bus management: My buses, add, edit, details and delete. Only for verified bus owners; the server
 // decides that for every request, and only ever returns the signed-in owner's own buses.
@@ -220,6 +221,7 @@ function BusDetails({ busId, token, navigate, notify }) {
         </div>
       </div>
     </section>
+    <OwnerBusDriverSection busId={bus.id} token={token} notify={notify} navigate={navigate} />
     {bus.description && <section className="dv-panel"><h3><FileText size={17} /> {t('Description')}</h3><p className="bo-bus-text">{bus.description}</p></section>}
     <section className="dv-panel"><h3><FileImage size={17} /> {t('Documents')}</h3>
       <div className="dv-doc-grid">{BUS_DOCUMENTS.map(({ type, label }) => {

@@ -64,6 +64,7 @@ builder.Services.Configure<GoogleMapsOptions>(builder.Configuration.GetSection("
 builder.Services.Configure<DriverVerificationOptions>(builder.Configuration.GetSection("DriverVerification"));
 builder.Services.Configure<DriverTripOptions>(builder.Configuration.GetSection("DriverTrips"));
 builder.Services.Configure<LiveLocationOptions>(builder.Configuration.GetSection("LiveLocation"));
+builder.Services.Configure<FleetTrackingOptions>(builder.Configuration.GetSection("FleetTracking"));
 builder.Services.Configure<BookingOptions>(builder.Configuration.GetSection("Bookings"));
 builder.Services.Configure<BoardingOptions>(builder.Configuration.GetSection("Boarding"));
 
@@ -88,6 +89,17 @@ builder.Services
         // Keep 401/403 bodies in the same JSON shape as every other error.
         options.Events = new JwtBearerEvents
         {
+            // Live fleet tracking: a browser cannot send headers when it opens a WebSocket, so the SignalR client sends
+            // the token in the query string. It is read there only for the hub, never for the REST API.
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments(SmartCommute.Server.Hubs.FleetHub.Path))
+                {
+                    context.Token = token;
+                }
+                return Task.CompletedTask;
+            },
             // A valid signature is not enough: the token's session must still exist and not be signed out.
             OnTokenValidated = async context =>
             {
@@ -302,6 +314,11 @@ builder.Services.AddScoped<DriverScheduleService>();
 builder.Services.AddHostedService<DriverTripLifecycleHostedService>();
 // F23: live bus locations.
 builder.Services.AddScoped<LiveLocationService>();
+// Live fleet tracking (bus owner): status, path, route deviation alerts, and real-time pushes over SignalR.
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<SmartCommute.Server.Hubs.FleetNotifier>();
+builder.Services.AddScoped<FleetTrackingService>();
+builder.Services.AddHostedService<FleetMonitorHostedService>();
 // F20: Missed Boarding Assistant.
 builder.Services.AddScoped<BoardingService>();
 builder.Services.AddScoped<BoardingInsightsService>();
@@ -375,6 +392,7 @@ app.UseMiddleware<MustChangePasswordGate>();
 app.UseRateLimiter();
 
 app.MapControllers();
+app.MapHub<SmartCommute.Server.Hubs.FleetHub>(SmartCommute.Server.Hubs.FleetHub.Path);
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

@@ -80,6 +80,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<DriverWorkingStatus> DriverWorkingStatuses => Set<DriverWorkingStatus>();
     public DbSet<DriverStatusHistory> DriverStatusHistory => Set<DriverStatusHistory>();
     public DbSet<LiveLocation> LiveLocations => Set<LiveLocation>();
+    // Live fleet tracking (bus owner): the path of fleet buses and the owner's alerts.
+    public DbSet<BusLocationPoint> BusLocationPoints => Set<BusLocationPoint>();
+    public DbSet<FleetAlert> FleetAlerts => Set<FleetAlert>();
     public DbSet<TravelPreference> TravelPreferences => Set<TravelPreference>();
     public DbSet<RouteSuggestion> RouteSuggestions => Set<RouteSuggestion>();
     public DbSet<RouteSuggestionStop> RouteSuggestionStops => Set<RouteSuggestionStop>();
@@ -820,6 +823,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Version).IsRowVersion();
             e.HasIndex(x => x.RegistrationKey).IsUnique().HasFilter("deleted_at IS NULL");
             e.HasIndex(x => new { x.TransportOwnerId, x.CreatedAt });
+            // Live fleet tracking: a driver is linked (asked or accepted) to at most one bus that is not deleted.
+            e.HasOne(x => x.AssignedDriver).WithMany().HasForeignKey(x => x.AssignedDriverId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => x.AssignedDriverId).IsUnique().HasFilter("deleted_at IS NULL AND assigned_driver_id IS NOT NULL");
         });
 
         b.Entity<OwnerBusDocument>(e =>
@@ -905,12 +911,37 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(x => new { x.BusId, x.IsSharing });
             e.HasIndex(x => x.IndividualBusId);
             e.HasIndex(x => new { x.IsSharing, x.LastUpdatedAt });
+            e.HasOne(x => x.OwnerBus).WithMany().HasForeignKey(x => x.OwnerBusId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => x.OwnerBusId);
             e.ToTable(t =>
             {
                 t.HasCheckConstraint("ck_live_locations_latitude", "latitude IS NULL OR latitude BETWEEN -90 AND 90");
                 t.HasCheckConstraint("ck_live_locations_longitude", "longitude IS NULL OR longitude BETWEEN -180 AND 180");
                 t.HasCheckConstraint("ck_live_locations_heading", "heading IS NULL OR heading BETWEEN 0 AND 360");
             });
+        });
+
+        // Live fleet tracking: the thinned path of a fleet bus during its trips, read by bus and time.
+        b.Entity<BusLocationPoint>(e =>
+        {
+            e.HasOne(x => x.OwnerBus).WithMany().HasForeignKey(x => x.OwnerBusId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Trip).WithMany().HasForeignKey(x => x.TripId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.OwnerBusId, x.RecordedAt });
+            e.HasIndex(x => new { x.TripId, x.RecordedAt });
+            e.HasIndex(x => x.RecordedAt);
+        });
+
+        // An owner's alerts. At most one alert of a type is going on (not ended) for a trip at a time.
+        b.Entity<FleetAlert>(e =>
+        {
+            e.ToTable("fleet_alerts", t => t.HasCheckConstraint("ck_fleet_alerts_type", "type IN ('ROUTE_DEVIATION', 'GPS_OFFLINE', 'DELAYED')"));
+            e.HasOne(x => x.TransportOwner).WithMany().HasForeignKey(x => x.TransportOwnerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.OwnerBus).WithMany().HasForeignKey(x => x.OwnerBusId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Trip).WithMany().HasForeignKey(x => x.TripId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.Driver).WithMany().HasForeignKey(x => x.DriverId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => new { x.TransportOwnerId, x.StartedAt });
+            e.HasIndex(x => new { x.OwnerBusId, x.StartedAt });
+            e.HasIndex(x => new { x.TripId, x.Type }).IsUnique().HasFilter("ended_at IS NULL AND trip_id IS NOT NULL");
         });
 
         b.Entity<DriverStatusHistory>(e =>

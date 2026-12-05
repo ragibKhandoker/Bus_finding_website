@@ -1,0 +1,178 @@
+/* Live fleet tracking (bus owner): dashboard, map markers, driver link sections. Built on the theme variables and the
+   dv-* panels (driver.css), so light, dark and night all work. Status colours: running green, stopped amber, delayed
+   red, GPS offline slate, not out grey. Every class starts with "fleet-". */
+.fleet-page,.fleet-link,.fleet-driver-card{
+  --fleet-running:#15935f;--fleet-stopped:#c27803;--fleet-delayed:#d03a2c;--fleet-offline:#5b6b7d;--fleet-idle:#8a978f;--fleet-trail:#2563eb;
+}
+html:is([data-theme="dark"],[data-theme="night"]) :is(.fleet-page,.fleet-link,.fleet-driver-card){
+  --fleet-running:#4fc48f;--fleet-stopped:#f0b54a;--fleet-delayed:#f07a66;--fleet-offline:#9fb0c3;--fleet-idle:#8f9c95;--fleet-trail:#7aa7ff;
+}
+.fleet-page{width:min(1240px,calc(100% - 40px))}
+
+/* ---- Header ---- */
+.fleet-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.fleet-header h1{margin:4px 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.15;color:var(--ink)}
+.fleet-header p{margin:0;max-width:640px;color:var(--muted);font-size:14.5px;line-height:1.5}
+.fleet-kicker{display:inline-flex;align-items:center;gap:6px;color:var(--dv-green);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.fleet-header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fleet-connection{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--dv-border);background:var(--surface);color:var(--muted)}
+.fleet-connection.is-live{color:var(--fleet-running);border-color:color-mix(in srgb,var(--fleet-running) 45%,transparent);background:color-mix(in srgb,var(--fleet-running) 10%,var(--surface))}
+.fleet-connection.is-polling{color:var(--fleet-stopped);border-color:color-mix(in srgb,var(--fleet-stopped) 45%,transparent)}
+.fleet-loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:40px 0;color:var(--muted)}
+
+/* ---- Statistics cards ---- */
+.fleet-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.fleet-stat{--c:var(--ink);display:grid;gap:2px;justify-items:start;padding:14px 16px;border:1px solid var(--dv-border);border-left:4px solid var(--c);border-radius:14px;
+  background:var(--surface);box-shadow:var(--dv-shadow);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
+.fleet-stat b{font-size:26px;line-height:1.1;color:var(--c)}
+.fleet-stat span{font-size:13px;font-weight:700;color:var(--muted)}
+.fleet-stat.is-total{--c:var(--ink)}
+.fleet-stat.is-running{--c:var(--fleet-running)}
+.fleet-stat.is-stopped{--c:var(--fleet-stopped)}
+.fleet-stat.is-delayed{--c:var(--fleet-delayed)}
+.fleet-stat.is-offline{--c:var(--fleet-offline)}
+.fleet-stat.is-active{background:color-mix(in srgb,var(--c) 10%,var(--surface));border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.fleet-stat:focus-visible{outline:2px solid var(--dv-green);outline-offset:2px}
+
+/* ---- List and map ---- */
+.fleet-main{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:16px;align-items:stretch}
+.fleet-list-panel{display:flex;flex-direction:column;gap:10px;padding:14px;min-height:0}
+.fleet-map-panel{display:grid;gap:10px;padding:10px}
+.fleet-search{display:flex;align-items:center;gap:8px;padding:0 12px;height:42px;border:1px solid var(--dv-border-strong);border-radius:11px;background:var(--dv-inset);color:var(--muted)}
+.fleet-search input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;outline:0}
+.fleet-search input::placeholder{color:var(--muted);opacity:1}
+.fleet-search:focus-within{border-color:var(--dv-green)}
+.fleet-filters{display:flex;gap:6px;flex-wrap:wrap}
+.fleet-filters button{padding:6px 11px;border:1px solid var(--dv-border-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.fleet-filters button.is-active{background:var(--dv-green);border-color:var(--dv-green);color:#fff}
+html:is([data-theme="dark"],[data-theme="night"]) .fleet-filters button.is-active{color:#06231a}
+.fleet-list{display:grid;gap:6px;margin:0;padding:0;list-style:none;overflow-y:auto;max-height:clamp(320px,58vh,560px);overscroll-behavior:contain}
+.fleet-list-empty{margin:0;padding:18px 6px;text-align:center;color:var(--muted);font-size:14px}
+.fleet-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:1px solid var(--dv-border);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.fleet-row:hover{border-color:var(--dv-border-strong)}
+.fleet-row.is-selected{border-color:var(--dv-green);background:var(--dv-soft);box-shadow:inset 3px 0 0 var(--dv-green)}
+.fleet-row-icon{--c:var(--fleet-idle);display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--c) 16%,var(--surface));color:var(--c)}
+.fleet-row-body{display:grid;gap:2px;flex:1;min-width:0}
+.fleet-row-body b{font-size:14px;overflow-wrap:anywhere}
+.fleet-row-body small{color:var(--muted);font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
+.fleet-row-age{display:inline-flex;align-items:center;gap:4px}
+.fleet-row-side{display:grid;justify-items:end;gap:4px;flex:none}
+.fleet-flag{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--fleet-delayed) 16%,var(--surface));color:var(--fleet-delayed)}
+
+.fleet-badge{--c:var(--fleet-idle);display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;
+  color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.fleet-badge i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+:is(.fleet-badge,.fleet-row-icon,.fleet-marker,.fleet-legend i).is-running{--c:var(--fleet-running)}
+:is(.fleet-badge,.fleet-row-icon,.fleet-marker,.fleet-legend i).is-stopped{--c:var(--fleet-stopped)}
+:is(.fleet-badge,.fleet-row-icon,.fleet-marker,.fleet-legend i).is-delayed{--c:var(--fleet-delayed)}
+:is(.fleet-badge,.fleet-row-icon,.fleet-marker,.fleet-legend i).is-offline{--c:var(--fleet-offline)}
+:is(.fleet-badge,.fleet-row-icon,.fleet-marker,.fleet-legend i).is-idle{--c:var(--fleet-idle)}
+
+.fleet-map{position:relative;z-index:0;height:clamp(360px,62vh,600px);border-radius:12px;overflow:hidden;border:1px solid var(--dv-border);background:var(--dv-inset)}
+.fleet-map-loading{display:grid;place-items:center;color:var(--muted)}
+.fleet-legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 4px 2px;color:var(--muted);font-size:12.5px;font-weight:600}
+.fleet-legend span{display:inline-flex;align-items:center;gap:6px}
+.fleet-legend i{--c:var(--fleet-idle);width:11px;height:11px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px var(--dv-border-strong)}
+.fleet-legend i.is-trail{width:18px;height:0;border:0;border-top:3px dotted var(--fleet-trail);border-radius:0;box-shadow:none;background:none}
+
+/* Map markers (inside Leaflet, so the colours are set here, not from the page). */
+.fleet-marker{--c:#8a978f;position:relative;display:grid;place-items:center;width:100%;height:100%}
+.fleet-marker.is-running{--c:#15935f}
+.fleet-marker.is-stopped{--c:#c27803}
+.fleet-marker.is-delayed{--c:#d03a2c}
+.fleet-marker.is-offline{--c:#5b6b7d}
+.fleet-marker>span{position:relative;z-index:1;display:grid;place-items:center;width:calc(100% - 6px);height:calc(100% - 6px);border-radius:50%;background:var(--c);color:#fff;
+  border:3px solid #fff;box-shadow:0 5px 12px -4px rgba(0,0,0,.5)}
+.fleet-marker.is-offline>span{background:repeating-linear-gradient(135deg,var(--c) 0 5px,color-mix(in srgb,var(--c) 70%,#fff) 5px 9px)}
+.fleet-marker.is-selected::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:color-mix(in srgb,var(--c) 30%,transparent);animation:fleet-ring 1.8s ease-out infinite}
+.fleet-heading{position:absolute;inset:-5px;z-index:0}
+.fleet-heading::before{content:"";position:absolute;left:50%;top:-3px;transform:translateX(-50%);border:6px solid transparent;border-bottom:9px solid var(--c);border-top:0}
+@keyframes fleet-ring{from{transform:scale(.85);opacity:.9}to{transform:scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fleet-marker.is-selected::before{animation:none}}
+
+/* ---- Selected bus ---- */
+.fleet-details{display:grid;gap:12px}
+.fleet-details-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fleet-details-head h2{margin:6px 0 2px;font-size:22px;color:var(--ink)}
+.fleet-details-head p{margin:0;color:var(--muted);font-size:13.5px}
+.fleet-details-actions{display:flex;gap:6px;flex-wrap:wrap}
+.fleet-status-text{margin:0;color:var(--ink);font-size:14px;font-weight:600}
+.fleet-details-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.fleet-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.fleet-facts>div{display:grid;gap:4px;padding:11px 12px;border:1px solid var(--dv-border);border-radius:12px;background:var(--dv-inset);min-width:0}
+.fleet-facts dt{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.fleet-facts dd{display:grid;gap:2px;margin:0;color:var(--ink);font-size:14.5px;font-weight:700;overflow-wrap:anywhere}
+.fleet-facts dd small{color:var(--muted);font-size:12.5px;font-weight:500}
+.fleet-facts dd.is-warning{color:var(--fleet-delayed)}
+.fleet-details-side{display:grid;gap:10px}
+.fleet-progress{display:grid;gap:7px;padding:14px;border:1px solid var(--dv-border);border-radius:12px;background:var(--dv-inset)}
+.fleet-progress-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.fleet-progress-top b{font-size:16px;color:var(--ink)}
+.fleet-progress-top small,.fleet-progress>small{color:var(--muted);font-size:12.5px}
+.fleet-progress-bar{height:10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.fleet-progress-bar i{display:block;height:100%;border-radius:inherit;background:var(--dv-green);transition:width .6s ease}
+.fleet-muted{margin:0;color:var(--muted);font-size:12.5px;line-height:1.45}
+.fleet-rules{border-top:1px solid var(--dv-border);padding-top:10px}
+
+/* ---- Alerts ---- */
+.fleet-alerts{display:grid;gap:12px}
+.fleet-alerts-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fleet-alerts-head h3{display:flex;align-items:center;gap:8px;margin:0;color:var(--ink)}
+.fleet-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--fleet-delayed);color:#fff;font-size:12px;font-weight:800}
+.fleet-alert-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.fleet-alert{--c:var(--fleet-idle);display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--dv-border);border-left:4px solid var(--c);border-radius:12px;background:var(--surface)}
+.fleet-alert.is-danger{--c:var(--fleet-delayed)}
+.fleet-alert.is-warning{--c:var(--fleet-stopped)}
+.fleet-alert.is-offline{--c:var(--fleet-offline)}
+.fleet-alert.is-resolved{opacity:.72}
+.fleet-alert-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:9px;background:color-mix(in srgb,var(--c) 15%,var(--surface));color:var(--c)}
+.fleet-alert-body{display:grid;gap:3px;flex:1;min-width:0}
+.fleet-alert-body b{color:var(--ink);font-size:14px}
+.fleet-alert-body p{margin:0;color:var(--ink);font-size:13.5px;line-height:1.45}
+.fleet-alert-body small{color:var(--muted);font-size:12.5px;line-height:1.45}
+.fleet-ongoing{color:var(--fleet-delayed);font-style:normal;font-weight:700}
+.fleet-alert-actions{display:flex;flex-direction:column;gap:6px;flex:none}
+.dv-chip.is-green{border-color:color-mix(in srgb,var(--dv-green) 55%,transparent);color:var(--dv-green)}
+.dv-chip.is-danger{border-color:color-mix(in srgb,var(--dv-red) 55%,transparent);color:var(--dv-red)}
+
+/* ---- How to start, and the driver link sections ---- */
+.fleet-howto{display:grid;gap:10px}
+.fleet-howto h3{display:flex;align-items:center;gap:8px;margin:0}
+.fleet-howto ol{display:grid;gap:6px;margin:0;padding-left:20px;color:var(--ink);font-size:14px;line-height:1.5}
+.fleet-howto .button{justify-self:start}
+.fleet-link{display:grid;gap:12px}
+.fleet-link h3{display:flex;align-items:center;gap:8px;margin:0}
+.fleet-link-form{display:grid;gap:6px}
+.fleet-link-form label{font-size:13.5px;font-weight:700;color:var(--ink)}
+.fleet-link-row{display:flex;gap:8px;flex-wrap:wrap}
+.fleet-link-row .dv-input{flex:1 1 240px;min-width:0}
+.fleet-link-driver,.fleet-driver-link{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--dv-border);border-radius:12px;background:var(--dv-inset)}
+.fleet-link-driver>div:not(.fleet-link-actions),.fleet-driver-link>div:not(.fleet-link-actions){display:grid;gap:3px;flex:1 1 220px;min-width:0}
+.fleet-link-driver b,.fleet-driver-link b{color:var(--ink);font-size:14.5px}
+.fleet-link-driver small,.fleet-driver-link small{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12.5px;line-height:1.4}
+.fleet-link-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fleet-confirm{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink)}
+.fleet-driver-card{display:grid;gap:10px}
+
+/* ---- Tablets and phones ---- */
+@media(max-width:1020px){
+  .fleet-main{grid-template-columns:1fr}
+  .fleet-map-panel{order:-1}
+  .fleet-list{max-height:none}
+  .fleet-details-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .fleet-page{width:calc(100% - 24px)}
+  .fleet-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .fleet-stat{padding:10px 12px}
+  .fleet-stat b{font-size:21px}
+  .fleet-stat span{font-size:12px}
+  .fleet-map{height:clamp(280px,52vh,420px)}
+  .fleet-facts{grid-template-columns:1fr}
+  .fleet-alert{flex-wrap:wrap}
+  .fleet-alert-actions{flex-direction:row;flex-wrap:wrap;width:100%;padding-left:44px}
+}
+@media(max-width:420px){
+  .fleet-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fleet-stat.is-total{grid-column:1/-1}
+}

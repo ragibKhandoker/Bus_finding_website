@@ -13,7 +13,8 @@ namespace SmartCommute.Server.Controllers;
 // served from a short shared cache, so many commuters watching the same bus cost one database read every few
 // seconds.
 [Route("api/live-location")]
-public class LiveLocationController(LiveLocationService live, BusBookingService bookings, BoardingService boarding, ILogger<LiveLocationController> logger) : ApiControllerBase
+public class LiveLocationController(LiveLocationService live, BusBookingService bookings, BoardingService boarding, FleetTrackingService fleet,
+    ILogger<LiveLocationController> logger) : ApiControllerBase
 {
     private static DateTime Now => DateTime.UtcNow;
 
@@ -30,6 +31,10 @@ public class LiveLocationController(LiveLocationService live, BusBookingService 
     public async Task<IActionResult> Start()
     {
         var result = await live.StartAsync(CurrentUserId);
+        if (result.Succeeded)
+        {
+            await FleetAsync(() => fleet.SharingChangedAsync(CurrentUserId, Now));
+        }
         return result.Succeeded
             ? Ok(new { success = true, message = result.Message, data = DriverLiveStateViewModel.From(await live.StateAsync(CurrentUserId), Now, live.Settings) })
             : Error(result.StatusCode, result.Message);
@@ -56,6 +61,8 @@ public class LiveLocationController(LiveLocationService live, BusBookingService 
             // F20: commuters waiting at a stop for this route (Missed Boarding Assistant) are told the same way.
             try { await boarding.NotifyApproachingForDriverAsync(CurrentUserId); }
             catch (Exception e) { logger.LogWarning(e, "Could not check waiting commuters for driver {Driver}", CurrentUserId); }
+            // Live fleet tracking: the bus owner's path, route deviation check and live dashboard.
+            await FleetAsync(() => fleet.RecordAsync(CurrentUserId, Now));
         }
         return Ok(new { success = true, message = result.Message, throttled, lastUpdatedAt = row.LastUpdatedAt, freshness = RouteProgress.Freshness(row.LastUpdatedAt, Now, live.Settings) });
     }
@@ -66,7 +73,15 @@ public class LiveLocationController(LiveLocationService live, BusBookingService 
     public async Task<IActionResult> Stop()
     {
         var result = await live.StopAsync(CurrentUserId);
+        await FleetAsync(() => fleet.SharingChangedAsync(CurrentUserId, Now));
         return Ok(new { success = true, message = result.Message, data = DriverLiveStateViewModel.From(await live.StateAsync(CurrentUserId), Now, live.Settings) });
+    }
+
+    // Fleet tracking must never break location sharing: a failure there is logged and the driver's request goes on.
+    private async Task FleetAsync(Func<Task> work)
+    {
+        try { await work(); }
+        catch (Exception e) { logger.LogWarning(e, "Fleet tracking update failed for driver {Driver}", CurrentUserId); }
     }
 
     // ---- Commuters (any signed-in user) ----

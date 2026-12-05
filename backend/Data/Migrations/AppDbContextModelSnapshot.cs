@@ -773,6 +773,62 @@ namespace SmartCommute.Server.Data.Migrations
                     b.ToTable("bus_fare_history", (string)null);
                 });
 
+            modelBuilder.Entity("SmartCommute.Server.Models.BusLocationPoint", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<double?>("Accuracy")
+                        .HasColumnType("double precision")
+                        .HasColumnName("accuracy");
+
+                    b.Property<double?>("Heading")
+                        .HasColumnType("double precision")
+                        .HasColumnName("heading");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
+                    b.Property<Guid>("OwnerBusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_bus_id");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<double?>("Speed")
+                        .HasColumnType("double precision")
+                        .HasColumnName("speed");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bus_location_points");
+
+                    b.HasIndex("RecordedAt")
+                        .HasDatabaseName("ix_bus_location_points_recorded_at");
+
+                    b.HasIndex("OwnerBusId", "RecordedAt")
+                        .HasDatabaseName("ix_bus_location_points_owner_bus_id_recorded_at");
+
+                    b.HasIndex("TripId", "RecordedAt")
+                        .HasDatabaseName("ix_bus_location_points_trip_id_recorded_at");
+
+                    b.ToTable("bus_location_points", (string)null);
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.BusPhoto", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2440,6 +2496,96 @@ namespace SmartCommute.Server.Data.Migrations
                     b.ToTable("favorite_collection_buses", (string)null);
                 });
 
+            modelBuilder.Entity("SmartCommute.Server.Models.FleetAlert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int?>("DelayMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("delay_minutes");
+
+                    b.Property<double?>("DistanceMeters")
+                        .HasColumnType("double precision")
+                        .HasColumnName("distance_meters");
+
+                    b.Property<Guid?>("DriverId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("driver_id");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("message");
+
+                    b.Property<Guid>("OwnerBusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_bus_id");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<Guid?>("ResolvedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("resolved_by_id");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<Guid>("TransportOwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("transport_owner_id");
+
+                    b.Property<Guid?>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fleet_alerts");
+
+                    b.HasIndex("DriverId")
+                        .HasDatabaseName("ix_fleet_alerts_driver_id");
+
+                    b.HasIndex("OwnerBusId", "StartedAt")
+                        .HasDatabaseName("ix_fleet_alerts_owner_bus_id_started_at");
+
+                    b.HasIndex("TransportOwnerId", "StartedAt")
+                        .HasDatabaseName("ix_fleet_alerts_transport_owner_id_started_at");
+
+                    b.HasIndex("TripId", "Type")
+                        .IsUnique()
+                        .HasDatabaseName("ix_fleet_alerts_trip_id_type")
+                        .HasFilter("ended_at IS NULL AND trip_id IS NOT NULL");
+
+                    b.ToTable("fleet_alerts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_fleet_alerts_type", "type IN ('ROUTE_DEVIATION', 'GPS_OFFLINE', 'DELAYED')");
+                        });
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.FriendRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2752,6 +2898,18 @@ namespace SmartCommute.Server.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_sharing");
 
+                    b.Property<DateTime?>("LastHistoryAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_history_at");
+
+                    b.Property<double?>("LastHistoryLatitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("last_history_latitude");
+
+                    b.Property<double?>("LastHistoryLongitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("last_history_longitude");
+
                     b.Property<DateTime?>("LastUpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_updated_at");
@@ -2763,6 +2921,18 @@ namespace SmartCommute.Server.Data.Migrations
                     b.Property<double?>("Longitude")
                         .HasColumnType("double precision")
                         .HasColumnName("longitude");
+
+                    b.Property<double?>("OffRouteMeters")
+                        .HasColumnType("double precision")
+                        .HasColumnName("off_route_meters");
+
+                    b.Property<int>("OffRouteStreak")
+                        .HasColumnType("integer")
+                        .HasColumnName("off_route_streak");
+
+                    b.Property<Guid?>("OwnerBusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_bus_id");
 
                     b.Property<double?>("Speed")
                         .HasColumnType("double precision")
@@ -2794,6 +2964,9 @@ namespace SmartCommute.Server.Data.Migrations
 
                     b.HasIndex("IndividualBusId")
                         .HasDatabaseName("ix_live_locations_individual_bus_id");
+
+                    b.HasIndex("OwnerBusId")
+                        .HasDatabaseName("ix_live_locations_owner_bus_id");
 
                     b.HasIndex("TripId")
                         .IsUnique()
@@ -3376,6 +3549,10 @@ namespace SmartCommute.Server.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid?>("AssignedDriverId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assigned_driver_id");
+
                     b.Property<string>("BusType")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -3398,6 +3575,19 @@ namespace SmartCommute.Server.Data.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)")
                         .HasColumnName("description");
+
+                    b.Property<DateTime?>("DriverLinkAcceptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("driver_link_accepted_at");
+
+                    b.Property<DateTime?>("DriverLinkRequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("driver_link_requested_at");
+
+                    b.Property<string>("DriverLinkStatus")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("driver_link_status");
 
                     b.Property<string>("ImageContentType")
                         .IsRequired()
@@ -3455,6 +3645,11 @@ namespace SmartCommute.Server.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_owner_buses");
+
+                    b.HasIndex("AssignedDriverId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_owner_buses_assigned_driver_id")
+                        .HasFilter("deleted_at IS NULL AND assigned_driver_id IS NOT NULL");
 
                     b.HasIndex("RegistrationKey")
                         .IsUnique()
@@ -6264,6 +6459,27 @@ namespace SmartCommute.Server.Data.Migrations
                     b.Navigation("Bus");
                 });
 
+            modelBuilder.Entity("SmartCommute.Server.Models.BusLocationPoint", b =>
+                {
+                    b.HasOne("SmartCommute.Server.Models.OwnerBus", "OwnerBus")
+                        .WithMany()
+                        .HasForeignKey("OwnerBusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_bus_location_points_owner_buses_owner_bus_id");
+
+                    b.HasOne("SmartCommute.Server.Models.DriverTrip", "Trip")
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_bus_location_points_driver_trips_trip_id");
+
+                    b.Navigation("OwnerBus");
+
+                    b.Navigation("Trip");
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.BusPhoto", b =>
                 {
                     b.HasOne("SmartCommute.Server.Models.Bus", "Bus")
@@ -6690,6 +6906,43 @@ namespace SmartCommute.Server.Data.Migrations
                     b.Navigation("FavoriteBus");
                 });
 
+            modelBuilder.Entity("SmartCommute.Server.Models.FleetAlert", b =>
+                {
+                    b.HasOne("SmartCommute.Server.Models.User", "Driver")
+                        .WithMany()
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_fleet_alerts_users_driver_id");
+
+                    b.HasOne("SmartCommute.Server.Models.OwnerBus", "OwnerBus")
+                        .WithMany()
+                        .HasForeignKey("OwnerBusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_fleet_alerts_owner_buses_owner_bus_id");
+
+                    b.HasOne("SmartCommute.Server.Models.TransportOwner", "TransportOwner")
+                        .WithMany()
+                        .HasForeignKey("TransportOwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_fleet_alerts_transport_owners_transport_owner_id");
+
+                    b.HasOne("SmartCommute.Server.Models.DriverTrip", "Trip")
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_fleet_alerts_driver_trips_trip_id");
+
+                    b.Navigation("Driver");
+
+                    b.Navigation("OwnerBus");
+
+                    b.Navigation("TransportOwner");
+
+                    b.Navigation("Trip");
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.FriendRequest", b =>
                 {
                     b.HasOne("SmartCommute.Server.Models.User", "FromUser")
@@ -6806,6 +7059,12 @@ namespace SmartCommute.Server.Data.Migrations
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_live_locations_individual_buses_individual_bus_id");
 
+                    b.HasOne("SmartCommute.Server.Models.OwnerBus", "OwnerBus")
+                        .WithMany()
+                        .HasForeignKey("OwnerBusId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_live_locations_owner_buses_owner_bus_id");
+
                     b.HasOne("SmartCommute.Server.Models.DriverTrip", "Trip")
                         .WithMany()
                         .HasForeignKey("TripId")
@@ -6818,6 +7077,8 @@ namespace SmartCommute.Server.Data.Migrations
                     b.Navigation("Driver");
 
                     b.Navigation("IndividualBus");
+
+                    b.Navigation("OwnerBus");
 
                     b.Navigation("Trip");
                 });
@@ -6959,12 +7220,20 @@ namespace SmartCommute.Server.Data.Migrations
 
             modelBuilder.Entity("SmartCommute.Server.Models.OwnerBus", b =>
                 {
+                    b.HasOne("SmartCommute.Server.Models.User", "AssignedDriver")
+                        .WithMany()
+                        .HasForeignKey("AssignedDriverId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_owner_buses_users_assigned_driver_id");
+
                     b.HasOne("SmartCommute.Server.Models.TransportOwner", "TransportOwner")
                         .WithMany()
                         .HasForeignKey("TransportOwnerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_owner_buses_transport_owners_transport_owner_id");
+
+                    b.Navigation("AssignedDriver");
 
                     b.Navigation("TransportOwner");
                 });

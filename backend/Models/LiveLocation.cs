@@ -48,4 +48,23 @@ public class LiveLocation
     public string? StopReason { get; set; }
 
     public int UpdateCount { get; set; }
+
+    // ---- Live fleet tracking (only for a driver linked to an owner's bus) ----
+
+    // The owner's bus this trip is driven with, when the driver has accepted a link. Set when sharing starts or on the
+    // first update after the link is accepted.
+    public Guid? OwnerBusId { get; set; }
+    public OwnerBus? OwnerBus { get; set; }
+
+    // Consecutive fixes further from the route than allowed. A route deviation alert needs a few in a row, so one
+    // noisy fix never raises one.
+    public int OffRouteStreak { get; set; }
+
+    // Last distance from the route (metres), for the owner's map.
+    public double? OffRouteMeters { get; set; }
+
+    // When a point was last added to the bus's location history.
+    public DateTime? LastHistoryAt { get; set; }
+    public double? LastHistoryLatitude { get; set; }
+    public double? LastHistoryLongitude { get; set; }
 }

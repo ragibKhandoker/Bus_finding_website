@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { Radio, Hourglass, ArrowRight, BadgeCheck, Bell, Building2, BusFront, ChevronDown, CircleHelp, ClipboardList, CreditCard, Gift, Heart, Lightbulb, House, Languages, LayoutDashboard, LayoutGrid, Map as MapIcon, MessageCircle, Menu, PackageSearch, Route, Search, ShieldCheck, Ticket, UserPlus, Users, Wallet, X, Flame } from 'lucide-react'
+import { MapPinned, Radio, Hourglass, ArrowRight, BadgeCheck, Bell, Building2, BusFront, ChevronDown, CircleHelp, ClipboardList, CreditCard, Gift, Heart, Lightbulb, House, Languages, LayoutDashboard, LayoutGrid, Map as MapIcon, MessageCircle, Menu, PackageSearch, Route, Search, ShieldCheck, Ticket, UserPlus, Users, Wallet, X, Flame } from 'lucide-react'
 import { useUnreadCount } from '../controllers/useUnreadCount'
 import { ADMIN_FOCUS_EVENT, useAdminAlerts } from '../controllers/useAdminAlerts'
 import { AdminAlert } from './components/AdminAlert'
@@ -87,6 +87,7 @@ const AdminBusOwnerApplicationPage = lazyPage(() => import('./pages/AdminBusOwne
 const OwnerBusesPage = lazyPage(() => import('./pages/OwnerBusesPage'), 'OwnerBusesPage')
 const OwnerBusDetailsPage = lazyPage(() => import('./pages/OwnerBusesPage'), 'OwnerBusDetailsPage')
 const OwnerBusFormPage = lazyPage(() => import('./pages/OwnerBusesPage'), 'OwnerBusFormPage')
+const FleetTrackingPage = lazyPage(() => import('./pages/FleetTrackingPage'), 'FleetTrackingPage')
 
 export function PageLoader({ page }) {
   return (
@@ -130,7 +131,7 @@ const MORE_SECTIONS = (isDriver, isAdmin, isBusOwner = false) => [
   ['Payments & rewards', [['Wallet', 'My wallet', Wallet], ['GPay', 'GPay & recharge', CreditCard], ['Offers', 'Offers & rewards', Gift]]],
   ['Help', [['Lost & found', 'Lost & found', PackageSearch], ['Complaints', 'Complaint & Feedback', ClipboardList], ['Route suggestions', 'Suggest a route or stop', Lightbulb], ['Verification', 'Account verification', BadgeCheck], ['Support', 'Contact admin', CircleHelp]]],
   ...(isDriver ? [['Driver', [['Driver dashboard', 'Driver dashboard', LayoutDashboard]]]] : []),
-  ...(isBusOwner ? [['Bus owner', [['Owner buses', 'My buses', BusFront], ['Bus owner status', 'My organisation & verification', Building2]]]] : []),
+  ...(isBusOwner ? [['Bus owner', [['Fleet tracking', 'Live fleet tracking', MapPinned], ['Owner buses', 'My buses', BusFront], ['Bus owner status', 'My organisation & verification', Building2]]]] : []),
   ...(isAdmin ? [['Admin', [['Admin', 'Admin · Users', ShieldCheck], ['Driver verification', 'Admin · Driver verification', BadgeCheck], ['Bus owner verification', 'Admin · Bus owner verification', Building2], ['Driver operations', 'Admin · Driver schedules', BusFront], ['Admin bookings', 'Admin · Bus bookings & cash', Ticket]]]] : []),
 ]
 
@@ -350,7 +351,7 @@ export function App() {
               <Icon size={16} aria-hidden="true" className="nav-icon" /><span>{t(item)}</span></button>
           })}
           <div className="more-nav-wrap" ref={moreRef}>
-            <button className={['Friends', 'Messages', 'Notifications', 'Offers', 'Lost & found', 'Complaints', 'Travel preferences', 'Route suggestions', 'Crowd reports', 'My crowd reports', 'Map', 'Favourites', 'Wallet', 'GPay', 'Verification', 'Admin', 'Driver status', 'Driver verification', 'Driver application', 'Driver operations', 'Live tracking', 'Bus owner status', 'Bus owner verification', 'Bus owner application', ...OWNER_BUS_PAGES, ...DRIVER_CONSOLE_PAGES].includes(page) ? 'nav-link active' : 'nav-link'} aria-expanded={moreMenu} onClick={() => setMoreMenu(!moreMenu)}><LayoutGrid size={16} aria-hidden="true" className="nav-icon" /><span>{t('More')}</span> <ChevronDown size={13} className="nav-chevron" /></button>
+            <button className={['Friends', 'Messages', 'Notifications', 'Offers', 'Lost & found', 'Complaints', 'Travel preferences', 'Route suggestions', 'Crowd reports', 'My crowd reports', 'Map', 'Favourites', 'Wallet', 'GPay', 'Verification', 'Admin', 'Driver status', 'Driver verification', 'Driver application', 'Driver operations', 'Live tracking', 'Bus owner status', 'Bus owner verification', 'Fleet tracking', 'Bus owner application', ...OWNER_BUS_PAGES, ...DRIVER_CONSOLE_PAGES].includes(page) ? 'nav-link active' : 'nav-link'} aria-expanded={moreMenu} onClick={() => setMoreMenu(!moreMenu)}><LayoutGrid size={16} aria-hidden="true" className="nav-icon" /><span>{t('More')}</span> <ChevronDown size={13} className="nav-chevron" /></button>
             {moreMenu && <div className="more-nav-menu">{MORE_SECTIONS(isDriver, isAdmin, isBusOwner).map(([heading, items]) => <div key={heading} className="more-nav-section">
               <small className="more-nav-heading">{t(heading)}</small>
               {items.map(([target, label, Icon]) => {
@@ -444,6 +445,7 @@ export function App() {
           if (page === 'Owner bus') return <OwnerBusDetailsPage key={pageKey} {...ownerProps} busId={routeNumber} />
           return <OwnerBusFormPage key={pageKey} {...ownerProps} busId={page === 'Owner bus edit' ? routeNumber : null} />
         })()}
+        {page === 'Fleet tracking' && <FleetTrackingPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} navigate={navigate} notify={notify} />}
         {page === 'Bus owner verification' && <AdminBusOwnerVerificationPage token={token} signedIn={signedIn} isAdmin={isAdmin} openAuth={() => setAuthMode('admin')} navigate={navigate} />}
         {page === 'Bus owner application' && <AdminBusOwnerApplicationPage key={routeNumber} userId={routeNumber} token={token} signedIn={signedIn} isAdmin={isAdmin} openAuth={() => setAuthMode('admin')} navigate={navigate} notify={notify} />}
         {page === 'Driver status' && <DriverVerificationStatusPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} navigate={navigate} notify={notify} />}

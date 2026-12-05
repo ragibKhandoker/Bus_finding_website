@@ -305,3 +305,61 @@ public class LiveLocationOptions
     // How long the shared list of active buses may be reused between commuter requests.
     public int CacheSeconds { get; set; } = 2;
 }
+
+// Live fleet tracking (bus owner). Every threshold can be set in appsettings "FleetTracking".
+public class FleetTrackingOptions
+{
+    // ---- Status ----
+
+    // No position for longer than this while a trip is in progress: "GPS offline" (never shown as "stopped").
+    public int OfflineSeconds { get; set; } = 90;
+
+    // The bus must stay within StationaryMeters for this long before it counts as stopped. Shorter halts (a signal, a
+    // stop) still show as running, so the status does not flicker.
+    public int StoppedMinutes { get; set; } = 3;
+
+    // Movement smaller than this is GPS noise, not driving.
+    public double StationaryMeters { get; set; } = 60;
+
+    // A reported speed above this means the bus is moving.
+    public double MovingSpeedKmh { get; set; } = 5;
+
+    // A trip this many minutes behind its schedule is "delayed".
+    public int DelayMinutes { get; set; } = 10;
+
+    // An arrival estimate needs at least this much driving on the trip so far (km and minutes); with less, none is shown.
+    public double EtaMinTravelledKm { get; set; } = 1;
+    public int EtaMinMinutes { get; set; } = 5;
+
+    // ---- Route deviation ----
+
+    // Further than this from the route (metres) is off route. The route is the straight lines between its stops, so
+    // this leaves room for roads that curve between stops.
+    public double DeviationMeters { get; set; } = 500;
+
+    // How many fixes in a row must be off route before an alert is raised (one noisy fix never raises one).
+    public int DeviationFixes { get; set; } = 2;
+
+    // Back within this share of DeviationMeters ends the deviation (a margin, so a bus on the edge does not flip).
+    public double DeviationReturnRatio { get; set; } = 0.7;
+
+    // ---- Alerts ----
+
+    // GPS offline this long during a trip raises a "GPS offline" alert.
+    public int OfflineAlertSeconds { get; set; } = 180;
+
+    // ---- History ----
+
+    // A path point is kept at most every HistoryEverySeconds, or sooner after HistoryEveryMeters of movement.
+    public int HistoryEverySeconds { get; set; } = 15;
+    public double HistoryEveryMeters { get; set; } = 40;
+
+    // Path points older than this are deleted.
+    public int HistoryRetentionDays { get; set; } = 30;
+
+    // ---- Monitor ----
+
+    // How often the background check looks for offline and delayed buses. Tests switch it off and run it by hand.
+    public bool MonitorEnabled { get; set; } = true;
+    public int MonitorSeconds { get; set; } = 30;
+}

@@ -83,6 +83,20 @@ public class OwnerBus
 
     public uint Version { get; set; }
 
+    // ---- Live fleet tracking ----
+
+    // The driver of this bus, linked by the owner. Only after the driver accepts (DriverLinkStatus ACCEPTED) does the
+    // owner see their position during trips. A driver is linked to at most one bus at a time.
+    public Guid? AssignedDriverId { get; set; }
+    public User? AssignedDriver { get; set; }
+
+    [MaxLength(10)]
+    public string? DriverLinkStatus { get; set; }
+
+    // When the owner asked, and when the driver accepted.
+    public DateTime? DriverLinkRequestedAt { get; set; }
+    public DateTime? DriverLinkAcceptedAt { get; set; }
+
     public List<OwnerBusDocument> Documents { get; set; } = [];
 }
 

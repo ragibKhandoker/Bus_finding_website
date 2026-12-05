@@ -8,6 +8,7 @@ import {
 } from '../components/driver/ops/DriverWidgets'
 import { useTripActions } from '../components/driver/ops/TripActionModals'
 import { LiveLocationCard } from '../components/driver/ops/LiveLocationCard'
+import { DriverOwnerLinkCard } from '../components/FleetDriverLink'
 import { driverRequests } from '../../models/driverRequests'
 import { useDriverData } from './driver/useDriverData'
 
@@ -37,6 +38,7 @@ function DashboardBody({ token, navigate, notify }) {
       <button type="button" className="button do-button-amber" onClick={() => actions.onComplete(d.activeTrip)}><Flag size={16} /> {t('Complete Trip')}</button>
     </section>}
 
+    <DriverOwnerLinkCard token={token} notify={notify} />
     <LiveLocationCard token={token} notify={notify} refreshKey={d.activeTrip?.id || 'none'} />
 
     <div className="do-cards">
