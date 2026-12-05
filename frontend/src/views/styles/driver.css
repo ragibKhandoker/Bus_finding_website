@@ -306,7 +306,7 @@ html[data-theme="dark"] .dv-status-icon,html[data-theme="night"] .dv-status-icon
 .dv-search input{flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:14px}
 .dv-filter{display:grid;gap:4px}
 .dv-filter>span{font-size:12px;font-weight:800;color:var(--muted)}
-.dv-filter .dv-input{min-height:46px;width:auto;min-width:140px}
+.dv-filter .dv-input{min-height:46px;width:auto;min-width:180px}
 .dv-count{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--muted)}
 .dv-table{display:grid;border:1px solid var(--dv-border);border-radius:14px;overflow:hidden;background:var(--surface);transition:opacity .15s}
 .dv-table.is-loading{opacity:.6}

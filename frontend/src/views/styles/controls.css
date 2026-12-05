@@ -20,6 +20,7 @@ html:is([data-theme="dark"],[data-theme="night"]) .ncx-panel{box-shadow:0 2px 6p
 .ncx-list{padding:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .ncx-option{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;padding:8px 12px;border-radius:9px;
   font-size:14.5px;line-height:1.25;cursor:pointer;user-select:none}
+.ncx-option span{min-width:0;overflow-wrap:anywhere}
 .ncx-option.is-active{background:var(--ncx-hover)}
 .ncx-option.is-selected{font-weight:650;color:var(--ncx-accent)}
 .ncx-option.is-selected svg{flex:none}

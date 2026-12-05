@@ -133,7 +133,8 @@ function SelectPanel({ el, onClose }) {
   const options = [...el.options].filter((o) => !o.hidden)
   const [active, setActive] = useState(() => Math.max(0, options.findIndex((o) => o.selected)))
   const listRef = useRef(null)
-  const pos = useFollow(el, Math.min(320, options.length * 40 + 12), 180, onClose)
+  // Exactly as wide as its field, so the list never sticks out on either side.
+  const pos = useFollow(el, Math.min(320, options.length * 40 + 12), 0, onClose)
   const typed = useRef({ text: '', at: 0 })
 
   const choose = (index) => {
