@@ -84,6 +84,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<BusLocationPoint> BusLocationPoints => Set<BusLocationPoint>();
     public DbSet<FleetAlert> FleetAlerts => Set<FleetAlert>();
     public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
+    public DbSet<FuelExpense> FuelExpenses => Set<FuelExpense>();
+    public DbSet<OperatingExpense> OperatingExpenses => Set<OperatingExpense>();
+    public DbSet<RevenueEntry> RevenueEntries => Set<RevenueEntry>();
     public DbSet<TravelPreference> TravelPreferences => Set<TravelPreference>();
     public DbSet<RouteSuggestion> RouteSuggestions => Set<RouteSuggestion>();
     public DbSet<RouteSuggestionStop> RouteSuggestionStops => Set<RouteSuggestionStop>();
@@ -98,6 +101,69 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        // Fuel & expense management (bus owner). Money is numeric(12,2); every list is read per company and date, and
+        // per bus and date. Deleting a bus row never happens (buses are soft-deleted), so Restrict keeps the money safe.
+        b.Entity<FuelExpense>(e =>
+        {
+            e.ToTable("fuel_expenses", t =>
+            {
+                t.HasCheckConstraint("ck_fuel_expenses_fuel_type", "fuel_type IN ('DIESEL','CNG','PETROL','OTHER')");
+                t.HasCheckConstraint("ck_fuel_expenses_unit", "unit IN ('LITRE','CUBIC_METRE')");
+                t.HasCheckConstraint("ck_fuel_expenses_positive", "quantity > 0 AND unit_price > 0 AND total_amount > 0");
+            });
+            e.Property(x => x.FuelType).HasMaxLength(10);
+            e.Property(x => x.Unit).HasMaxLength(12);
+            e.Property(x => x.Quantity).HasPrecision(10, 2);
+            e.Property(x => x.UnitPrice).HasPrecision(10, 2);
+            e.Property(x => x.TotalAmount).HasPrecision(12, 2);
+            e.Property(x => x.StationName).HasMaxLength(120);
+            e.Property(x => x.Notes).HasMaxLength(500);
+            e.Property(x => x.ReceiptKey).HasMaxLength(64);
+            e.Property(x => x.ReceiptContentType).HasMaxLength(40);
+            e.HasOne(x => x.TransportOwner).WithMany().HasForeignKey(x => x.TransportOwnerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.OwnerBus).WithMany().HasForeignKey(x => x.OwnerBusId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Trip).WithMany().HasForeignKey(x => x.TripId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => new { x.TransportOwnerId, x.PurchasedAt });
+            e.HasIndex(x => new { x.OwnerBusId, x.PurchasedAt });
+            e.HasIndex(x => x.TripId);
+        });
+        b.Entity<OperatingExpense>(e =>
+        {
+            e.ToTable("operating_expenses", t =>
+            {
+                t.HasCheckConstraint("ck_operating_expenses_category", "category IN ('DRIVER','HELPER','TOLL','MAINTENANCE','PARKING','FOOD','OTHER')");
+                t.HasCheckConstraint("ck_operating_expenses_positive", "amount > 0");
+            });
+            e.Property(x => x.Category).HasMaxLength(12);
+            e.Property(x => x.Amount).HasPrecision(12, 2);
+            e.Property(x => x.Description).HasMaxLength(500);
+            e.Property(x => x.ReceiptKey).HasMaxLength(64);
+            e.Property(x => x.ReceiptContentType).HasMaxLength(40);
+            e.HasOne(x => x.TransportOwner).WithMany().HasForeignKey(x => x.TransportOwnerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.OwnerBus).WithMany().HasForeignKey(x => x.OwnerBusId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Trip).WithMany().HasForeignKey(x => x.TripId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => new { x.TransportOwnerId, x.SpentOn });
+            e.HasIndex(x => new { x.OwnerBusId, x.SpentOn });
+            e.HasIndex(x => x.TripId);
+        });
+        b.Entity<RevenueEntry>(e =>
+        {
+            e.ToTable("revenue_entries", t =>
+            {
+                t.HasCheckConstraint("ck_revenue_entries_source", "source IN ('TICKET_CASH','CONTRACT','OTHER')");
+                t.HasCheckConstraint("ck_revenue_entries_positive", "amount > 0");
+            });
+            e.Property(x => x.Source).HasMaxLength(12);
+            e.Property(x => x.Amount).HasPrecision(12, 2);
+            e.Property(x => x.Description).HasMaxLength(500);
+            e.HasOne(x => x.TransportOwner).WithMany().HasForeignKey(x => x.TransportOwnerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.OwnerBus).WithMany().HasForeignKey(x => x.OwnerBusId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Trip).WithMany().HasForeignKey(x => x.TripId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => new { x.TransportOwnerId, x.ReceivedOn });
+            e.HasIndex(x => new { x.OwnerBusId, x.ReceivedOn });
+            e.HasIndex(x => x.TripId);
+        });
+
         // Database copies of uploaded files (FileVault): looked up only by key.
         b.Entity<StoredFile>(e =>
         {

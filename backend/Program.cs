@@ -303,6 +303,7 @@ builder.Services.AddScoped<SupportService>();
 // F21: driver registration and verification.
 builder.Services.AddSingleton<SensitiveDataProtector>();
 builder.Services.AddSingleton<IPrivateDocumentStore, LocalPrivateDocumentStore>();
+builder.Services.AddScoped<FinanceService>();
 builder.Services.AddScoped<DriverRegistrationService>();
 builder.Services.AddScoped<DriverVerificationService>();
 // Bus owner / transport owner registration and its admin verification.

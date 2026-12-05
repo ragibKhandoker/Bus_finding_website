@@ -32,6 +32,8 @@ export const PAGE_PATHS = {
   'Owner buses': '/bus-owner/buses', 'Owner bus new': '/bus-owner/buses/new',
   // Live fleet tracking: the owner's buses on a map with their status and alerts.
   'Fleet tracking': '/bus-owner/fleet',
+  // Fuel & expense management: fuel, running costs, revenue and profit per bus, trip and route.
+  'Finance': '/bus-owner/finance',
 }
 
 // The pages of the driver console (F22), all shown inside its sidebar layout.
@@ -154,6 +156,7 @@ export const PAGE_LOADER_NAMES = {
   'Bus owner verification': 'Bus owner verification', 'Bus owner application': 'Bus owner application',
   'Owner buses': 'My buses', 'Owner bus new': 'Add new bus', 'Owner bus': 'Bus information', 'Owner bus edit': 'Edit bus',
   'Fleet tracking': 'Live fleet tracking',
+  'Finance': 'Fuel & expenses',
 }
 
 // Which Admin page section a profile shortcut should scroll to.

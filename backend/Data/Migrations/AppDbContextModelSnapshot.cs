@@ -2658,6 +2658,111 @@ namespace SmartCommute.Server.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SmartCommute.Server.Models.FuelExpense", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_id");
+
+                    b.Property<string>("FuelType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("fuel_type");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("notes");
+
+                    b.Property<Guid>("OwnerBusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_bus_id");
+
+                    b.Property<DateTime>("PurchasedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("purchased_at");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("ReceiptContentType")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("receipt_content_type");
+
+                    b.Property<string>("ReceiptKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("receipt_key");
+
+                    b.Property<string>("StationName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("station_name");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("total_amount");
+
+                    b.Property<Guid>("TransportOwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("transport_owner_id");
+
+                    b.Property<Guid?>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("unit");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("unit_price");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fuel_expenses");
+
+                    b.HasIndex("TripId")
+                        .HasDatabaseName("ix_fuel_expenses_trip_id");
+
+                    b.HasIndex("OwnerBusId", "PurchasedAt")
+                        .HasDatabaseName("ix_fuel_expenses_owner_bus_id_purchased_at");
+
+                    b.HasIndex("TransportOwnerId", "PurchasedAt")
+                        .HasDatabaseName("ix_fuel_expenses_transport_owner_id_purchased_at");
+
+                    b.ToTable("fuel_expenses", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_fuel_expenses_fuel_type", "fuel_type IN ('DIESEL','CNG','PETROL','OTHER')");
+
+                            t.HasCheckConstraint("ck_fuel_expenses_positive", "quantity > 0 AND unit_price > 0 AND total_amount > 0");
+
+                            t.HasCheckConstraint("ck_fuel_expenses_unit", "unit IN ('LITRE','CUBIC_METRE')");
+                        });
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.GpayAccount", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3542,6 +3647,87 @@ namespace SmartCommute.Server.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SmartCommute.Server.Models.OperatingExpense", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("category");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_id");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid>("OwnerBusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_bus_id");
+
+                    b.Property<string>("ReceiptContentType")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("receipt_content_type");
+
+                    b.Property<string>("ReceiptKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("receipt_key");
+
+                    b.Property<DateOnly>("SpentOn")
+                        .HasColumnType("date")
+                        .HasColumnName("spent_on");
+
+                    b.Property<Guid>("TransportOwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("transport_owner_id");
+
+                    b.Property<Guid?>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_operating_expenses");
+
+                    b.HasIndex("TripId")
+                        .HasDatabaseName("ix_operating_expenses_trip_id");
+
+                    b.HasIndex("OwnerBusId", "SpentOn")
+                        .HasDatabaseName("ix_operating_expenses_owner_bus_id_spent_on");
+
+                    b.HasIndex("TransportOwnerId", "SpentOn")
+                        .HasDatabaseName("ix_operating_expenses_transport_owner_id_spent_on");
+
+                    b.ToTable("operating_expenses", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_operating_expenses_category", "category IN ('DRIVER','HELPER','TOLL','MAINTENANCE','PARKING','FOOD','OTHER')");
+
+                            t.HasCheckConstraint("ck_operating_expenses_positive", "amount > 0");
+                        });
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.OwnerBus", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3948,6 +4134,77 @@ namespace SmartCommute.Server.Data.Migrations
                             t.HasCheckConstraint("ck_referrals_not_self", "referrer_id <> referred_user_id");
 
                             t.HasCheckConstraint("ck_referrals_status", "status IN ('pending', 'qualified', 'rewarded', 'rejected')");
+                        });
+                });
+
+            modelBuilder.Entity("SmartCommute.Server.Models.RevenueEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_id");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid>("OwnerBusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_bus_id");
+
+                    b.Property<DateOnly>("ReceivedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("received_on");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("source");
+
+                    b.Property<Guid>("TransportOwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("transport_owner_id");
+
+                    b.Property<Guid?>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_revenue_entries");
+
+                    b.HasIndex("TripId")
+                        .HasDatabaseName("ix_revenue_entries_trip_id");
+
+                    b.HasIndex("OwnerBusId", "ReceivedOn")
+                        .HasDatabaseName("ix_revenue_entries_owner_bus_id_received_on");
+
+                    b.HasIndex("TransportOwnerId", "ReceivedOn")
+                        .HasDatabaseName("ix_revenue_entries_transport_owner_id_received_on");
+
+                    b.ToTable("revenue_entries", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_revenue_entries_positive", "amount > 0");
+
+                            t.HasCheckConstraint("ck_revenue_entries_source", "source IN ('TICKET_CASH','CONTRACT','OTHER')");
                         });
                 });
 
@@ -7017,6 +7274,35 @@ namespace SmartCommute.Server.Data.Migrations
                     b.Navigation("User2");
                 });
 
+            modelBuilder.Entity("SmartCommute.Server.Models.FuelExpense", b =>
+                {
+                    b.HasOne("SmartCommute.Server.Models.OwnerBus", "OwnerBus")
+                        .WithMany()
+                        .HasForeignKey("OwnerBusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fuel_expenses_owner_buses_owner_bus_id");
+
+                    b.HasOne("SmartCommute.Server.Models.TransportOwner", "TransportOwner")
+                        .WithMany()
+                        .HasForeignKey("TransportOwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_fuel_expenses_transport_owners_transport_owner_id");
+
+                    b.HasOne("SmartCommute.Server.Models.DriverTrip", "Trip")
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_fuel_expenses_driver_trips_trip_id");
+
+                    b.Navigation("OwnerBus");
+
+                    b.Navigation("TransportOwner");
+
+                    b.Navigation("Trip");
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.GpayAccount", b =>
                 {
                     b.HasOne("SmartCommute.Server.Models.User", "User")
@@ -7250,6 +7536,35 @@ namespace SmartCommute.Server.Data.Migrations
                     b.Navigation("WalletTransaction");
                 });
 
+            modelBuilder.Entity("SmartCommute.Server.Models.OperatingExpense", b =>
+                {
+                    b.HasOne("SmartCommute.Server.Models.OwnerBus", "OwnerBus")
+                        .WithMany()
+                        .HasForeignKey("OwnerBusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_operating_expenses_owner_buses_owner_bus_id");
+
+                    b.HasOne("SmartCommute.Server.Models.TransportOwner", "TransportOwner")
+                        .WithMany()
+                        .HasForeignKey("TransportOwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_operating_expenses_transport_owners_transport_owner_id");
+
+                    b.HasOne("SmartCommute.Server.Models.DriverTrip", "Trip")
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_operating_expenses_driver_trips_trip_id");
+
+                    b.Navigation("OwnerBus");
+
+                    b.Navigation("TransportOwner");
+
+                    b.Navigation("Trip");
+                });
+
             modelBuilder.Entity("SmartCommute.Server.Models.OwnerBus", b =>
                 {
                     b.HasOne("SmartCommute.Server.Models.User", "AssignedDriver")
@@ -7363,6 +7678,35 @@ namespace SmartCommute.Server.Data.Migrations
                     b.Navigation("ReferredUser");
 
                     b.Navigation("Referrer");
+                });
+
+            modelBuilder.Entity("SmartCommute.Server.Models.RevenueEntry", b =>
+                {
+                    b.HasOne("SmartCommute.Server.Models.OwnerBus", "OwnerBus")
+                        .WithMany()
+                        .HasForeignKey("OwnerBusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_revenue_entries_owner_buses_owner_bus_id");
+
+                    b.HasOne("SmartCommute.Server.Models.TransportOwner", "TransportOwner")
+                        .WithMany()
+                        .HasForeignKey("TransportOwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_revenue_entries_transport_owners_transport_owner_id");
+
+                    b.HasOne("SmartCommute.Server.Models.DriverTrip", "Trip")
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_revenue_entries_driver_trips_trip_id");
+
+                    b.Navigation("OwnerBus");
+
+                    b.Navigation("TransportOwner");
+
+                    b.Navigation("Trip");
                 });
 
             modelBuilder.Entity("SmartCommute.Server.Models.Review", b =>
