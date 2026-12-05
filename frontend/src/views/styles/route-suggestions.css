@@ -36,7 +36,9 @@
 .sug-hint{font-size:12.5px;line-height:1.45;color:var(--muted)}
 .sug-error{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--cp-red)}
 .sug-form .cp-text,.sug-form .cp-input{min-height:42px;border-radius:8px;font-size:14px}
-.sug-form textarea.cp-text{min-height:120px;padding-bottom:26px}
+/* The description is at most 270 characters, so there is no drag handle to stretch the box: it is tall enough for the
+   text on a wide screen, and grows with the text on its own (field-sizing) on a phone, where the lines are shorter. */
+.sug-form textarea.cp-text{min-height:120px;padding-bottom:26px;resize:none;field-sizing:content}
 .sug-field.has-error .cp-text,.sug-field.has-error .cp-input{border-color:var(--cp-red)}
 .sug-counter{position:absolute;right:10px;bottom:30px;font-size:11.5px;color:var(--muted);pointer-events:none}
 .sug-field:not(.has-error) .sug-counter{bottom:10px}
