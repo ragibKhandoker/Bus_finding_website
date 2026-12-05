@@ -10,6 +10,8 @@ public static partial class OwnerBusRules
 {
     public const int MaxCapacity = 150;
     public const int FirstYear = 1970;
+    // The bus description is short (the form counts down to it too).
+    public const int MaxDescription = 260;
 
     // English or Bangla plates ("Dhaka Metro-Ba 11-1234", "ঢাকা মেট্রো-ব ১১-১২৩৪"): letters, digits, spaces, '-', '/', '.'.
     // The two \u characters are the invisible joiners Bangla keyboards write inside a word.
@@ -62,9 +64,9 @@ public static partial class OwnerBusRules
             return (null, $"Manufacturing year must be between {FirstYear} and {currentYear + 1}.");
         }
         var description = r.Description?.Trim();
-        if (description?.Length > 1000)
+        if (description?.Length > MaxDescription)
         {
-            return (null, "Description must be at most 1000 characters.");
+            return (null, $"Description must be at most {MaxDescription} characters.");
         }
         return (new Details(registration, key, model, r.Capacity.Value, type, status, r.ManufacturingYear,
             string.IsNullOrEmpty(description) ? null : description), null);

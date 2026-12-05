@@ -16,6 +16,8 @@ export const ownerBusApi = {
 }
 
 export const MAX_CAPACITY = 150
+// The bus description is short: at most this many characters (the server checks the same).
+export const MAX_DESCRIPTION = 260
 export const FIRST_YEAR = 1970
 export const BUS_TYPES = ['AC', 'Non-AC']
 export const BUS_STATUSES = ['ACTIVE', 'INACTIVE']

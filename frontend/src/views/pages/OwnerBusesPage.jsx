@@ -3,10 +3,10 @@ import {
   ArrowLeft, Armchair, BusFront, CalendarDays, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CirclePause, Eye, FileImage, FileText, Hash, ImageOff, Loader2,
   Lock, Pencil, Plus, RefreshCw, Save, Search, Snowflake, Trash2, X, ZoomIn,
 } from 'lucide-react'
-import { t } from '../../models/i18n'
+import { formatNumber, t } from '../../models/i18n'
 import { dayTime } from '../../models/driver'
 import {
-  BUS_DOCUMENTS, BUS_STATUSES, BUS_STATUS_LABELS, BUS_TYPES, FIRST_YEAR, MAX_CAPACITY, busProblems, busToForm, emptyBus, ownerBusApi, toBusBody,
+  BUS_DOCUMENTS, BUS_STATUSES, BUS_STATUS_LABELS, BUS_TYPES, FIRST_YEAR, MAX_CAPACITY, MAX_DESCRIPTION, busProblems, busToForm, emptyBus, ownerBusApi, toBusBody,
 } from '../../models/ownerBus'
 import { SignInPrompt } from '../components/common'
 import { DvField, SectionCard } from '../components/driver/DriverFormSections'
@@ -310,7 +310,7 @@ function BusForm({ saved = null, token, navigate, notify }) {
           <select className="dv-input" {...bind('status')}>{BUS_STATUSES.map((v) => <option key={v} value={v}>{t(BUS_STATUS_LABELS[v])}</option>)}</select></DvField>
         <DvField label="Manufacturing year" icon={CalendarDays} error={errors.manufacturingYear} optional>
           <input className="dv-input" type="number" inputMode="numeric" min={FIRST_YEAR} step="1" placeholder={t('e.g. 2020')} {...bind('manufacturingYear')} /></DvField>
-        <DvField label="Description" optional wide><textarea className="dv-input dv-textarea" maxLength={1000} placeholder={t('Anything worth noting about this bus')} {...bind('description')} /></DvField>
+        <DvField label="Description" optional wide hint={`${formatNumber(form.description.length)} / ${formatNumber(MAX_DESCRIPTION)}`}><textarea className="dv-input dv-textarea dv-textarea-short" maxLength={MAX_DESCRIPTION} placeholder={t('Anything worth noting about this bus')} {...bind('description')} /></DvField>
       </SectionCard>
 
       <SectionCard number="B" icon={FileImage} title="Bus photo" text="A clear photo of the whole bus.">

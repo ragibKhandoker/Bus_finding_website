@@ -146,6 +146,8 @@ html[data-theme="dark"] .dv-button-danger,html[data-theme="night"] .dv-button-da
 .dv-input{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--dv-border-strong);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px}
 select.dv-input{cursor:pointer}
 .dv-textarea{min-height:110px;resize:vertical;line-height:1.5}
+/* A short description (the bus form, at most 260 characters): no drag handle, it grows with the text on its own. */
+.dv-textarea.dv-textarea-short{resize:none;field-sizing:content}
 .dv-input:focus{outline:0;border-color:var(--dv-green);box-shadow:0 0 0 3px color-mix(in srgb,var(--dv-green) 22%,transparent)}
 .dv-field.has-error .dv-input,.dv-input[aria-invalid="true"]{border-color:var(--dv-red)}
 .dv-error{font-size:12.5px;font-weight:700;color:var(--dv-red)}
