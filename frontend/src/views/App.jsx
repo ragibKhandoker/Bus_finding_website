@@ -18,6 +18,7 @@ import { Toaster, useToasts } from './components/Toaster'
 import { UpdateBanner } from './components/UpdateBanner'
 import { clearPersistentState } from '../controllers/usePersistentState'
 import { captureReferralFromUrl } from '../models/promotions'
+import { isStaleBuildError, reloadForNewVersion } from '../models/staleBuild'
 import { useHeaderShadow, useRevealOnScroll } from '../controllers/useRevealOnScroll'
 // Last, so its motion layers on top of every page's own stylesheet.
 // The site-wide look (backdrop, glass surfaces, type, buttons) goes over everything else.
@@ -26,7 +27,10 @@ import { useHeaderShadow, useRevealOnScroll } from '../controllers/useRevealOnSc
 
 // Every page except Home loads on demand, in its own file, so the first visit downloads only what Home needs.
 // A page also waits for the full set of stylesheets (the first screen starts with only the ones it needs).
-const lazyPage = (load, name) => lazy(() => Promise.all([load(), loadFullStyles()]).then(([module]) => ({ default: module[name] })))
+// If the page's file is gone because a new version went live while this tab was open, the tab reloads once (and keeps
+// showing the loading state meanwhile) instead of showing "This page could not be shown".
+const lazyPage = (load, name) => lazy(() => Promise.all([load(), loadFullStyles()]).then(([module]) => ({ default: module[name] }))
+  .catch((error) => { if (isStaleBuildError(error) && reloadForNewVersion()) return new Promise(() => {}); throw error }))
 const MapPage = lazyPage(() => import('./pages/MorePages'), 'MapPage')
 const NotificationsPage = lazyPage(() => import('./pages/Notifications'), 'NotificationsPage')
 const SupportPage = lazyPage(() => import('./pages/Support'), 'SupportPage')

@@ -1,6 +1,7 @@
 import React from 'react'
 import { CircleAlert, House, RefreshCw } from 'lucide-react'
 import { t } from '../../models/i18n'
+import { isStaleBuildError, reloadForNewVersion } from '../../models/staleBuild'
 
 // Catches a page that fails while drawing, so the visitor sees a message with a way out instead of a blank
 // white screen (React removes everything on screen when a render error is not caught). The header and footer
@@ -16,6 +17,8 @@ export class PageErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, info) {
+    // Old code after a new version went live: reloading fixes it (at most once a minute, so it never loops).
+    if (isStaleBuildError(error) && reloadForNewVersion()) return
     console.error('A page failed to draw:', error, info?.componentStack)
   }
 

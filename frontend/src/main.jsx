@@ -11,6 +11,10 @@ const NativeControlsEnhancer = lazy(() => import('./views/components/NativeContr
 import { CursorTrail } from './views/components/CursorTrail'
 import { getLang, loadBangla } from './models/i18n'
 import { startContrastGuard } from './views/contrastGuard'
+import { reloadForNewVersion } from './models/staleBuild'
+
+// Vite reports a code file that failed to load (usually: a new version went live while this tab was open).
+window.addEventListener('vite:preloadError', (event) => { if (reloadForNewVersion()) event.preventDefault() })
 
 // Removes the splash screen from index.html in the same commit that puts the app on screen (a layout effect runs
 // before the browser paints), so the first frame people see is the page itself. The splash used to fade out over
