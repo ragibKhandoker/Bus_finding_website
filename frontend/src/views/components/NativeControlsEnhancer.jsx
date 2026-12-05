@@ -37,7 +37,11 @@ function place(el, height, minWidth) {
   const above = r.top - gap - 8
   const up = below < Math.min(height, 260) && above > below
   const width = Math.max(r.width, minWidth)
-  const left = Math.min(Math.max(8, r.left), window.innerWidth - width - 8)
+  // A panel wider than its field lines up with the field's left edge, unless that would run past the card the field
+  // sits in (a filter at the right end of a toolbar): then it lines up with the field's right edge instead.
+  const box = el.closest('.dv-panel, .dv-form, .dv-section, section, form, .card')?.getBoundingClientRect()
+  const start = width > r.width && box && r.left + width > box.right ? r.right - width : r.left
+  const left = Math.min(Math.max(8, start), window.innerWidth - width - 8)
   return { left, width, maxHeight: Math.max(160, up ? above : below), ...(up ? { bottom: window.innerHeight - r.top + gap } : { top: r.bottom + gap }), up }
 }
 
