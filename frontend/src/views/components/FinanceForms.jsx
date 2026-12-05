@@ -156,7 +156,7 @@ export function FuelForm({ record, buses, token, notify, onSaved, onClose, onVie
       </DvField>
       <ReceiptField value={receipt} onChange={setReceipt} record={record} removed={removed} setRemoved={setRemoved} onView={() => onViewReceipt?.('fuel', record)} />
       {problem && <p className="dv-alert danger wide" role="alert"><CircleAlert size={16} /> {problem}</p>}
-      <div className="wide"><Actions busy={busy} onClose={onClose} saved={Boolean(record)} /></div>
+      <div className="wide fin-actions-bar"><Actions busy={busy} onClose={onClose} saved={Boolean(record)} /></div>
     </form>
     {dialog}
   </DvModal>
@@ -203,7 +203,7 @@ export function ExpenseForm({ record, buses, token, notify, onSaved, onClose, on
       </DvField>
       <ReceiptField value={receipt} onChange={setReceipt} record={record} removed={removed} setRemoved={setRemoved} onView={() => onViewReceipt?.('expenses', record)} />
       {problem && <p className="dv-alert danger wide" role="alert"><CircleAlert size={16} /> {problem}</p>}
-      <div className="wide"><Actions busy={busy} onClose={onClose} saved={Boolean(record)} /></div>
+      <div className="wide fin-actions-bar"><Actions busy={busy} onClose={onClose} saved={Boolean(record)} /></div>
     </form>
     {dialog}
   </DvModal>
@@ -247,7 +247,7 @@ export function RevenueForm({ record, buses, token, notify, onSaved, onClose, de
         <textarea className="dv-input dv-textarea fin-textarea" maxLength={500} placeholder={t('e.g. Cash handed over by the conductor')} value={form.description} onChange={(e) => set('description', e.target.value)} />
       </DvField>
       {problem && <p className="dv-alert danger wide" role="alert"><CircleAlert size={16} /> {problem}</p>}
-      <div className="wide"><Actions busy={busy} onClose={onClose} saved={Boolean(record)} /></div>
+      <div className="wide fin-actions-bar"><Actions busy={busy} onClose={onClose} saved={Boolean(record)} /></div>
     </form>
     {dialog}
   </DvModal>
