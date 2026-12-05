@@ -66,7 +66,8 @@ function FinanceApp({ token, navigate, notify }) {
   // No section is open on arrival: the owner picks one from the menu first.
   const [section, setSection] = useState(null)
   const [buses, setBuses] = useState({ status: 'loading', list: [], error: null })
-  const [period, setPeriod] = useState({ key: 'month', from: '', to: '', busId: '' })
+  // No period is chosen on arrival: all records show until the owner picks one.
+  const [period, setPeriod] = useState({ key: null, from: '', to: '', busId: '' })
   const [version, setVersion] = useState(0)
   const changed = useCallback(() => setVersion((v) => v + 1), [])
   const range = useMemo(() => periodRange(period.key, dhakaToday(), period), [period])
@@ -139,7 +140,7 @@ function PeriodBar({ period, setPeriod, range, buses, extra }) {
   const set = (patch) => setPeriod((p) => ({ ...p, ...patch }))
   return <div className="fin-filters" role="group" aria-label={t('Period')}>
     <div className="fin-chips">{PERIODS.map((p) => <button key={p.key} type="button" className={`dv-chip${period.key === p.key ? ' is-active' : ''}`}
-      aria-pressed={period.key === p.key} onClick={() => set(p.key === 'custom' ? { key: 'custom', from: range.from, to: range.to } : { key: p.key })}>{t(p.label)}</button>)}</div>
+      aria-pressed={period.key === p.key} onClick={() => set(period.key === p.key ? { key: null } : p.key === 'custom' ? { key: 'custom', from: range.from, to: range.to } : { key: p.key })}>{t(p.label)}</button>)}</div>
     <div className="fin-filter-row">
       {period.key === 'custom' && <>
         <label className="fin-filter"><span>{t('From')}</span><input className="dv-input" type="date" value={period.from} max={period.to || dhakaToday()} onChange={(e) => set({ from: e.target.value })} /></label>
@@ -151,7 +152,7 @@ function PeriodBar({ period, setPeriod, range, buses, extra }) {
         </select></label>
       {extra}
     </div>
-    <p className="fin-range">{dayText(range.from)} – {dayText(range.to)}</p>
+    <p className="fin-range">{period.key ? `${dayText(range.from)} – ${dayText(range.to)}` : t('All records · tap a period to narrow it down')}</p>
   </div>
 }
 
@@ -195,7 +196,7 @@ function Overview({ token, buses, range, period, setPeriod, version, changed, no
   return <section aria-label={t('Financial overview')}>
     <div className="fin-section-head"><h2>{t('Financial overview')}</h2>
       <div className="dv-row">
-        <button type="button" className="button button-green" onClick={() => setAdding('fuel')}><Fuel size={15} /> {t('Add fuel')}</button>
+        <button type="button" className="button button-outline" onClick={() => setAdding('fuel')}><Fuel size={15} /> {t('Add fuel')}</button>
         <button type="button" className="button button-outline" onClick={() => setAdding('expenses')}><Plus size={15} /> {t('Add expense')}</button>
         <button type="button" className="button button-outline" onClick={() => setAdding('revenue')}><Plus size={15} /> {t('Add revenue')}</button>
       </div></div>
@@ -550,7 +551,7 @@ const REPORT_PERIODS = [['today', 'Daily'], ['week', 'Weekly'], ['month', 'Month
 
 function Reports({ token, buses, period, setPeriod, version, notify }) {
   const [kind, setKind] = useState('summary')
-  const [which, setWhich] = useState('month')
+  const [which, setWhich] = useState(null)
   const range = useMemo(() => periodRange(which, dhakaToday(), period), [which, period])
   const [state, reload] = useSummary(range, period.busId, token, version)
   const [saving, setSaving] = useState(false)
@@ -568,7 +569,7 @@ function Reports({ token, buses, period, setPeriod, version, notify }) {
       </div></div>
     <div className="fin-filters">
       <div className="fin-chips">{REPORT_PERIODS.map(([k, l]) => <button key={k} type="button" className={`dv-chip${which === k ? ' is-active' : ''}`} aria-pressed={which === k}
-        onClick={() => { setWhich(k); if (k === 'custom') setPeriod((p) => ({ ...p, from: p.from || range.from, to: p.to || range.to })) }}>{t(l)}</button>)}</div>
+        onClick={() => { setWhich(which === k ? null : k); if (k === 'custom' && which !== k) setPeriod((p) => ({ ...p, from: p.from || range.from, to: p.to || range.to })) }}>{t(l)}</button>)}</div>
       <div className="fin-filter-row">
         <label className="fin-filter"><span>{t('Report')}</span><select className="dv-input" value={kind} onChange={(e) => setKind(e.target.value)}>
           {REPORTS.map((r) => <option key={r.key} value={r.key}>{t(r.label)}</option>)}</select></label>

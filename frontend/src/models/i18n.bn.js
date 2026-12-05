@@ -4364,4 +4364,7 @@ export default {
   'Daily, weekly and monthly reports as CSV or PDF.': 'দৈনিক, সাপ্তাহিক ও মাসিক রিপোর্ট, CSV বা PDF হিসেবে।',
   'All sections': 'সব অংশ',
 
+  'All records · tap a period to narrow it down': 'সব রেকর্ড · সময় ছোট করতে একটি সময়কাল বেছে নিন',
+  'Keep the note within 250 characters.': 'নোট ২৫০ অক্ষরের মধ্যে রাখুন।',
+
 }

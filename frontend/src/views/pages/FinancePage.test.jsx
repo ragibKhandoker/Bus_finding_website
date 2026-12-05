@@ -120,7 +120,9 @@ describe('finance page', () => {
     expect(screen.getAllByText('Revenue vs expenses by month')[0].closest('figure')).toBeTruthy()
     expect(screen.getByText(/Fuel purchase of ৳4,000 is 4× this bus’s usual ৳1,000/)).toBeTruthy()
     const summary = calls.find((c) => c.path === '/api/finance/summary')
-    expect(summary.query.from).toMatch(/^\d{4}-\d{2}-01$/)
+    expect(summary.query.from).toBeTruthy()
+    expect(screen.getByText('All records · tap a period to narrow it down')).toBeTruthy()
+    expect(screen.queryByRole('button', { pressed: true })).toBeNull()
   })
 
   it('refetches for another period and bus', async () => {
@@ -130,6 +132,10 @@ describe('finance page', () => {
     await screen.findAllByText('৳12,000')
     fireEvent.click(screen.getByRole('button', { name: 'Today' }))
     await waitFor(() => expect(calls.filter((c) => c.path === '/api/finance/summary').some((c) => c.query.from === c.query.to)).toBe(true))
+    expect(screen.getByRole('button', { name: 'Today' }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }))
+    expect(screen.getByRole('button', { name: 'Today' }).getAttribute('aria-pressed')).toBe('false')
+    expect(screen.getByText('All records · tap a period to narrow it down')).toBeTruthy()
   })
 
   it('lists fuel, and deletes a record only after confirming', async () => {

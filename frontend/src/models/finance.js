@@ -122,7 +122,9 @@ export function periodRange(key, today = dhakaToday(), custom = {}) {
     }
     case 'week': return { from: addDays(today, -((d.getUTCDay() + 1) % 7)), to: today } // Bangladesh weeks start on Saturday
     case 'custom': return { from: custom.from || monthStart, to: custom.to || today }
-    default: return { from: monthStart, to: today }
+    case 'month': return { from: monthStart, to: today }
+    // No period chosen: everything, as far back as one request may go (3 × 366 days).
+    default: return { from: addDays(today, -(3 * 366 - 1)), to: today }
   }
 }
 

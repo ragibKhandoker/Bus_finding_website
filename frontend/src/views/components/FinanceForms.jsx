@@ -151,8 +151,8 @@ export function FuelForm({ record, buses, token, notify, onSaved, onClose, onVie
       <DvField label="Fuel station" icon={MapPin} error={errors.stationName}>
         <input className="dv-input" maxLength={120} placeholder={t('e.g. Meghna Filling Station, Jatrabari')} value={form.stationName} onChange={(e) => set('stationName', e.target.value)} />
       </DvField>
-      <DvField label="Notes" optional wide hint={`${form.notes.length} / 500`}>
-        <textarea className="dv-input dv-textarea fin-textarea" maxLength={500} placeholder={t('e.g. Full tank before the Chattogram trip')} value={form.notes} onChange={(e) => set('notes', e.target.value)} />
+      <DvField label="Notes" optional wide hint={`${form.notes.length} / 250`}>
+        <textarea className="dv-input dv-textarea fin-textarea" maxLength={250} placeholder={t('e.g. Full tank before the Chattogram trip')} value={form.notes} onChange={(e) => set('notes', e.target.value)} />
       </DvField>
       <ReceiptField value={receipt} onChange={setReceipt} record={record} removed={removed} setRemoved={setRemoved} onView={() => onViewReceipt?.('fuel', record)} />
       {problem && <p className="dv-alert danger wide" role="alert"><CircleAlert size={16} /> {problem}</p>}
@@ -198,8 +198,8 @@ export function ExpenseForm({ record, buses, token, notify, onSaved, onClose, on
         <input className="dv-input" type="date" max={dhakaToday()} value={form.spentOn} onChange={(e) => set('spentOn', e.target.value)} />
       </DvField>
       <p className="fin-note"><Fuel size={14} aria-hidden="true" /> {t('Fuel is recorded under Fuel expenses (you can link it to a trip there), so it is never counted twice.')}</p>
-      <DvField label="Description" optional={form.category !== 'OTHER'} wide error={errors.description} hint={`${form.description.length} / 500`}>
-        <textarea className="dv-input dv-textarea fin-textarea" maxLength={500} placeholder={t('e.g. Meghna–Gumti bridge toll')} value={form.description} onChange={(e) => set('description', e.target.value)} />
+      <DvField label="Description" optional={form.category !== 'OTHER'} wide error={errors.description} hint={`${form.description.length} / 250`}>
+        <textarea className="dv-input dv-textarea fin-textarea" maxLength={250} placeholder={t('e.g. Meghna–Gumti bridge toll')} value={form.description} onChange={(e) => set('description', e.target.value)} />
       </DvField>
       <ReceiptField value={receipt} onChange={setReceipt} record={record} removed={removed} setRemoved={setRemoved} onView={() => onViewReceipt?.('expenses', record)} />
       {problem && <p className="dv-alert danger wide" role="alert"><CircleAlert size={16} /> {problem}</p>}
@@ -243,8 +243,8 @@ export function RevenueForm({ record, buses, token, notify, onSaved, onClose, de
         <input className="dv-input" type="date" max={dhakaToday()} value={form.receivedOn} onChange={(e) => set('receivedOn', e.target.value)} />
       </DvField>
       <p className="fin-note"><Wallet size={14} aria-hidden="true" /> {t('Paid app bookings are added automatically. Enter only money that did not come through the app.')}</p>
-      <DvField label="Description" optional wide hint={`${form.description.length} / 500`}>
-        <textarea className="dv-input dv-textarea fin-textarea" maxLength={500} placeholder={t('e.g. Cash handed over by the conductor')} value={form.description} onChange={(e) => set('description', e.target.value)} />
+      <DvField label="Description" optional wide hint={`${form.description.length} / 250`}>
+        <textarea className="dv-input dv-textarea fin-textarea" maxLength={250} placeholder={t('e.g. Cash handed over by the conductor')} value={form.description} onChange={(e) => set('description', e.target.value)} />
       </DvField>
       {problem && <p className="dv-alert danger wide" role="alert"><CircleAlert size={16} /> {problem}</p>}
       <div className="wide fin-actions-bar"><Actions busy={busy} onClose={onClose} saved={Boolean(record)} /></div>

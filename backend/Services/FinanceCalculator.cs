@@ -252,7 +252,7 @@ public static class FinanceRules
     public const decimal MaxUnitPrice = 10_000m;
     public const decimal MaxAmount = 10_000_000m;
     public const int MaxStation = 120;
-    public const int MaxNote = 500;
+    public const int MaxNote = 250;
     public const int MaxYearsBack = 5;
 
     public static decimal FuelTotal(decimal quantity, decimal unitPrice) => Math.Round(quantity * unitPrice, 2, MidpointRounding.AwayFromZero);
