@@ -17,14 +17,13 @@ import { BusProfitChart, CategoryChart, FuelChart, MonthlyChart } from '../compo
 // revenue, expenses and profit per bus, trip, route and month. Only the owner's own company's records ever show.
 
 const SECTIONS = [
-  { key: 'overview', label: 'Financial overview', icon: LayoutDashboard },
-  { key: 'fuel', label: 'Fuel expenses', icon: Fuel },
-  { key: 'expenses', label: 'Trip expenses', icon: Wrench },
-  { key: 'revenue', label: 'Revenue & profit', icon: Wallet },
-  { key: 'analytics', label: 'Expense analytics', icon: BarChart3 },
-  { key: 'reports', label: 'Financial reports', icon: FileText },
+  { key: 'overview', label: 'Financial overview', icon: LayoutDashboard, text: 'Revenue, expenses, profit and charts at a glance.' },
+  { key: 'fuel', label: 'Fuel expenses', icon: Fuel, text: 'Record every fuel purchase with its receipt.' },
+  { key: 'expenses', label: 'Trip expenses', icon: Wrench, text: 'Crew pay, tolls, repairs, parking and other costs.' },
+  { key: 'revenue', label: 'Revenue & profit', icon: Wallet, text: 'Earnings and profit per bus, trip and route.' },
+  { key: 'analytics', label: 'Expense analytics', icon: BarChart3, text: 'Best buses and routes, fuel use and unusual costs.' },
+  { key: 'reports', label: 'Financial reports', icon: FileText, text: 'Daily, weekly and monthly reports as CSV or PDF.' },
 ]
-export const FINANCE_SECTION_KEY = 'sc_finance_section'
 
 export function FinancePage({ token, user, signedIn, openAuth, navigate, notify }) {
   if (!signedIn) return <div className="page inner-page dv-page"><SignInPrompt openAuth={openAuth} message={t('Sign in with your bus owner account to manage your expenses.')} /></div>
@@ -36,7 +35,8 @@ export function FinancePage({ token, user, signedIn, openAuth, navigate, notify 
 }
 
 function FinanceApp({ token, navigate, notify }) {
-  const [section, setSection] = useState(() => { try { return sessionStorage.getItem(FINANCE_SECTION_KEY) || 'overview' } catch { return 'overview' } })
+  // No section is open on arrival: the owner picks one from the menu first.
+  const [section, setSection] = useState(null)
   const [buses, setBuses] = useState({ status: 'loading', list: [], error: null })
   const [period, setPeriod] = useState({ key: 'month', from: '', to: '', busId: '' })
   const [version, setVersion] = useState(0)
@@ -48,7 +48,7 @@ function FinanceApp({ token, navigate, notify }) {
     try { setBuses({ status: 'ready', list: (await financeApi.buses(token)).data || [], error: null }) } catch (e) { setBuses({ status: 'error', list: [], error: e }) }
   }, [token])
   useEffect(() => { loadBuses() }, [loadBuses])
-  const go = (key) => { setSection(key); try { sessionStorage.setItem(FINANCE_SECTION_KEY, key) } catch { /* private mode */ } }
+  const go = (key) => { setSection(key); window.scrollTo?.({ top: 0, behavior: 'smooth' }) }
 
   const head = <header className="fin-head">
     <span className="dv-big-icon"><Landmark size={26} /></span>
@@ -73,6 +73,18 @@ function FinanceApp({ token, navigate, notify }) {
   }
 
   const shared = { token, notify, buses: buses.list, range, period, setPeriod, version, changed, go }
+  if (!section) {
+    return <>
+      {head}
+      <nav className="fin-hub" aria-label={t('Fuel & expenses')}>
+        {SECTIONS.map(({ key, label, text, icon: Icon }) => <button key={key} type="button" className="fin-hub-card" onClick={() => go(key)}>
+          <span className="fin-hub-icon"><Icon size={20} aria-hidden="true" /></span>
+          <span className="fin-hub-text"><b>{t(label)}</b><small>{t(text)}</small></span>
+          <ChevronRight size={18} className="fin-hub-arrow" aria-hidden="true" />
+        </button>)}
+      </nav>
+    </>
+  }
   return <>
     {head}
     <div className="fin-layout">
@@ -81,6 +93,7 @@ function FinanceApp({ token, navigate, notify }) {
           onClick={() => go(key)}><Icon size={17} aria-hidden="true" /> <span>{t(label)}</span></button>)}
       </nav>
       <div className="fin-main">
+        <button type="button" className="fin-back" onClick={() => go(null)}><ChevronLeft size={16} aria-hidden="true" /> {t('All sections')}</button>
         {section === 'overview' && <Overview {...shared} />}
         {section === 'fuel' && <RecordSection kind="fuel" {...shared} />}
         {section === 'expenses' && <RecordSection kind="expenses" {...shared} />}

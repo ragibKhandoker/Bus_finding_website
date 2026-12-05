@@ -32,6 +32,24 @@ html:is([data-theme="dark"],[data-theme="night"]) :is(.fin-page,.fin-form,.fin-r
 .fin-stale,.fin-stale>*{display:grid;gap:16px}
 .fin-main section>div:not([class]),.fin-main [aria-busy]{display:grid;gap:16px;min-width:0}
 
+/* ---- Section menu (shown on arrival; nothing is open until the owner picks a section) ---- */
+.fin-hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fin-hub-card{display:flex;align-items:center;gap:14px;min-width:0;padding:18px;border:1px solid var(--dv-border);border-radius:16px;background:var(--surface);
+  box-shadow:var(--dv-shadow);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
+.fin-hub-card:hover{border-color:color-mix(in srgb,var(--dv-green) 55%,var(--dv-border));transform:translateY(-2px)}
+.fin-hub-card:focus-visible{outline:2px solid var(--dv-green);outline-offset:2px}
+.fin-hub-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:color-mix(in srgb,var(--dv-green) 14%,transparent);color:var(--dv-green)}
+.fin-hub-text{display:grid;gap:3px;min-width:0;flex:1}
+.fin-hub-text b{font-size:15.5px;color:var(--ink)}
+.fin-hub-text small{font-size:13px;line-height:1.4;color:var(--muted)}
+.fin-hub-arrow{flex:none;color:var(--muted);transition:transform .15s,color .15s}
+.fin-hub-card:hover .fin-hub-arrow{transform:translateX(3px);color:var(--dv-green)}
+.fin-back{justify-self:start;display:inline-flex;align-items:center;gap:4px;padding:6px 10px 6px 6px;border:0;border-radius:10px;background:transparent;
+  color:var(--muted);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.fin-back:hover{background:var(--fin-track);color:var(--ink)}
+@media (max-width:900px){.fin-hub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.fin-hub{grid-template-columns:1fr;gap:10px}.fin-hub-card{padding:14px}}
+
 /* ---- Filters ---- */
 .fin-filters{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--dv-border);border-radius:14px;background:var(--surface)}
 .fin-chips{display:flex;gap:6px;flex-wrap:wrap}

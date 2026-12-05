@@ -1,7 +1,7 @@
 import React from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { FINANCE_SECTION_KEY, FinancePage } from './FinancePage'
+import { FinancePage } from './FinancePage'
 import { fuelTotal, periodRange, taka, takaShort } from '../../models/finance'
 
 const owner = { role: 'bus_owner', name: 'Owner' }
@@ -43,9 +43,9 @@ function stubApi({ buses = [BUS], busesStatus = 200, summary = report(), fuel = 
   return calls
 }
 
-beforeEach(() => sessionStorage.removeItem(FINANCE_SECTION_KEY))
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
+const section = async (name) => fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${name}`) }))
 const open = (props = {}) => render(<FinancePage token="tok" user={owner} signedIn openAuth={() => {}} navigate={vi.fn()} notify={vi.fn()} {...props} />)
 
 describe('finance helpers', () => {
@@ -90,9 +90,18 @@ describe('finance page', () => {
     expect(await screen.findByText('Add a bus first')).toBeTruthy()
   })
 
+  it('opens no section until the owner picks one', async () => {
+    const calls = stubApi()
+    open()
+    expect(await screen.findByRole('button', { name: /^Financial overview/ })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /All sections/ })).toBeNull()
+    expect(calls.some((c) => c.path === '/api/finance/summary')).toBe(false)
+  })
+
   it('shows the totals, insights and an information-only alert on the overview', async () => {
     const calls = stubApi()
     open()
+    await section('Financial overview')
     expect((await screen.findAllByText('৳12,000')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('+৳4,500').length).toBeGreaterThan(0)
     expect(screen.getByText('Margin 37.5%')).toBeTruthy()
@@ -105,6 +114,7 @@ describe('finance page', () => {
   it('refetches for another period and bus', async () => {
     const calls = stubApi()
     open()
+    await section('Financial overview')
     await screen.findAllByText('৳12,000')
     fireEvent.click(screen.getByRole('button', { name: 'Today' }))
     await waitFor(() => expect(calls.filter((c) => c.path === '/api/finance/summary').some((c) => c.query.from === c.query.to)).toBe(true))
@@ -113,7 +123,7 @@ describe('finance page', () => {
   it('lists fuel, and deletes a record only after confirming', async () => {
     const calls = stubApi()
     open()
-    fireEvent.click(await screen.findByRole('button', { name: 'Fuel expenses' }))
+    await section('Fuel expenses')
     expect(await screen.findByText('Meghna Filling Station')).toBeTruthy()
     expect(screen.getByText('1 records · ৳4,000 in total')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
@@ -127,7 +137,7 @@ describe('finance page', () => {
   it('adds fuel with the total worked out from quantity × price', async () => {
     const calls = stubApi()
     open()
-    fireEvent.click(await screen.findByRole('button', { name: 'Fuel expenses' }))
+    await section('Fuel expenses')
     fireEvent.click(await screen.findByRole('button', { name: 'Add fuel' }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/Bus/, { selector: 'select' }), { target: { value: 'b1' } })
@@ -144,7 +154,7 @@ describe('finance page', () => {
   it('shows bus-wise and trip-wise profit on the revenue tab', async () => {
     stubApi()
     open()
-    fireEvent.click(await screen.findByRole('button', { name: 'Revenue & profit' }))
+    await section('Revenue & profit')
     expect(await screen.findByText('Bus-wise summary')).toBeTruthy()
     expect(screen.getByText('SCH-0001')).toBeTruthy()
     expect(screen.getAllByText('+৳1,800').length).toBeGreaterThan(0)

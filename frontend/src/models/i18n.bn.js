@@ -4356,4 +4356,12 @@ export default {
   'This bus has no trips yet. Leave it as a daily cost.': 'এই বাসের এখনো কোনো ট্রিপ নেই। দৈনিক খরচ হিসেবে রাখুন।',
   'Set by the fuel type.': 'জ্বালানির ধরন অনুযায়ী ঠিক হয়।',
 
+  'Revenue, expenses, profit and charts at a glance.': 'এক নজরে আয়, খরচ, লাভ ও চার্ট।',
+  'Record every fuel purchase with its receipt.': 'প্রতিবার জ্বালানি কেনা রসিদসহ লিখে রাখুন।',
+  'Crew pay, tolls, repairs, parking and other costs.': 'চালক-হেলপারের মজুরি, টোল, মেরামত, পার্কিং ও অন্যান্য খরচ।',
+  'Earnings and profit per bus, trip and route.': 'বাস, ট্রিপ ও রুট অনুযায়ী আয় ও লাভ।',
+  'Best buses and routes, fuel use and unusual costs.': 'সেরা বাস ও রুট, জ্বালানি ব্যবহার ও অস্বাভাবিক খরচ।',
+  'Daily, weekly and monthly reports as CSV or PDF.': 'দৈনিক, সাপ্তাহিক ও মাসিক রিপোর্ট, CSV বা PDF হিসেবে।',
+  'All sections': 'সব অংশ',
+
 }
