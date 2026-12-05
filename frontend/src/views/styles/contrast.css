@@ -115,3 +115,10 @@ html:is([data-theme="dark"],[data-theme="night"]) .dv-control>svg{color:var(--au
 html:is([data-theme="dark"],[data-theme="night"]) .dv-input:focus{border-color:var(--dv-green);background-color:rgba(0,0,0,.32)}
 /* The input draws its own rounded focus ring; the wrapper's square glow (aurora.css) is not needed. */
 :is(.dv-page,.dv-backdrop,.page) .dv-control:focus-within{box-shadow:none}
+
+/* Route suggestion, complaint and travel-preference forms (cp-text): the placeholder ("e.g. Raida Paribahan", "Search or
+   type a stop name") had no colour of its own, so the browser's mid grey sat on the green field at about 1.3:1 and could
+   hardly be read. Light theme: the muted text colour. Dark and night: a light tint of the text colour (about 4:1 on the
+   field), in regular weight, so it reads clearly but is still softer than typed text. */
+html :is(.page,.modal-backdrop) .cp-text::placeholder{color:var(--muted);opacity:1;font-weight:400}
+html:is([data-theme="dark"],[data-theme="night"]) :is(.page,.modal-backdrop) .cp-text::placeholder{color:color-mix(in srgb,var(--ink) 76%,transparent)}
