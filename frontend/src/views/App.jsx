@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { Landmark, MapPinned, Radio, Hourglass, ArrowRight, BadgeCheck, Bell, Building2, BusFront, ChevronDown, CircleHelp, ClipboardList, Heart, Lightbulb, House, Languages, LayoutDashboard, LayoutGrid, Map as MapIcon, MessageCircle, Menu, PackageSearch, Route, Search, ShieldCheck, Ticket, UserPlus, Users, X, Flame } from 'lucide-react'
+import { Landmark, LifeBuoy, MapPinned, Radio, Hourglass, ArrowRight, BadgeCheck, Bell, Building2, BusFront, ChevronDown, CircleHelp, ClipboardList, Heart, Lightbulb, House, Languages, LayoutDashboard, LayoutGrid, Map as MapIcon, MessageCircle, Menu, PackageSearch, Route, Search, ShieldCheck, Ticket, UserPlus, Users, X, Flame } from 'lucide-react'
 import { useUnreadCount } from '../controllers/useUnreadCount'
 import { ADMIN_FOCUS_EVENT, useAdminAlerts } from '../controllers/useAdminAlerts'
 import { AdminAlert } from './components/AdminAlert'
@@ -119,7 +119,7 @@ const NAV_ITEMS = [['Home', House], ['Find a bus', Search], ['Bus routes', Route
 // The phone bottom tab bar: three groups, each opening its main page and lit while any of its pages is open.
 const APP_TABS = [
   { label: 'Commute', icon: BusFront, target: 'Find a bus', pages: ['Book a bus', 'Demand heatmap', 'Boarding assistant','Find a bus', 'Bus routes', 'Bus details', 'Live tracking', 'Crowd reports', 'My crowd reports', 'Ride share', 'Ride details', 'My rides', 'Map', 'Favourites', 'Travel preferences', 'My trips'] },
-  { label: 'Help', icon: CircleHelp, target: 'Support', pages: ['Support', 'Complaints', 'Route suggestions', 'Lost & found', 'Verification'] },
+  { label: 'Help', icon: LifeBuoy, target: 'Support', pages: ['Support', 'Complaints', 'Route suggestions', 'Lost & found', 'Verification'] },
   { label: 'Community', icon: Users, target: 'Friends', pages: ['Friends', 'Messages', 'Notifications'] },
 ]
 
