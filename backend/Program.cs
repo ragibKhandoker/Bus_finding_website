@@ -1,3 +1,4 @@
+using Npgsql;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
@@ -417,6 +418,27 @@ using (var scope = app.Services.CreateScope())
         Console.WriteLine(pending.Count == 0
             ? "✅ Database tables are up to date."
             : $"✅ Applied {pending.Count} migration(s): {string.Join(", ", pending)}");
+
+        // Uploaded files live in the database too (FileVault), so a host that wipes its disk loses none and the local
+        // and live backends show the same pictures. Files only on this machine's disk are copied up in the background.
+        step = "files";
+        FileVault.Use(new NpgsqlDataSourceBuilder(ConnectionStringHelper.ToNpgsql(connectionString)).Build());
+        var fileFolders = new[] { Path.Combine(app.Environment.ContentRootPath, "App_Data"), Path.Combine(app.Environment.ContentRootPath, "wwwroot", "uploads") }
+            .Where(Directory.Exists)
+            .SelectMany(root => Directory.EnumerateDirectories(root, "*", SearchOption.AllDirectories).Prepend(root))
+            .ToList();
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var copied = await FileVault.CopyDiskToDatabaseAsync(fileFolders);
+                if (copied > 0) Console.WriteLine($"✅ Copied {copied} uploaded file(s) into the database.");
+            }
+            catch (Exception e)
+            {
+                app.Logger.LogWarning(e, "Could not copy uploaded files into the database");
+            }
+        });
 
         step = "seed";
         await DbSeeder.SeedAsync(scope.ServiceProvider, app.Configuration, app.Logger);

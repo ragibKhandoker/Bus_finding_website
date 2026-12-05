@@ -51,12 +51,8 @@ public class BusPhotoService(AppDbContext db, IWebHostEnvironment env, IOptions<
             return ServiceResult<BusPhotoInfo>.BadRequest(e.Message);
         }
 
-        Directory.CreateDirectory(Folder);
         var key = $"{Guid.NewGuid():N}{image.Extension}";
-        await using (var file = new FileStream(Path.Combine(Folder, key), FileMode.CreateNew, FileAccess.Write))
-        {
-            await file.WriteAsync(image.Bytes.AsMemory(0, image.Length));
-        }
+        await FileVault.WriteAsync(Folder, key, image.Bytes.AsMemory(0, image.Length), image.ContentType);
 
         var photo = await db.BusPhotos.FirstOrDefaultAsync(p => p.BusId == busId);
         var oldKey = photo?.StorageKey;
@@ -102,13 +98,6 @@ public class BusPhotoService(AppDbContext db, IWebHostEnvironment env, IOptions<
 
     private void DeleteFile(string key)
     {
-        try
-        {
-            File.Delete(Path.Combine(Folder, key));
-        }
-        catch (IOException)
-        {
-            // A file that cannot be removed now is only wasted space; the database no longer points at it.
-        }
+        FileVault.Delete(Folder, key);
     }
 }

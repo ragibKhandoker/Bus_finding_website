@@ -186,14 +186,10 @@ public class ComplaintService(AppDbContext db, BusRouteCache routes, IWebHostEnv
         var saved = new List<string>();
         try
         {
-            Directory.CreateDirectory(Folder);
             foreach (var image in decoded)
             {
                 var key = $"{Guid.NewGuid():N}{image.Extension}";
-                await using (var file = new FileStream(Path.Combine(Folder, key), FileMode.CreateNew, FileAccess.Write))
-                {
-                    await file.WriteAsync(image.Bytes.AsMemory(0, image.Length));
-                }
+                await FileVault.WriteAsync(Folder, key, image.Bytes.AsMemory(0, image.Length), image.ContentType);
                 saved.Add(key);
                 complaint.Evidence.Add(new ComplaintEvidence { StorageKey = key, ContentType = image.ContentType, SizeBytes = image.Length, CreatedAt = now });
             }
@@ -225,14 +221,7 @@ public class ComplaintService(AppDbContext db, BusRouteCache routes, IWebHostEnv
     {
         foreach (var key in keys)
         {
-            try
-            {
-                File.Delete(Path.Combine(Folder, key));
-            }
-            catch (IOException)
-            {
-                // A file left behind can no longer be reached from any complaint.
-            }
+            FileVault.Delete(Folder, key);
         }
     }
 

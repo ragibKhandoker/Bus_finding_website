@@ -15,8 +15,7 @@ public record DecodedImage(byte[] Bytes, int Length, string ContentType, string 
 // A file is accepted only when its declared type is JPEG, PNG or WebP, its first bytes really are that format, and
 // it is within Verification:MaxImageBytes. File names are random and never come from the user.
 //
-// On hosts with an ephemeral disk (such as Render's free tier) the folder is wiped on redeploy; point StoragePath at
-// a persistent disk, or replace this class with cloud storage that keeps objects private.
+// Files are also kept in the database (FileVault), so a host that wipes its disk on redeploy loses nothing.
 public partial class ImageStorageService(IWebHostEnvironment env, IOptions<VerificationOptions> options, AppDbContext db)
 {
     private static readonly Dictionary<string, string> Extensions = new()
@@ -110,12 +109,8 @@ public partial class ImageStorageService(IWebHostEnvironment env, IOptions<Verif
     {
         var (bytes, length, declared, extension) = Decode(dataUrl, MaxBytes);
 
-        Directory.CreateDirectory(Folder);
         var key = $"{Guid.NewGuid():N}{extension}";
-        await using (var file = new FileStream(Path.Combine(Folder, key), FileMode.CreateNew, FileAccess.Write))
-        {
-            await file.WriteAsync(bytes.AsMemory(0, length));
-        }
+        await FileVault.WriteAsync(Folder, key, bytes.AsMemory(0, length), declared);
         var image = new VerificationImage { UserId = userId, StorageKey = key, ContentType = declared, SizeBytes = length };
         db.VerificationImages.Add(image);
         try
@@ -124,7 +119,7 @@ public partial class ImageStorageService(IWebHostEnvironment env, IOptions<Verif
         }
         catch
         {
-            File.Delete(Path.Combine(Folder, key));
+            FileVault.Delete(Folder, key);
             throw;
         }
         return image;
@@ -146,11 +141,6 @@ public partial class ImageStorageService(IWebHostEnvironment env, IOptions<Verif
 
     internal static StoredImage? OpenFile(string folder, string key, string contentType)
     {
-        if (!StorageKeyFormat().IsMatch(key))
-        {
-            return null;
-        }
-        var path = Path.Combine(folder, key);
-        return File.Exists(path) ? new StoredImage(File.OpenRead(path), contentType) : null;
+        return StorageKeyFormat().IsMatch(key) ? FileVault.Open(folder, key, contentType) : null;
     }
 }

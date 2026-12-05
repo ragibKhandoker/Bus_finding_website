@@ -252,12 +252,8 @@ public partial class RouteSuggestionService(AppDbContext db, BusRouteCache route
     private async Task<string?> SaveImageAsync(RouteSuggestion suggestion, DecodedImage? image, CancellationToken ct)
     {
         if (image is null) return null;
-        Directory.CreateDirectory(Folder);
         var key = $"{Guid.NewGuid():N}{image.Extension}";
-        await using (var file = new FileStream(Path.Combine(Folder, key), FileMode.CreateNew, FileAccess.Write))
-        {
-            await file.WriteAsync(image.Bytes.AsMemory(0, image.Length), ct);
-        }
+        await FileVault.WriteAsync(Folder, key, image.Bytes.AsMemory(0, image.Length), image.ContentType, ct);
         suggestion.ImageKey = key;
         suggestion.ImageContentType = image.ContentType;
         return key;
@@ -771,7 +767,7 @@ public partial class RouteSuggestionService(AppDbContext db, BusRouteCache route
     private void DeleteFile(string? key)
     {
         if (key is null) return;
-        try { File.Delete(Path.Combine(Folder, key)); } catch (IOException) { /* a leftover file is harmless */ }
+        FileVault.Delete(Folder, key);
     }
 
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9\-]{0,19}$")]

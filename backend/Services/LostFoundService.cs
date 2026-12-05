@@ -162,28 +162,14 @@ public class LostFoundService(AppDbContext db, BusRouteCache routes, IWebHostEnv
     public async Task<(string Key, string ContentType)> SaveImageAsync(string dataUrl)
     {
         var image = ImageStorageService.Decode(dataUrl, options.Value.MaxImageBytes);
-        Directory.CreateDirectory(Folder);
         var key = $"{Guid.NewGuid():N}{image.Extension}";
-        await using var file = new FileStream(Path.Combine(Folder, key), FileMode.CreateNew, FileAccess.Write);
-        await file.WriteAsync(image.Bytes.AsMemory(0, image.Length));
+        await FileVault.WriteAsync(Folder, key, image.Bytes.AsMemory(0, image.Length), image.ContentType);
         return (key, image.ContentType);
     }
 
     public void DeleteImage(string? key)
     {
-        if (key is null || OpenImage(key) is not { } stored)
-        {
-            return;
-        }
-        stored.Content.Dispose();
-        try
-        {
-            File.Delete(Path.Combine(Folder, key));
-        }
-        catch (IOException)
-        {
-            // A file left behind does no harm; it can no longer be reached from any report.
-        }
+        FileVault.Delete(Folder, key);
     }
 
     // ---- Changing ----

@@ -83,6 +83,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     // Live fleet tracking (bus owner): the path of fleet buses and the owner's alerts.
     public DbSet<BusLocationPoint> BusLocationPoints => Set<BusLocationPoint>();
     public DbSet<FleetAlert> FleetAlerts => Set<FleetAlert>();
+    public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
     public DbSet<TravelPreference> TravelPreferences => Set<TravelPreference>();
     public DbSet<RouteSuggestion> RouteSuggestions => Set<RouteSuggestion>();
     public DbSet<RouteSuggestionStop> RouteSuggestionStops => Set<RouteSuggestionStop>();
@@ -97,6 +98,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        // Database copies of uploaded files (FileVault): looked up only by key.
+        b.Entity<StoredFile>(e =>
+        {
+            e.ToTable("stored_files");
+            e.HasKey(f => f.Key);
+            e.Property(f => f.Key).HasMaxLength(64);
+            e.Property(f => f.ContentType).HasMaxLength(40);
+        });
+
         b.Entity<User>(e =>
         {
             e.HasIndex(x => x.Email).IsUnique();

@@ -33,9 +33,8 @@ public partial class LocalPrivateDocumentStore(IWebHostEnvironment env, IOptions
         {
             throw new ArgumentException("Unsupported file type.");
         }
-        Directory.CreateDirectory(Folder);
-        await using var file = new FileStream(Path.Combine(Folder, key), FileMode.CreateNew, FileAccess.Write);
-        await file.WriteAsync(content, ct);
+        var type = extension.ToLowerInvariant() switch { ".png" => "image/png", ".webp" => "image/webp", _ => "image/jpeg" };
+        await FileVault.WriteAsync(Folder, key, content, type, ct);
         return key;
     }
 
@@ -43,17 +42,9 @@ public partial class LocalPrivateDocumentStore(IWebHostEnvironment env, IOptions
 
     public void Delete(string key)
     {
-        if (!KeyFormat().IsMatch(key))
+        if (KeyFormat().IsMatch(key))
         {
-            return;
-        }
-        try
-        {
-            File.Delete(Path.Combine(Folder, key));
-        }
-        catch (IOException)
-        {
-            // A file that cannot be removed now is only wasted space; never fail the request over it.
+            FileVault.Delete(Folder, key);
         }
     }
 }
