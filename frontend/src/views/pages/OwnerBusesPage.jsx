@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft, Armchair, BusFront, CalendarDays, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CirclePause, Eye, FileImage, FileText, Hash, ImageOff, Loader2,
-  Lock, Pencil, Plus, RefreshCw, Save, Search, Snowflake, Trash2, X, ZoomIn,
+  Camera, Lock, Pencil, Plus, RefreshCw, Save, Search, Snowflake, Trash2, X, ZoomIn,
 } from 'lucide-react'
 import { formatNumber, t } from '../../models/i18n'
 import { dayTime } from '../../models/driver'
@@ -258,6 +258,14 @@ function EditBus(props) {
   return <BusForm {...props} saved={state.bus} />
 }
 
+// Shown beside the photo picker.
+const PHOTO_TIPS = [
+  'Take it in daylight, from the front corner, so the front and one side show',
+  'Fit the whole bus in the frame',
+  'Keep the number plate readable',
+  'Hold the phone sideways (landscape)',
+]
+
 function BusForm({ saved = null, token, navigate, notify }) {
   const [form, setForm] = useState(() => (saved ? busToForm(saved) : emptyBus()))
   const [errors, setErrors] = useState({})
@@ -299,9 +307,9 @@ function BusForm({ saved = null, token, navigate, notify }) {
       <div><small>{t('Bus owner')}</small><h1>{saved ? t('Edit bus') : t('Add new bus')}</h1>
         <p>{saved ? t('Change what you need. Photos and documents you do not replace stay as they are.') : t('The bus is added to your own organisation.')}</p></div>
     </header>
-    <form ref={box} className="dv-form" onSubmit={submit} noValidate>
+    <form ref={box} className="dv-form bo-form" onSubmit={submit} noValidate>
       <SectionCard number="A" icon={BusFront} title="Bus information" text="As on the number plate and the registration certificate.">
-        <DvField label="Bus registration number" icon={Hash} error={errors.registrationNumber} wide>
+        <DvField label="Bus registration number" icon={Hash} error={errors.registrationNumber}>
           <input className="dv-input" autoComplete="off" maxLength={40} placeholder={t('e.g. Dhaka Metro-Ba 11-1234')} {...bind('registrationNumber')} /></DvField>
         <DvField label="Bus model" icon={BusFront} error={errors.model}><input className="dv-input" maxLength={100} placeholder={t('e.g. Hino AK1J')} {...bind('model')} /></DvField>
         <DvField label="Capacity (total seats)" icon={Armchair} error={errors.capacity}>
@@ -316,8 +324,17 @@ function BusForm({ saved = null, token, navigate, notify }) {
       </SectionCard>
 
       <SectionCard number="B" icon={FileImage} title="Bus photo" text="A clear photo of the whole bus.">
-        {saved && <div className="bo-current"><b>{t('Current photo')}</b><BusPhoto bus={saved} token={token} /></div>}
-        <DocumentUploadField label={saved ? 'Replace the photo' : 'Photo of the bus'} required={!saved} value={form.image} onChange={(v) => set('image', v)} error={errors.image} />
+        <div className="bo-photo">
+          <div className="bo-photo-pick">
+            {saved && <div className="bo-current"><b>{t('Current photo')}</b><BusPhoto bus={saved} token={token} /></div>}
+            <DocumentUploadField label={saved ? 'Replace the photo' : 'Photo of the bus'} required={!saved} value={form.image} onChange={(v) => set('image', v)} error={errors.image} />
+          </div>
+          <aside className="bo-photo-tips" aria-label={t('Tips for a good photo')}>
+            <b><Camera size={16} aria-hidden="true" /> {t('Tips for a good photo')}</b>
+            <ul>{PHOTO_TIPS.map((tip) => <li key={tip}><CircleCheck size={15} aria-hidden="true" /> {t(tip)}</li>)}</ul>
+            <small>{t('Passengers see this photo on your bus page, so a clear one helps them recognise the bus.')}</small>
+          </aside>
+        </div>
       </SectionCard>
 
       <SectionCard number="C" icon={FileText} title="Documents" text="Photos or scans. They are private: only you can open them.">

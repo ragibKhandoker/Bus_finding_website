@@ -3995,6 +3995,12 @@ export default {
   'Photos or scans. They are private: only you can open them.': 'ছবি বা স্ক্যান। এগুলো ব্যক্তিগত: শুধু আপনিই খুলতে পারবেন।',
   'A bus with this registration number is already registered.': 'এই রেজিস্ট্রেশন নম্বরের বাস আগে থেকেই নিবন্ধিত।',
   'This bus was changed at the same time somewhere else. Reload it and try again.': 'এই বাসটি একই সময়ে অন্য কোথাও বদলানো হয়েছে। আবার লোড করে চেষ্টা করুন।',
+  'Tips for a good photo': 'ভালো ছবির জন্য কিছু পরামর্শ',
+  'Take it in daylight, from the front corner, so the front and one side show': 'দিনের আলোয়, সামনের কোণ থেকে তুলুন, যাতে সামনে ও একপাশ দেখা যায়',
+  'Fit the whole bus in the frame': 'পুরো বাস ফ্রেমে রাখুন',
+  'Keep the number plate readable': 'নম্বর প্লেট যেন পড়া যায়',
+  'Hold the phone sideways (landscape)': 'ফোন আড়াআড়ি (ল্যান্ডস্কেপ) ধরুন',
+  'Passengers see this photo on your bus page, so a clear one helps them recognise the bus.': 'যাত্রীরা বাসের পেজে এই ছবি দেখেন, তাই পরিষ্কার ছবি তাঁদের বাস চিনতে সাহায্য করে।',
   // ---- Live fleet tracking (bus owner) ----
   'Live fleet tracking is not available on the server yet. Please try again in a few minutes.': 'লাইভ ফ্লিট ট্র্যাকিং এখনো সার্ভারে চালু হয়নি। কয়েক মিনিট পর আবার চেষ্টা করুন।',
   'Live fleet tracking': 'লাইভ ফ্লিট ট্র্যাকিং',
