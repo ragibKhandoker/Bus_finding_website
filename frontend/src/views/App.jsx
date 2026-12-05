@@ -357,7 +357,7 @@ export function App() {
           })}
           <div className="more-nav-wrap" ref={moreRef}>
             <button className={['Friends', 'Messages', 'Notifications', 'Offers', 'Lost & found', 'Complaints', 'Travel preferences', 'Route suggestions', 'Crowd reports', 'My crowd reports', 'Map', 'Favourites', 'Wallet', 'GPay', 'Verification', 'Admin', 'Driver status', 'Driver verification', 'Driver application', 'Driver operations', 'Live tracking', 'Bus owner status', 'Bus owner verification', 'Fleet tracking', 'Finance', 'Bus owner application', ...OWNER_BUS_PAGES, ...DRIVER_CONSOLE_PAGES].includes(page) ? 'nav-link active' : 'nav-link'} aria-expanded={moreMenu} onClick={() => setMoreMenu(!moreMenu)}><LayoutGrid size={16} aria-hidden="true" className="nav-icon" /><span>{t('More')}</span> <ChevronDown size={13} className="nav-chevron" /></button>
-            {moreMenu && <div className="more-nav-menu">{MORE_SECTIONS(isDriver, isAdmin, isBusOwner).map(([heading, items]) => <div key={heading} className="more-nav-section">
+            {moreMenu && <div className="more-nav-menu"><div className="more-nav-columns">{MORE_SECTIONS(isDriver, isAdmin, isBusOwner).map(([heading, items]) => <div key={heading} className="more-nav-section">
               <small className="more-nav-heading">{t(heading)}</small>
               {items.map(([target, label, Icon]) => {
                 const current = page === target || (target === 'Crowd reports' && page === 'My crowd reports') || (target === 'Driver verification' && page === 'Driver application')
@@ -367,7 +367,7 @@ export function App() {
                 return <button key={target} className={current ? 'current' : ''} onClick={() => navigate(target)}>
                   <span className="more-nav-icon"><Icon size={15} aria-hidden="true" /></span><span className="more-nav-label">{t(label)}</span><ArrowRight size={13} /></button>
               })}
-            </div>)}</div>}
+            </div>)}</div></div>}
           </div>
           {/* Phones only (shown by navbar.css): theme and language live here, so the bar has room for Sign up and Sign in. */}
           <div className="nav-display" role="group" aria-label={t('Display')}>
