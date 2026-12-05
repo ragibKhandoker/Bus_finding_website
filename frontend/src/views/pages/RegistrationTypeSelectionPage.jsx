@@ -1,5 +1,5 @@
 import React from 'react'
-import { ArrowRight, BadgeCheck, Building2, BusFront, ClipboardCheck, FileCheck2, Map, Route, ShieldCheck, Ticket, Users, Wallet } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Building2, BusFront, ClipboardCheck, FileCheck2, Map, Route, ShieldCheck, Ticket, Users } from 'lucide-react'
 import { t } from '../../models/i18n'
 import commuterPhoto from '../../assets/register/commuter-dhaka-bus-passengers.jpg'
 import driverPhoto from '../../assets/register/bus-driver-at-the-wheel.jpg'
@@ -16,7 +16,7 @@ const OPTIONS = [
   {
     id: 'commuter', icon: Users, photo: commuterPhoto, eyebrow:'For passengers', title: 'Register as Commuter',
     text: 'Join SmartCommute Dhaka to find buses, explore routes, manage trips, and enjoy commuter services.',
-    points: [[Route, 'Find buses and routes across Dhaka'], [Ticket, 'Track trips, fares and rewards'], [Wallet, 'Travel wallet and ride sharing']],
+    points: [[Route, 'Find buses and routes across Dhaka'], [Ticket, 'Track trips, fares and rewards'], [Users, 'Ride sharing with other commuters']],
     button: 'Register as Commuter', note: 'Takes less than a minute',
   },
   {

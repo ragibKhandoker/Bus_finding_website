@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { Landmark, MapPinned, Radio, Hourglass, ArrowRight, BadgeCheck, Bell, Building2, BusFront, ChevronDown, CircleHelp, ClipboardList, CreditCard, Gift, Heart, Lightbulb, House, Languages, LayoutDashboard, LayoutGrid, Map as MapIcon, MessageCircle, Menu, PackageSearch, Route, Search, ShieldCheck, Ticket, UserPlus, Users, Wallet, X, Flame } from 'lucide-react'
+import { Landmark, MapPinned, Radio, Hourglass, ArrowRight, BadgeCheck, Bell, Building2, BusFront, ChevronDown, CircleHelp, ClipboardList, Heart, Lightbulb, House, Languages, LayoutDashboard, LayoutGrid, Map as MapIcon, MessageCircle, Menu, PackageSearch, Route, Search, ShieldCheck, Ticket, UserPlus, Users, X, Flame } from 'lucide-react'
 import { useUnreadCount } from '../controllers/useUnreadCount'
 import { ADMIN_FOCUS_EVENT, useAdminAlerts } from '../controllers/useAdminAlerts'
 import { AdminAlert } from './components/AdminAlert'
@@ -37,9 +37,7 @@ const SupportPage = lazyPage(() => import('./pages/Support'), 'SupportPage')
 // Dialogs that only some visitors ever open: downloaded when they are first needed, not with the first screen.
 const AuthModal = lazy(() => import('./components/AuthModal').then((module) => ({ default: module.AuthModal })))
 const ForcePasswordModal = lazy(() => import('./pages/Support').then((module) => ({ default: module.ForcePasswordModal })))
-const GpayPage = lazyPage(() => import('./pages/Gpay'), 'GpayPage')
 const VerificationPage = lazyPage(() => import('./pages/Verification'), 'VerificationPage')
-const OffersPage = lazyPage(() => import('./pages/Offers'), 'OffersPage')
 const LostFoundPage = lazyPage(() => import('./pages/LostFound'), 'LostFoundPage')
 const ComplaintPage = lazyPage(() => import('./pages/Complaints'), 'ComplaintPage')
 const TravelPreferencePage = lazyPage(() => import('./pages/TravelPreferences'), 'TravelPreferencePage')
@@ -62,7 +60,6 @@ const BusDetailPage = lazyPage(() => import('./pages/BusRoutesPage'), 'BusDetail
 const BusRoutesPage = lazyPage(() => import('./pages/BusRoutesPage'), 'BusRoutesPage')
 const BusPage = lazyPage(() => import('./pages/BusPage'), 'BusPage')
 const TripsPage = lazyPage(() => import('./pages/TripsPage'), 'TripsPage')
-const WalletPage = lazyPage(() => import('./pages/WalletPage'), 'WalletPage')
 const ProfilePage = lazyPage(() => import('./pages/ProfilePage'), 'ProfilePage')
 const AdminPage = lazyPage(() => import('./pages/AdminPage'), 'AdminPage')
 const RegistrationTypeSelectionPage = lazyPage(() => import('./pages/RegistrationTypeSelectionPage'), 'RegistrationTypeSelectionPage')
@@ -122,8 +119,8 @@ const NAV_ITEMS = [['Home', House], ['Find a bus', Search], ['Bus routes', Route
 // The phone bottom tab bar: three groups, each opening its main page and lit while any of its pages is open.
 const APP_TABS = [
   { label: 'Commute', icon: BusFront, target: 'Find a bus', pages: ['Book a bus', 'Demand heatmap', 'Boarding assistant','Find a bus', 'Bus routes', 'Bus details', 'Live tracking', 'Crowd reports', 'My crowd reports', 'Ride share', 'Ride details', 'My rides', 'Map', 'Favourites', 'Travel preferences', 'My trips'] },
-  { label: 'Payments', icon: Wallet, target: 'Wallet', pages: ['Wallet', 'GPay', 'Offers'] },
-  { label: 'Community', icon: Users, target: 'Complaints', pages: ['Complaints', 'Route suggestions', 'Lost & found', 'Friends', 'Messages', 'Notifications', 'Verification'] },
+  { label: 'Help', icon: CircleHelp, target: 'Support', pages: ['Support', 'Complaints', 'Route suggestions', 'Lost & found', 'Verification'] },
+  { label: 'Community', icon: Users, target: 'Friends', pages: ['Friends', 'Messages', 'Notifications'] },
 ]
 
 // A verified bus owner's bus management.
@@ -133,7 +130,6 @@ const OWNER_BUS_PAGES = ['Owner buses', 'Owner bus new', 'Owner bus', 'Owner bus
 const MORE_SECTIONS = (isDriver, isAdmin, isBusOwner = false) => [
   ['Commute', [['Book a bus', 'Book a bus pickup', BusFront], ['Boarding assistant', 'Boarding assistant', Hourglass], ['Demand heatmap', 'Bus demand heatmap', Flame], ['Live tracking', 'Live bus tracking', Radio], ['Crowd reports', 'Bus crowd & seats', Users], ['Map', 'Map & fare calculator', MapIcon], ['Favourites', 'Favourite buses', Heart], ['Travel preferences', 'Travel preferences', Route]]],
   ['People', [['Friends', 'Friends', UserPlus], ['Messages', 'Messages', MessageCircle], ['Notifications', 'Notifications', Bell]]],
-  ['Payments & rewards', [['Wallet', 'My wallet', Wallet], ['GPay', 'GPay & recharge', CreditCard], ['Offers', 'Offers & rewards', Gift]]],
   ['Help', [['Lost & found', 'Lost & found', PackageSearch], ['Complaints', 'Complaint & Feedback', ClipboardList], ['Route suggestions', 'Suggest a route or stop', Lightbulb], ['Verification', 'Account verification', BadgeCheck], ['Support', 'Contact admin', CircleHelp]]],
   ...(isDriver ? [['Driver', [['Driver dashboard', 'Driver dashboard', LayoutDashboard]]]] : []),
   ...(isBusOwner ? [['Bus owner', [['Fleet tracking', 'Live fleet tracking', MapPinned], ['Finance', 'Fuel & expenses', Landmark], ['Owner buses', 'My buses', BusFront], ['Bus owner status', 'My organisation & verification', Building2]]]] : []),
@@ -356,7 +352,7 @@ export function App() {
               <Icon size={16} aria-hidden="true" className="nav-icon" /><span>{t(item)}</span></button>
           })}
           <div className="more-nav-wrap" ref={moreRef}>
-            <button className={['Friends', 'Messages', 'Notifications', 'Offers', 'Lost & found', 'Complaints', 'Travel preferences', 'Route suggestions', 'Crowd reports', 'My crowd reports', 'Map', 'Favourites', 'Wallet', 'GPay', 'Verification', 'Admin', 'Driver status', 'Driver verification', 'Driver application', 'Driver operations', 'Live tracking', 'Bus owner status', 'Bus owner verification', 'Fleet tracking', 'Finance', 'Bus owner application', ...OWNER_BUS_PAGES, ...DRIVER_CONSOLE_PAGES].includes(page) ? 'nav-link active' : 'nav-link'} aria-expanded={moreMenu} onClick={() => setMoreMenu(!moreMenu)}><LayoutGrid size={16} aria-hidden="true" className="nav-icon" /><span>{t('More')}</span> <ChevronDown size={13} className="nav-chevron" /></button>
+            <button className={['Friends', 'Messages', 'Notifications', 'Lost & found', 'Complaints', 'Travel preferences', 'Route suggestions', 'Crowd reports', 'My crowd reports', 'Map', 'Favourites', 'Verification', 'Admin', 'Driver status', 'Driver verification', 'Driver application', 'Driver operations', 'Live tracking', 'Bus owner status', 'Bus owner verification', 'Fleet tracking', 'Finance', 'Bus owner application', ...OWNER_BUS_PAGES, ...DRIVER_CONSOLE_PAGES].includes(page) ? 'nav-link active' : 'nav-link'} aria-expanded={moreMenu} onClick={() => setMoreMenu(!moreMenu)}><LayoutGrid size={16} aria-hidden="true" className="nav-icon" /><span>{t('More')}</span> <ChevronDown size={13} className="nav-chevron" /></button>
             {moreMenu && <div className="more-nav-menu"><div className="more-nav-columns">{MORE_SECTIONS(isDriver, isAdmin, isBusOwner).map(([heading, items]) => <div key={heading} className="more-nav-section">
               <small className="more-nav-heading">{t(heading)}</small>
               {items.map(([target, label, Icon]) => {
@@ -388,7 +384,6 @@ export function App() {
           {signedIn ? (
             <>
               <NotificationBell count={unreadCount} onOpen={() => navigate('Notifications')} />
-              {!isAdmin && <button className="icon-button" title={t('My wallet')} onClick={() => navigate('Wallet')}><Wallet size={18} /></button>}
               <button className={`profile-chip${isAdmin ? ' is-admin' : ''}`} onClick={() => navigate('Profile')} title={isAdmin ? t('Admin profile') : undefined}>
                 <span className="avatar">{isAdmin ? <ShieldCheck size={15} /> : user.name?.[0]?.toUpperCase() || 'U'}</span>
                 <span className="profile-chip-text"><b>{isAdmin ? t('Admin') : shortName(user.name) || t('Account')}</b>
@@ -415,7 +410,6 @@ export function App() {
         {page === 'Ride details' && <RideDetailsPage key={routeNumber} rideId={routeNumber} token={token} user={user} signedIn={signedIn} notify={notify} navigate={navigate} openAuth={() => setAuthMode('login')} />}
         {page === 'My rides' && <MyRidesPage token={token} user={user} signedIn={signedIn} notify={notify} navigate={navigate} openAuth={() => setAuthMode('login')} />}
         {page === 'My trips' && <TripsPage token={token} signedIn={signedIn} notify={notify} navigate={navigate} openAuth={() => setAuthMode('login')} />}
-        {page === 'Wallet' && <WalletPage token={token} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} />}
         {page === 'Profile' && <ProfilePage user={user} token={token} signedIn={signedIn} navigate={navigate} updateUser={setUser} signOut={signOut} openAuth={() => setAuthMode('login')} notify={notify} />}
         {page === 'Friends' && <FriendsPage token={token} signedIn={signedIn} openAuth={() => setAuthMode('login')} onChat={(friend) => navigate('Messages', { search: `?with=${encodeURIComponent(friend.id || friend._id)}` })} notify={notify} />}
         {page === 'Messages' && <ChatPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} onFindFriends={() => navigate('Friends')} />}
@@ -426,10 +420,8 @@ export function App() {
         {page === 'Route suggestions' && <RouteSuggestionPage token={token} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} />}
         {page === 'Travel preferences' && <TravelPreferencePage token={token} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} />}
         {page === 'Lost & found' && <LostFoundPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} />}
-        {page === 'Offers' && <OffersPage token={token} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} navigate={navigate} />}
         {page === 'Favourites' && <FavoritesPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} navigate={navigate} />}
         {page === 'Map' && <MapPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} navigate={navigate} />}
-        {page === 'GPay' && <GpayPage token={token} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} />}
         {page === 'Verification' && <VerificationPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} />}
         {page === 'Admin' && <AdminPage user={user} token={token} signedIn={signedIn} isAdmin={isAdmin} navigate={navigate} openAuth={() => setAuthMode('admin')} notify={notify} />}
         {page === 'Register' && <RegistrationTypeSelectionPage navigate={navigate} signedIn={signedIn} openCommuterSignup={() => setAuthMode('signup')} openSignIn={() => setAuthMode('login')} />}
@@ -480,14 +472,14 @@ export function App() {
         <div className="site-footer-inner">
           <div className="site-footer-about">
             <span className="footer-brand"><span className="brand-icon"><BusFront size={16} strokeWidth={2.5} /></span> {t('SmartCommute')}</span>
-            <p>{t('Bus routes, ride sharing and a travel wallet for everyday commuters in Dhaka.')}</p>
+            <p>{t('Bus routes, live tracking and ride sharing for everyday commuters in Dhaka.')}</p>
             <button onClick={() => navigate('Support')}><CircleHelp size={14} /> {t('Contact admin')}</button>
           </div>
           {/* On phones each group folds open like an app's settings list; on wider screens all groups are shown. */}
           {[
             ['Commute', [['Book a bus', 'Book a bus pickup', BusFront], ['Boarding assistant', 'Boarding assistant', Hourglass], ['Demand heatmap', 'Bus demand heatmap', Flame], ['Find a bus', 'Find a bus', Search], ['Live tracking', 'Live bus tracking', Radio], ['Crowd reports', 'Bus crowd & seats', Users], ['Ride share', 'Ride share', Users], ['Map', 'Map & fare calculator', MapIcon], ['Favourites', 'Favourite buses', Heart], ['Travel preferences', 'Travel preferences', Route], ['My trips', 'My trips', Ticket]]],
-            ['Payments', [['Wallet', 'Travel wallet', Wallet], ['GPay', 'GPay & recharge', CreditCard], ['Offers', 'Offers & rewards', Gift]]],
-            ['Community', [['Complaints', 'Complaint & Feedback', ClipboardList], ['Route suggestions', 'Suggest a route or stop', Lightbulb], ['Lost & found', 'Lost & found', PackageSearch], ['Friends', 'Friends', UserPlus], ['Messages', 'Messages', MessageCircle], ['Notifications', 'Notifications', Bell], ['Verification', 'Account verification', BadgeCheck]]],
+            ['Help', [['Support', 'Contact admin', CircleHelp], ['Complaints', 'Complaint & Feedback', ClipboardList], ['Route suggestions', 'Suggest a route or stop', Lightbulb], ['Lost & found', 'Lost & found', PackageSearch], ['Verification', 'Account verification', BadgeCheck]]],
+            ['Community', [['Friends', 'Friends', UserPlus], ['Messages', 'Messages', MessageCircle], ['Notifications', 'Notifications', Bell]]],
           ].map(([heading, links]) => {
             const open = footerOpen === heading
             return <nav key={heading} className={`site-footer-col${open ? ' open' : ''}`} aria-label={t(heading)}>

@@ -115,7 +115,6 @@ export function ActiveTripPanel({ token, signedIn, notify, onCompleted }) {
           <span><small>{t('Fare')}</small><b>{money(finished.trip.fare)}</b></span>
           <span><small>{t('Distance')}</small><b>{t('{km} km', { km: formatNumber(finished.trip.distance, { maximumFractionDigits: 1 }) })}</b></span>
           <span className="gems"><small>{t('Gems earned')}</small><b><Gem size={15} /> +{formatNumber(finished.trip.gemsEarned)}</b></span>
-          {finished.wallet && <span><small>{t('Gems in wallet')}</small><b>{formatNumber(finished.wallet.gems)}</b></span>}
         </div>
       </div>
       <button type="button" className="trip-panel-close" onClick={() => setFinished(null)} aria-label={t('Close')}><X size={16} /></button>

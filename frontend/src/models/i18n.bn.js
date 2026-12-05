@@ -4374,4 +4374,13 @@ export default {
   'Litre or m³': 'লিটার বা m³',
   'Select a trip (optional)': 'একটি ট্রিপ বেছে নিন (ঐচ্ছিক)',
 
+  'Help': 'সাহায্য',
+  'Bus routes, live tracking and ride sharing for everyday commuters in Dhaka.': 'ঢাকার প্রতিদিনের যাত্রীদের জন্য বাস রুট, লাইভ ট্র্যাকিং ও রাইড শেয়ার।',
+  'Live bus tracking': 'লাইভ বাস ট্র্যাকিং',
+  'See where your bus is right now.': 'আপনার বাস এখন কোথায় দেখুন।',
+  'Report or find things left on a bus.': 'বাসে ফেলে যাওয়া জিনিস জানান বা খুঁজে নিন।',
+  'Book your seat from your stop, show the Booking ID when you board and pay the fare in cash.': 'আপনার স্টপ থেকে সিট বুক করুন, ওঠার সময় বুকিং আইডি দেখান আর ভাড়া নগদে দিন।',
+  'Book a pickup': 'পিকআপ বুক করুন',
+  'Ride sharing with other commuters': 'অন্য যাত্রীদের সঙ্গে রাইড শেয়ার',
+
 }

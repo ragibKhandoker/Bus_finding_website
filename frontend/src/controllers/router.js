@@ -2,9 +2,9 @@ import { Users } from 'lucide-react'
 
 // Every page has its own URL so the browser's back and forward buttons move between pages.
 export const PAGE_PATHS = {
-  'Home': '/', 'Find a bus': '/find-a-bus', 'Bus routes': '/bus-routes', 'Ride share': '/ride-share', 'My trips': '/my-trips', 'Wallet': '/wallet',
-  'Profile': '/profile', 'Friends': '/friends', 'Messages': '/messages', 'Notifications': '/notifications', 'Offers': '/offers',
-  'Map': '/map', 'Favourites': '/favourites', 'GPay': '/gpay', 'Verification': '/verification', 'Admin': '/admin', 'Support': '/support',
+  'Home': '/', 'Find a bus': '/find-a-bus', 'Bus routes': '/bus-routes', 'Ride share': '/ride-share', 'My trips': '/my-trips',
+  'Profile': '/profile', 'Friends': '/friends', 'Messages': '/messages', 'Notifications': '/notifications',
+  'Map': '/map', 'Favourites': '/favourites', 'Verification': '/verification', 'Admin': '/admin', 'Support': '/support',
   'My rides': '/ride-share/my', 'Lost & found': '/lost-found', 'Complaints': '/complaints',
   // F19: a commuter's saved journeys.
   'Travel preferences': '/travel-preferences',
@@ -138,8 +138,8 @@ export const PAGE_LOADER_MS = 550
 
 // The name shown while a page loads, using the wording from the menus.
 export const PAGE_LOADER_NAMES = {
-  'Bus details': 'Bus routes', 'Ride details': 'Ride share', 'Wallet': 'My wallet', 'Profile': 'Account', 'Offers': 'Offers & rewards', 'Map': 'Map & fare calculator',
-  'Favourites': 'Favourite buses', 'GPay': 'GPay & recharge', 'Verification': 'Account verification', 'Admin': 'Admin · Users', 'Support': 'Contact admin', 'Complaints': 'Complaint & Feedback',
+  'Bus details': 'Bus routes', 'Ride details': 'Ride share', 'Profile': 'Account', 'Map': 'Map & fare calculator',
+  'Favourites': 'Favourite buses', 'Verification': 'Account verification', 'Admin': 'Admin · Users', 'Support': 'Contact admin', 'Complaints': 'Complaint & Feedback',
   'Travel preferences': 'Travel preferences',
   'Route suggestions': 'Suggest a route or stop',
   'Crowd reports': 'Bus crowd & seats', 'My crowd reports': 'My crowd reports',

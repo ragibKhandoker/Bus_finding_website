@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight, BusFront, Clock3, Gift, GraduationCap, History, Map as MapIcon, MessageCircle, Route, Search, ShieldCheck, Smartphone, UserRound, Users, Wallet } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BusFront, Clock3, GraduationCap, History, Map as MapIcon, MessageCircle, Route, Search, ShieldCheck, UserRound, Users, Radio, PackageSearch, Ticket } from 'lucide-react'
 import womenBusDriver from '../../assets/home/women-bus-driver.webp'
 import womenBusDriverSmall from '../../assets/home/women-bus-driver-480.webp'
 import womenBusDriverMedium from '../../assets/home/women-bus-driver-720.webp'
@@ -18,8 +18,8 @@ import { useScrollMotion } from '../../controllers/useScrollMotion'
 // Secondary tools listed on the home page; each opens its own page, which handles sign-in itself.
 export const HOME_TOOLS = [
   { target: 'Map', icon: MapIcon, title: 'Map & fare calculator', text: 'Road distance and fare between any two places.' },
-  { target: 'Offers', icon: Gift, title: 'Offers & rewards', text: 'Discounts and points on every ride.' },
-  { target: 'GPay', icon: Smartphone, title: 'GPay & recharge', text: 'Top up your travel balance in seconds.' },
+  { target: 'Live tracking', icon: Radio, title: 'Live bus tracking', text: 'See where your bus is right now.' },
+  { target: 'Lost & found', icon: PackageSearch, title: 'Lost & found', text: 'Report or find things left on a bus.' },
   { target: 'Verification', icon: GraduationCap, title: 'Account verification', text: 'Verify your NID or student pass.' },
   { target: 'Friends', icon: UserRound, title: 'Friends', text: 'Add commuters with a friend code.' },
   { target: 'Messages', icon: MessageCircle, title: 'Messages', text: 'Coordinate pickups with your ride crew.' },
@@ -149,11 +149,11 @@ export function HomePage({ user, token, signedIn, navigate, openAuth }) {
               <p>{t('Join commuters heading the same way or post your own ride. Accept requests and split the cost.')}</p>
               <span className="hp-service-link">{t('Browse ride shares')} <ArrowRight size={15} /></span>
             </button>
-            <button className="hp-service" onClick={() => signedIn ? navigate('Wallet') : openAuth()}>
-              <span className="hp-service-icon violet"><Wallet size={22} /></span>
-              <b>{t('Travel wallet')}</b>
-              <p>{t('Check your balance, log the trips you take and keep a clear record of what you spend on travel.')}</p>
-              <span className="hp-service-link">{signedIn ? t('Open your wallet') : t('Sign in to get started')} <ArrowRight size={15} /></span>
+            <button className="hp-service" onClick={() => navigate('Book a bus')}>
+              <span className="hp-service-icon violet"><Ticket size={22} /></span>
+              <b>{t('Book a bus pickup')}</b>
+              <p>{t('Book your seat from your stop, show the Booking ID when you board and pay the fare in cash.')}</p>
+              <span className="hp-service-link">{t('Book a pickup')} <ArrowRight size={15} /></span>
             </button>
           </div>
         </section>
