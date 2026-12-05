@@ -152,6 +152,7 @@ html:is([data-theme="dark"],[data-theme="night"]) .fin-anomalies li>svg{color:#f
 .fin-diverge-half:not(.is-left) .fin-hbar{border-radius:0 4px 4px 0}
 
 /* ---- Forms ---- */
+.fin-form .dv-input:disabled{opacity:.55;cursor:not-allowed}
 
 .fin-form .fin-pair-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .fin-total{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--fin-exp) 9%,var(--surface));

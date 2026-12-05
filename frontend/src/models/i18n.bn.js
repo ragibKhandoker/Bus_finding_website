@@ -4352,4 +4352,8 @@ export default {
   'The date cannot be more than 5 years ago.': 'তারিখ ৫ বছরের বেশি আগের হতে পারে না।',
   'Choose a valid date range of at most 1098 days.': 'সর্বোচ্চ ১০৯৮ দিনের একটি সঠিক সময়সীমা বেছে নিন।',
 
+  'Choose the bus first to see its trips.': 'ট্রিপ দেখতে আগে বাস বেছে নিন।',
+  'This bus has no trips yet. Leave it as a daily cost.': 'এই বাসের এখনো কোনো ট্রিপ নেই। দৈনিক খরচ হিসেবে রাখুন।',
+  'Set by the fuel type.': 'জ্বালানির ধরন অনুযায়ী ঠিক হয়।',
+
 }

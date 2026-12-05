@@ -26,6 +26,15 @@ export function useBusTrips(busId, token) {
   return state
 }
 
+// Why the trip list holds what it holds, so an empty list never looks broken.
+function tripHint(busId, bus, trips, loading) {
+  if (!busId) return 'Choose the bus first to see its trips.'
+  if (loading) return 'Loading trips…'
+  if (!bus?.hasDriver && !trips.length) return 'Link a driver to this bus (My buses) to choose its trips.'
+  if (!trips.length) return 'This bus has no trips yet. Leave it as a daily cost.'
+  return 'Leave empty for a daily cost that is not for one trip.'
+}
+
 const tripText = (trip) => `${trip.code} · ${trip.date} ${trip.departure} · ${trip.route}${trip.status !== 'COMPLETED' ? ` · ${t(TRIP_STATUS[trip.status] || trip.status)}` : ''}`
 
 function BusAndTrip({ form, set, errors, buses, token, optionalTrip = true }) {
@@ -38,8 +47,8 @@ function BusAndTrip({ form, set, errors, buses, token, optionalTrip = true }) {
         {buses.map((b) => <option key={b.id} value={b.id}>{b.registrationNumber}{b.status === 'INACTIVE' ? ` (${t('Inactive')})` : ''}</option>)}
       </select>
     </DvField>
-    <DvField label="Trip" icon={Route} optional={optionalTrip} hint={form.busId && !bus?.hasDriver ? 'Link a driver to this bus (My buses) to choose its trips.' : 'Leave empty for a daily cost that is not for one trip.'}>
-      <select className="dv-input" value={form.tripId} disabled={!form.busId || loading} onChange={(e) => set('tripId', e.target.value)}>
+    <DvField label="Trip" icon={Route} optional={optionalTrip} hint={tripHint(form.busId, bus, trips, loading)}>
+      <select className="dv-input" value={form.tripId} disabled={!form.busId} onChange={(e) => set('tripId', e.target.value)}>
         <option value="">{loading ? t('Loading trips…') : t('No trip (daily cost)')}</option>
         {trips.map((trip) => <option key={trip.id} value={trip.id}>{tripText(trip)}</option>)}
       </select>
@@ -119,9 +128,10 @@ export function FuelForm({ record, buses, token, notify, onSaved, onClose, onVie
           {FUEL_TYPES.map((f) => <option key={f.value} value={f.value}>{t(f.label)}</option>)}
         </select>
       </DvField>
-      <DvField label="Unit" icon={Gauge}>
-        <select className="dv-input" value={form.unit} disabled={form.fuelType !== 'OTHER'} onChange={(e) => set('unit', e.target.value)}>
-          {Object.entries(FUEL_UNITS).map(([v, u]) => <option key={v} value={v}>{t(u.label)}</option>)}
+      <DvField label="Unit" icon={Gauge} hint={form.fuelType === 'OTHER' ? '' : 'Set by the fuel type.'}>
+        <select className="dv-input" value={form.unit} onChange={(e) => set('unit', e.target.value)}>
+          {Object.entries(FUEL_UNITS).filter(([v]) => form.fuelType === 'OTHER' || v === FUEL_TYPES.find((f) => f.value === form.fuelType)?.unit)
+            .map(([v, u]) => <option key={v} value={v}>{t(u.label)}</option>)}
         </select>
       </DvField>
       <DvField label="Quantity" icon={Hash} error={errors.quantity} hint={unitShort ? t('In {unit}', { unit: unitShort }) : ''}>
