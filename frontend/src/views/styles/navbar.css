@@ -37,15 +37,17 @@
 .topbar .more-nav-menu{right:0;top:calc(100% + 12px);width:min(560px,calc(100vw - 32px));min-width:0;display:block;column-count:2;column-gap:10px;padding:12px;
   border:1px solid var(--nb-border-strong);border-radius:18px;background:var(--surface);box-shadow:0 24px 50px -20px rgba(15,45,32,.45)}
 html[data-theme="dark"] .topbar .more-nav-menu,html[data-theme="night"] .topbar .more-nav-menu{box-shadow:0 24px 50px -16px rgba(0,0,0,.75)}
-.more-nav-section{display:grid;gap:2px;align-content:start;padding:4px;margin-bottom:4px;break-inside:avoid}
+/* minmax(0,1fr): a long label ("My organisation & verification") must not widen the section past its column, or the
+   highlighted row runs out over the menu's edge. The label wraps onto a second line instead. */
+.more-nav-section{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;align-content:start;padding:4px;margin-bottom:4px;break-inside:avoid}
 .more-nav-heading{padding:4px 10px 6px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.topbar .more-nav-menu button{gap:10px;justify-content:flex-start;padding:8px 10px;border-radius:11px;color:var(--ink);font-size:13.5px;font-weight:600}
+.topbar .more-nav-menu button{min-width:0;gap:10px;justify-content:flex-start;padding:8px 10px;border-radius:11px;color:var(--ink);font-size:13.5px;font-weight:600}
 .topbar .more-nav-menu button>svg:last-child{margin-left:auto;opacity:0;color:var(--muted);transition:opacity .15s,transform .2s}
 .topbar .more-nav-menu button:hover,.topbar .more-nav-menu button.current{background:var(--nb-soft);color:var(--ink)}
 .topbar .more-nav-menu button:hover>svg:last-child,.topbar .more-nav-menu button.current>svg:last-child{opacity:1}
 .topbar .more-nav-menu button.current{box-shadow:inset 3px 0 0 var(--green)}
 .more-nav-icon{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:var(--nb-soft);color:var(--green)}
-.more-nav-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more-nav-label{min-width:0;overflow-wrap:anywhere;line-height:1.3}
 
 /* ---- Right-hand actions: one size, one style ---- */
 .topbar .top-actions{gap:8px}
