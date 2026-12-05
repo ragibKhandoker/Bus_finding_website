@@ -181,7 +181,11 @@ html:is([data-theme="dark"],[data-theme="night"]) .fin-anomalies li>svg{color:#f
   border:1px solid color-mix(in srgb,var(--fin-exp) 30%,var(--dv-border));color:var(--ink)}
 .fin-total b{font-size:20px}
 .fin-note{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
-.fin-textarea{min-height:80px;resize:vertical}
+.fin-textarea{min-height:104px;resize:vertical}
+/* Empty fields show a hint, never a pre-filled value: the hint is muted like any placeholder. */
+.fin-form .dv-input.is-empty{color:var(--muted)}
+.fin-form .dv-input.is-empty option{color:var(--ink)}
+.fin-form .dv-input.is-empty::-webkit-datetime-edit{color:var(--muted)}
 .fin-receipt-current{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink)}
 
 /* The add / edit dialogs: never taller than what the screen really shows (dvh, not vh, which ignores the browser's
@@ -202,7 +206,7 @@ html:is([data-theme="dark"],[data-theme="night"]) .fin-anomalies li>svg{color:#f
   .fin-actions-bar{margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
   .fin-actions-bar .dv-modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .fin-actions-bar .button{min-width:0;width:100%}
-  .fin-form .fin-textarea{min-height:64px}
+  .fin-form .fin-textarea{min-height:96px}
 }
 
 /* ---- Reports ---- */

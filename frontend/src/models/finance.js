@@ -155,6 +155,7 @@ export async function downloadCsv(params, token) {
 export function fuelProblems(f) {
   const p = {}
   if (!f.busId) p.busId = t('Choose the bus.')
+  if (!f.fuelType) p.fuelType = t('Choose the fuel type.')
   if (!(Number(f.quantity) > 0)) p.quantity = t('Enter the quantity.')
   else if (Number(f.quantity) > 2000) p.quantity = t('That is more than one bus can take. Check the quantity.')
   if (!(Number(f.unitPrice) > 0)) p.unitPrice = t('Enter the price per unit.')
@@ -165,6 +166,8 @@ export function fuelProblems(f) {
 export function amountProblems(f, dateKey) {
   const p = {}
   if (!f.busId) p.busId = t('Choose the bus.')
+  if ('category' in f && !f.category) p.category = t('Choose the expense category.')
+  if ('source' in f && !f.source) p.source = t('Choose where the money came from.')
   if (!(Number(f.amount) > 0)) p.amount = t('Enter an amount greater than ৳0.')
   if (!f[dateKey]) p[dateKey] = t('Enter the date.')
   if (f.category === 'OTHER' && !(f.description || '').trim()) p.description = t('Describe what an “Other” expense was for.')

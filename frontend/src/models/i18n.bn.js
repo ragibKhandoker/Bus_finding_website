@@ -4367,4 +4367,11 @@ export default {
   'All records · tap a period to narrow it down': 'সব রেকর্ড · সময় ছোট করতে একটি সময়কাল বেছে নিন',
   'Keep the note within 250 characters.': 'নোট ২৫০ অক্ষরের মধ্যে রাখুন।',
 
+  'Choose the fuel type…': 'জ্বালানির ধরন বেছে নিন…',
+  'Choose a category…': 'খরচের খাত বেছে নিন…',
+  'Choose where the money came from…': 'টাকা কোথা থেকে এসেছে বেছে নিন…',
+  'Choose the fuel type first.': 'আগে জ্বালানির ধরন বেছে নিন।',
+  'Litre or m³': 'লিটার বা m³',
+  'Select a trip (optional)': 'একটি ট্রিপ বেছে নিন (ঐচ্ছিক)',
+
 }

@@ -42,14 +42,14 @@ function BusAndTrip({ form, set, errors, buses, token, optionalTrip = true }) {
   const bus = buses.find((b) => b.id === form.busId)
   return <>
     <DvField label="Bus" icon={BusFront} error={errors.busId}>
-      <select className="dv-input" value={form.busId} onChange={(e) => { set('busId', e.target.value); set('tripId', '') }}>
-        <option value="">{t('Choose a bus…')}</option>
+      <select className={`dv-input${form.busId ? '' : ' is-empty'}`} value={form.busId} onChange={(e) => { set('busId', e.target.value); set('tripId', '') }}>
+        <option value="" disabled>{t('Choose a bus…')}</option>
         {buses.map((b) => <option key={b.id} value={b.id}>{b.registrationNumber}{b.status === 'INACTIVE' ? ` (${t('Inactive')})` : ''}</option>)}
       </select>
     </DvField>
     <DvField label="Trip" icon={Route} optional={optionalTrip} hint={tripHint(form.busId, bus, trips, loading)}>
-      <select className="dv-input" value={form.tripId} disabled={!form.busId} onChange={(e) => set('tripId', e.target.value)}>
-        <option value="">{loading ? t('Loading trips…') : t('No trip (daily cost)')}</option>
+      <select className={`dv-input${form.tripId ? '' : ' is-empty'}`} value={form.tripId} disabled={!form.busId} onChange={(e) => set('tripId', e.target.value)}>
+        <option value="">{loading ? t('Loading trips…') : t('Select a trip (optional)')}</option>
         {trips.map((trip) => <option key={trip.id} value={trip.id}>{tripText(trip)}</option>)}
       </select>
     </DvField>
@@ -102,7 +102,7 @@ export function FuelForm({ record, buses, token, notify, onSaved, onClose, onVie
   const [form, setForm] = useState(() => record ? {
     busId: record.busId, tripId: record.tripId || '', fuelType: record.fuelType, unit: record.unit, quantity: String(record.quantity),
     unitPrice: String(record.unitPrice), purchasedAt: toLocalInput(record.purchasedAt), stationName: record.stationName, notes: record.notes || '',
-  } : { busId: defaultBusId, tripId: '', fuelType: 'DIESEL', unit: 'LITRE', quantity: '', unitPrice: '', purchasedAt: dhakaNowLocal(), stationName: '', notes: '' })
+  } : { busId: defaultBusId, tripId: '', fuelType: '', unit: '', quantity: '', unitPrice: '', purchasedAt: '', stationName: '', notes: '' })
   const [receipt, setReceipt] = useState()
   const [removed, setRemoved] = useState(false)
   const [errors, setErrors] = useState({})
@@ -123,13 +123,15 @@ export function FuelForm({ record, buses, token, notify, onSaved, onClose, onVie
   return <DvModal title={record ? t('Edit fuel expense') : t('Add fuel expense')} subtitle={t('Fuel bought for one of your buses.')} onClose={onClose} wide>
     <form className="dv-grid fin-form" onSubmit={submit} noValidate>
       <BusAndTrip form={form} set={set} errors={errors} buses={buses} token={token} />
-      <DvField label="Fuel type" icon={Fuel}>
-        <select className="dv-input" value={form.fuelType} onChange={(e) => { const type = FUEL_TYPES.find((f) => f.value === e.target.value); set('fuelType', type.value); set('unit', type.unit) }}>
+      <DvField label="Fuel type" icon={Fuel} error={errors.fuelType}>
+        <select className={`dv-input${form.fuelType ? '' : ' is-empty'}`} value={form.fuelType} onChange={(e) => { const type = FUEL_TYPES.find((f) => f.value === e.target.value); set('fuelType', type?.value || ''); set('unit', type?.unit || '') }}>
+          <option value="" disabled>{t('Choose the fuel type…')}</option>
           {FUEL_TYPES.map((f) => <option key={f.value} value={f.value}>{t(f.label)}</option>)}
         </select>
       </DvField>
-      <DvField label="Unit" icon={Gauge} hint={form.fuelType === 'OTHER' ? '' : 'Set by the fuel type.'}>
-        <select className="dv-input" value={form.unit} onChange={(e) => set('unit', e.target.value)}>
+      <DvField label="Unit" icon={Gauge} hint={!form.fuelType ? 'Choose the fuel type first.' : form.fuelType === 'OTHER' ? '' : 'Set by the fuel type.'}>
+        <select className="dv-input" value={form.unit} disabled={!form.fuelType} onChange={(e) => set('unit', e.target.value)}>
+          {!form.fuelType && <option value="">{t('Litre or m³')}</option>}
           {Object.entries(FUEL_UNITS).filter(([v]) => form.fuelType === 'OTHER' || v === FUEL_TYPES.find((f) => f.value === form.fuelType)?.unit)
             .map(([v, u]) => <option key={v} value={v}>{t(u.label)}</option>)}
         </select>
@@ -146,13 +148,13 @@ export function FuelForm({ record, buses, token, notify, onSaved, onClose, onVie
         {total != null && <small>{t('{q} {unit} × ৳{p}', { q: form.quantity, unit: unitShort, p: form.unitPrice })}</small>}
       </div>
       <DvField label="Purchase date and time" icon={CalendarDays} error={errors.purchasedAt}>
-        <input className="dv-input" type="datetime-local" max={dhakaNowLocal()} value={form.purchasedAt} onChange={(e) => set('purchasedAt', e.target.value)} />
+        <input className={`dv-input${form.purchasedAt ? '' : ' is-empty'}`} type="datetime-local" max={dhakaNowLocal()} value={form.purchasedAt} onChange={(e) => set('purchasedAt', e.target.value)} />
       </DvField>
       <DvField label="Fuel station" icon={MapPin} error={errors.stationName}>
         <input className="dv-input" maxLength={120} placeholder={t('e.g. Meghna Filling Station, Jatrabari')} value={form.stationName} onChange={(e) => set('stationName', e.target.value)} />
       </DvField>
       <DvField label="Notes" optional wide hint={`${form.notes.length} / 250`}>
-        <textarea className="dv-input dv-textarea fin-textarea" maxLength={250} placeholder={t('e.g. Full tank before the Chattogram trip')} value={form.notes} onChange={(e) => set('notes', e.target.value)} />
+        <textarea className="dv-input dv-textarea fin-textarea" rows={4} maxLength={250} placeholder={t('e.g. Full tank before the Chattogram trip')} value={form.notes} onChange={(e) => set('notes', e.target.value)} />
       </DvField>
       <ReceiptField value={receipt} onChange={setReceipt} record={record} removed={removed} setRemoved={setRemoved} onView={() => onViewReceipt?.('fuel', record)} />
       {problem && <p className="dv-alert danger wide" role="alert"><CircleAlert size={16} /> {problem}</p>}
@@ -167,7 +169,7 @@ export function FuelForm({ record, buses, token, notify, onSaved, onClose, onVie
 export function ExpenseForm({ record, buses, token, notify, onSaved, onClose, onViewReceipt, defaultBusId = '', defaultTripId = '' }) {
   const [form, setForm] = useState(() => record ? {
     busId: record.busId, tripId: record.tripId || '', category: record.category, amount: String(record.amount), spentOn: record.spentOn, description: record.description || '',
-  } : { busId: defaultBusId, tripId: defaultTripId, category: 'TOLL', amount: '', spentOn: dhakaToday(), description: '' })
+  } : { busId: defaultBusId, tripId: defaultTripId, category: '', amount: '', spentOn: '', description: '' })
   const [receipt, setReceipt] = useState()
   const [removed, setRemoved] = useState(false)
   const [errors, setErrors] = useState({})
@@ -186,8 +188,9 @@ export function ExpenseForm({ record, buses, token, notify, onSaved, onClose, on
   return <DvModal title={record ? t('Edit expense') : t('Add trip expense')} subtitle={t('Crew, toll, repairs and other running costs.')} onClose={onClose} wide>
     <form className="dv-grid fin-form" onSubmit={submit} noValidate>
       <BusAndTrip form={form} set={set} errors={errors} buses={buses} token={token} />
-      <DvField label="Category" icon={Tags}>
-        <select className="dv-input" value={form.category} onChange={(e) => set('category', e.target.value)}>
+      <DvField label="Category" icon={Tags} error={errors.category}>
+        <select className={`dv-input${form.category ? '' : ' is-empty'}`} value={form.category} onChange={(e) => set('category', e.target.value)}>
+          <option value="" disabled>{t('Choose a category…')}</option>
           {EXPENSE_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{t(c.label)}</option>)}
         </select>
       </DvField>
@@ -195,11 +198,11 @@ export function ExpenseForm({ record, buses, token, notify, onSaved, onClose, on
         <input className="dv-input" type="number" inputMode="decimal" min="0.01" step="0.01" placeholder={t('e.g. 450')} value={form.amount} onChange={(e) => set('amount', e.target.value)} />
       </DvField>
       <DvField label="Date" icon={CalendarDays} error={errors.spentOn}>
-        <input className="dv-input" type="date" max={dhakaToday()} value={form.spentOn} onChange={(e) => set('spentOn', e.target.value)} />
+        <input className={`dv-input${form.spentOn ? '' : ' is-empty'}`} type="date" max={dhakaToday()} value={form.spentOn} onChange={(e) => set('spentOn', e.target.value)} />
       </DvField>
       <p className="fin-note"><Fuel size={14} aria-hidden="true" /> {t('Fuel is recorded under Fuel expenses (you can link it to a trip there), so it is never counted twice.')}</p>
       <DvField label="Description" optional={form.category !== 'OTHER'} wide error={errors.description} hint={`${form.description.length} / 250`}>
-        <textarea className="dv-input dv-textarea fin-textarea" maxLength={250} placeholder={t('e.g. Meghna–Gumti bridge toll')} value={form.description} onChange={(e) => set('description', e.target.value)} />
+        <textarea className="dv-input dv-textarea fin-textarea" rows={4} maxLength={250} placeholder={t('e.g. Meghna–Gumti bridge toll')} value={form.description} onChange={(e) => set('description', e.target.value)} />
       </DvField>
       <ReceiptField value={receipt} onChange={setReceipt} record={record} removed={removed} setRemoved={setRemoved} onView={() => onViewReceipt?.('expenses', record)} />
       {problem && <p className="dv-alert danger wide" role="alert"><CircleAlert size={16} /> {problem}</p>}
@@ -214,7 +217,7 @@ export function ExpenseForm({ record, buses, token, notify, onSaved, onClose, on
 export function RevenueForm({ record, buses, token, notify, onSaved, onClose, defaultBusId = '' }) {
   const [form, setForm] = useState(() => record ? {
     busId: record.busId, tripId: record.tripId || '', source: record.source, amount: String(record.amount), receivedOn: record.receivedOn, description: record.description || '',
-  } : { busId: defaultBusId, tripId: '', source: 'TICKET_CASH', amount: '', receivedOn: dhakaToday(), description: '' })
+  } : { busId: defaultBusId, tripId: '', source: '', amount: '', receivedOn: '', description: '' })
   const [errors, setErrors] = useState({})
   const set = (k, v) => { setForm((f) => ({ ...f, [k]: v })); setErrors((e) => ({ ...e, [k]: '' })) }
   const { busy, problem, send, dialog } = useSubmit({ kind: 'revenue', record, token, onSaved, notify })
@@ -231,8 +234,9 @@ export function RevenueForm({ record, buses, token, notify, onSaved, onClose, de
   return <DvModal title={record ? t('Edit revenue') : t('Add revenue')} subtitle={t('Money received outside the app, such as cash fares or a contract.')} onClose={onClose} wide>
     <form className="dv-grid fin-form" onSubmit={submit} noValidate>
       <BusAndTrip form={form} set={set} errors={errors} buses={buses} token={token} />
-      <DvField label="Source" icon={Wallet}>
-        <select className="dv-input" value={form.source} onChange={(e) => set('source', e.target.value)}>
+      <DvField label="Source" icon={Wallet} error={errors.source}>
+        <select className={`dv-input${form.source ? '' : ' is-empty'}`} value={form.source} onChange={(e) => set('source', e.target.value)}>
+          <option value="" disabled>{t('Choose where the money came from…')}</option>
           {REVENUE_SOURCES.map((s) => <option key={s.value} value={s.value}>{t(s.label)}</option>)}
         </select>
       </DvField>
@@ -240,11 +244,11 @@ export function RevenueForm({ record, buses, token, notify, onSaved, onClose, de
         <input className="dv-input" type="number" inputMode="decimal" min="0.01" step="0.01" placeholder={t('e.g. 8500')} value={form.amount} onChange={(e) => set('amount', e.target.value)} />
       </DvField>
       <DvField label="Date received" icon={CalendarDays} error={errors.receivedOn}>
-        <input className="dv-input" type="date" max={dhakaToday()} value={form.receivedOn} onChange={(e) => set('receivedOn', e.target.value)} />
+        <input className={`dv-input${form.receivedOn ? '' : ' is-empty'}`} type="date" max={dhakaToday()} value={form.receivedOn} onChange={(e) => set('receivedOn', e.target.value)} />
       </DvField>
       <p className="fin-note"><Wallet size={14} aria-hidden="true" /> {t('Paid app bookings are added automatically. Enter only money that did not come through the app.')}</p>
       <DvField label="Description" optional wide hint={`${form.description.length} / 250`}>
-        <textarea className="dv-input dv-textarea fin-textarea" maxLength={250} placeholder={t('e.g. Cash handed over by the conductor')} value={form.description} onChange={(e) => set('description', e.target.value)} />
+        <textarea className="dv-input dv-textarea fin-textarea" rows={4} maxLength={250} placeholder={t('e.g. Cash handed over by the conductor')} value={form.description} onChange={(e) => set('description', e.target.value)} />
       </DvField>
       {problem && <p className="dv-alert danger wide" role="alert"><CircleAlert size={16} /> {problem}</p>}
       <div className="wide fin-actions-bar"><Actions busy={busy} onClose={onClose} saved={Boolean(record)} /></div>
