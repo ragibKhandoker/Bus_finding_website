@@ -283,9 +283,9 @@ export function RouteSuggestionForm({ token, onSubmitted, suggestion = null, onC
           placeholder={form.type === 'NEW_ROUTE' ? t('e.g. New bus from Mirpur 12 to Motijheel') : form.type === 'NEW_STOP' ? t('e.g. Missing stop at Bijoy Sarani') : t('e.g. Wrong stop name at Farmgate')} />
       </Field>
       <Field label={t('Description')} htmlFor="sug-description" error={problems.description} wide>
-        <textarea id="sug-description" className="cp-text" rows={5} maxLength={2000} value={form.description} onChange={(e) => set('description', e.target.value)}
+        <textarea id="sug-description" className="cp-text" rows={5} maxLength={270} value={form.description} onChange={(e) => set('description', e.target.value)}
           placeholder={t('What did you notice, and how do you know? For example, you take this bus every day.')} />
-        <span className="sug-counter" aria-hidden="true">{formatNumber(form.description.trim().length)} / {formatNumber(2000)}</span>
+        <span className="sug-counter" aria-hidden="true">{formatNumber(form.description.trim().length)} / {formatNumber(270)}</span>
       </Field>
     </Section>
 

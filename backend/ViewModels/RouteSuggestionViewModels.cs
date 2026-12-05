@@ -24,7 +24,7 @@ public class CreateRouteSuggestionRequest
     [Required(ErrorMessage = "Enter a short title."), StringLength(150, ErrorMessage = "The title can be at most 150 characters.")]
     public string Title { get; set; } = "";
 
-    [Required(ErrorMessage = "Describe your suggestion."), StringLength(2000, ErrorMessage = "The description can be at most 2000 characters.")]
+    [Required(ErrorMessage = "Describe your suggestion."), StringLength(270, ErrorMessage = "The description can be at most 270 characters.")]
     public string Description { get; set; } = "";
 
     public Guid? RelatedBusId { get; set; }

@@ -3328,7 +3328,7 @@ export default {
   'Latitude must be between -90 and 90 and longitude between -180 and 180.': 'অক্ষাংশ -90 থেকে 90 এবং দ্রাঘিমাংশ -180 থেকে 180-এর মধ্যে হতে হবে।',
   'Choose what you are suggesting.': 'আপনি কী পরামর্শ দিচ্ছেন তা বেছে নিন।',
   'Write a short title (5 to 150 characters).': 'একটি ছোট শিরোনাম লিখুন (৫ থেকে ১৫০ অক্ষর)।',
-  'Describe your suggestion in 10 to 2000 characters.': 'আপনার পরামর্শ ১০ থেকে ২০০০ অক্ষরে লিখুন।',
+  'Describe your suggestion in 10 to 270 characters.': 'আপনার পরামর্শ ১০ থেকে ২৭০ অক্ষরে লিখুন।',
   'Enter the bus name, e.g. Raida Paribahan.': 'বাসের নাম লিখুন, যেমন: রাইদা পরিবহন।',
   'Use letters, digits and dashes only, e.g. 36 or DBR-12.': 'শুধু অক্ষর, সংখ্যা ও ড্যাশ ব্যবহার করুন, যেমন: 36 বা DBR-12।',
   'Enter where the route starts.': 'রুট কোথা থেকে শুরু হয় লিখুন।',

@@ -211,7 +211,7 @@ public partial class RouteSuggestionService(AppDbContext db, BusRouteCache route
         var title = Line(r.Title);
         if (title.Length is < 5 or > 150) return Refuse("The title must be 5 to 150 characters.");
         var description = Text(r.Description);
-        if (description.Length is < 10 or > 2000) return Refuse("The description must be 10 to 2000 characters.");
+        if (description.Length is < 10 or > 270) return Refuse("The description must be 10 to 270 characters.");
         var locationName = NullIfEmpty(Line(r.LocationName));
         if (locationName?.Length > 200) return Refuse("The location name can be at most 200 characters.");
         var coordinates = CheckCoordinates(r.Latitude, r.Longitude);

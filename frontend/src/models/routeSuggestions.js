@@ -73,7 +73,7 @@ export function suggestionProblems(form) {
   const title = clean(form.title)
   if (title.length < 5 || title.length > 150) p.title = t('Write a short title (5 to 150 characters).')
   const description = (form.description || '').trim()
-  if (description.length < 10 || description.length > 2000) p.description = t('Describe your suggestion in 10 to 2000 characters.')
+  if (description.length < 10 || description.length > 270) p.description = t('Describe your suggestion in 10 to 270 characters.')
   const where = clean(form.locationName)
   if (where.length > 200) p.locationName = t('Use at most 200 characters.')
   if (form.type === 'NEW_ROUTE') {
