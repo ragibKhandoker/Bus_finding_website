@@ -4,10 +4,10 @@
 
 # SmartCommute
 
-**Find the right bus across Dhaka, share a ride, and keep your fares and trips in one place.**
+**Find the right bus across Dhaka, book a pickup, follow it live, and run a bus company's fleet and finances, all in one app.**
 
-A full-stack, mobile-first web app for Dhaka's bus commuters, with a React frontend, an ASP.NET Core API and a
-PostgreSQL database, deployed and live.
+A full-stack, mobile-first web app for Dhaka's bus commuters, drivers and bus owners, with a React frontend, an
+ASP.NET Core API and a PostgreSQL database, deployed and live.
 
 <a href="https://smartcommute-dhaka.vercel.app"><img src="https://img.shields.io/badge/Live_demo-smartcommute--dhaka.vercel.app-19865e?style=for-the-badge&logo=vercel&logoColor=white" alt="Live demo"></a>
 <a href="https://smartcommute-dhaka-api.onrender.com/health"><img src="https://img.shields.io/badge/API-online-2a7da5?style=for-the-badge&logo=render&logoColor=white" alt="API"></a>
@@ -30,9 +30,9 @@ PostgreSQL database, deployed and live.
 
 ## At a glance
 
-| 🚌 **196** bus routes | 🚏 **323** stops | 🗄️ **72** database tables | 🧪 **960+** automated tests |
+| 🚌 **196** bus routes | 🚏 **323** stops | 🗄️ **87** database tables | 🧪 **900+** automated tests |
 | :---: | :---: | :---: | :---: |
-| 🌗 **3** themes (light, dark, night) | 🌐 **2** languages (English, বাংলা) | 📱 Phone + desktop layouts | 🚀 Auto-deploy on every push |
+| 🌗 **3** themes (light, dark, night) | 🌐 **2** languages (English, বাংলা) | 📱 Phone + desktop layouts | 👥 Commuters, drivers, bus owners, admins |
 
 ## Live links
 
@@ -60,7 +60,7 @@ PostgreSQL database, deployed and live.
     </td>
     <td align="center" width="33%">
       <h3>🗄️ Database</h3>
-      <img src="https://img.shields.io/badge/PostgreSQL-72_tables-4169e1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL, 72 tables">
+      <img src="https://img.shields.io/badge/PostgreSQL-87_tables-4169e1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL, 87 tables">
       <br><br>
       <a href="#database-structure"><code>See the schema ↓</code></a>
       <br><br>
@@ -72,7 +72,8 @@ PostgreSQL database, deployed and live.
 </table>
 
 > **Note:** the API runs on Render's free plan and sleeps after 15 minutes without traffic, so the first request
-> after that can take 30–60 seconds. Every push to `main` redeploys the website and the API automatically.
+> after that can take 30–60 seconds. Every push to `main` redeploys the website; the API is deployed from Render's
+> dashboard (see [Deployment](#deployment)).
 
 ## Screenshots
 
@@ -171,28 +172,56 @@ React's redraw then counted as blocking time and the score went down.)
 
 ## Features
 
+**For commuters**
+
 | Area | What users can do |
 | --- | --- |
 | **Bus search & routes** | Search buses by stop or name, browse every Dhaka route, see stops, fares and occupancy |
-| **Trips** | Board a bus and watch the live trip clock; End trip asks *"End this trip?"* first (bus, stop and time shown), and the clock stops the moment it is tapped. Trip history shows one card per trip, grouped under day headings (Today, Yesterday, …) with each day's count and spend, month chips to jump to any month, and 10 trips per page with Newer / Older and page numbers. Each card's **View details** opens a ride receipt: fare and rate, distance / time / gems, bus, times and every stop ridden |
+| **Book a bus pickup** | Ask a bus on your route to stop for you at your checkpoint, show the Booking ID to the conductor when you board, and pay the fare in cash. Drivers see the pickup requests on their route; admins see every booking and the cash collected |
+| **Live bus tracking** | Follow a bus on the map with its route, the next stop and how far it has come, from the driver's shared GPS |
+| **Bus crowd & seats** | See how full a bus is and whether it has seats before you wait, from other passengers' reports of the last hour, and report the bus you are on |
+| **Bus demand heatmap** | See where and when people book and board buses, by time, date and route; drivers see the passenger demand on their own route |
+| **Boarding assistant** | Waiting at a stop: see how often others got on that bus there at that time, report whether you boarded, and get other options if you did not |
+| **Trips** | Board a bus and watch the live trip clock; End trip asks *"End this trip?"* first (bus, stop and time shown), and the clock stops the moment it is tapped. Trip history shows one card per trip, grouped under day headings (Today, Yesterday, …) with each day's count and spend, month chips to jump to any month, and 10 trips per page with Newer / Older and page numbers. Each card's **View details** opens a ride receipt: fare and rate, distance and time, bus, times and every stop ridden |
 | **Map & fares** | Find stops on the map and estimate distance-based fares |
+| **Favourite buses** | Save buses, group them into collections ("Office route"), compare up to three, and get alerts and reminders |
 | **Ride share** | Post a shared ride, browse open rides, send and approve join requests (with gender preference) |
-| **Wallet & GPay** | Wallet balance and gems, in-app GPay balance with PIN, recharge and fare payment |
-| **Offers** | Cashback, coupons and discounts applied to completed trips |
 | **Friends & chat** | Add friends by a 5-character friend code, one-to-one chat with read receipts |
 | **Notifications & SOS** | In-app notifications; an SOS alert with live location sent to friends and ride companions |
 | **Reviews** | 1–5 star reviews per bus (comments up to 250 characters), replies, likes/dislikes and an average rating |
+| **Travel preferences** | Save several journeys (Home → University, Home → Office…) with the usual bus, time, days, bus type and purpose; view, edit and delete each one |
+
+**Help**
+
+| Area | What users can do |
+| --- | --- |
+| **Contact admin** | Message the admins (or be messaged by them), with an emergency flag that puts the message at the top of the admin inbox |
+| **Complaint & feedback** | Report overcharging, misbehaviour, unsafe driving or any other problem on a bus, with evidence photos, and follow each complaint until it is resolved |
+| **Lost & found** | Report what you lost or found on a bus, and message the other person to get it back |
+| **Route & stop suggestions** | Suggest a missing route or stop, or report wrong information; follow, edit or delete it while pending. Admins see what approving would change and approve (updating the official routes and stops in one transaction) or reject with a reason |
 | **Verification** | Upload a student pass or NID for admin review |
 | **Forgot password** | Ask the admin from the sign-in form; the admin sends a 24-hour temporary password, and the user must choose a new password right after signing in with it |
-| **Contact admin** | Message the admins (or be messaged by them), with an emergency flag that puts the message at the top of the admin inbox |
-| **Travel preferences** | Save several journeys (Home → University, Home → Office…) with the usual bus, time, days, bus type and purpose; view, edit and delete each one |
-| **Route & stop suggestions** | Suggest a missing route or stop, or report wrong information; follow, edit or delete it while pending. Admins see what approving would change and approve (updating the official routes and stops in one transaction) or reject with a reason |
-| **Admin** | Manage users, answer password requests, reply to user messages, review verification requests and route & stop suggestions, upload real photos of each route's bus |
-| **Experience** | Light, dark and night themes; English and Bangla; works on phones and desktops. Every card, box, field and button has a visible edge, and in the dark and night themes each surface is a clear step lighter or darker than what it sits on. Pop-up messages look like a phone's own notification banners |
-| **Phone layout** | On phones the site behaves like an app: a bottom tab bar (Commute, Payments, Community), a menu with theme and language, swipeable photos, compact forms and smooth scrolling without rubber-band pull |
 
-> GPay is in-app stored value only — no real payment gateway is connected. SOS is an in-app alert and
-> does not contact emergency services (call 999).
+**For drivers and bus owners**
+
+| Area | What users can do |
+| --- | --- |
+| **Drivers** | Register with licence, NID and documents for admin verification, then use a driver console: assigned bus and routes, today's schedule, start and complete trips, working status, statistics, pickup bookings and live GPS sharing (see [F21](#driver-registration--verification-f21)–[F23](#driver-live-location--bus-tracking-f23)) |
+| **Bus owners** | Individual owners, transport companies and associations register with documents; an admin verifies the organisation before the bus owner area opens |
+| **My buses** | Add buses with registration, model, capacity, type, status, year, photos and documents, and link a driver to each bus |
+| **Live fleet tracking** | All of the owner's buses on one map: running, stopped, delayed, GPS offline or not out, whether each keeps to its route and schedule, and alerts that need attention |
+| **Fuel & expenses** | Record fuel, trip costs and cash revenue per bus and trip, and see revenue, expenses and profit per bus, trip, route and month, with charts, analytics and CSV / PDF reports (see [Fuel & expense management](#fuel--expense-management-bus-owners)) |
+
+**For everyone**
+
+| Area | What users can do |
+| --- | --- |
+| **Admin** | Manage users, verify drivers and bus owners, schedule driver trips, see bookings and cash, answer password requests and messages, review verification requests and route & stop suggestions, upload real photos of each route's bus |
+| **Experience** | Light, dark and night themes; English and Bangla; works on phones and desktops. Every card, box, field and button has a visible edge, and in the dark and night themes each surface is a clear step lighter or darker than what it sits on. Pop-up messages look like a phone's own notification banners. After a new version goes live, an open page reloads itself once instead of failing to load a page |
+| **Phone layout** | On phones the site behaves like an app: a bottom tab bar (Commute, Help, Community), a menu with theme and language, swipeable photos, compact forms, full-screen forms with Save always in view, and smooth scrolling without rubber-band pull |
+
+> SOS is an in-app alert and does not contact emergency services (call 999). The wallet, GPay and offers pages were
+> removed from the site; bus fares are paid in cash on the bus.
 
 ## Tech stack
 
@@ -200,13 +229,13 @@ React's redraw then counted as blocking time and the score went down.)
 | --- | --- |
 | **Frontend** | React 18, Vite 6, plain CSS with theme variables, Leaflet + OpenStreetMap, Lucide icons |
 | **Backend** | ASP.NET Core (.NET 10) MVC API, Entity Framework Core, JWT sign-in, BCrypt password hashing, AES-256-GCM for driver documents |
-| **Database** | PostgreSQL on Neon, 72 tables, schema managed by EF Core migrations (applied automatically on start) |
+| **Database** | PostgreSQL on Neon, 87 tables, schema managed by EF Core migrations (applied automatically on start) |
 | **Testing** | Vitest + Testing Library (frontend), xUnit with integration tests against PostgreSQL (backend) |
-| **Hosting** | Vercel (website), Render with Docker (API), Neon (database), auto-deploy from `main` |
+| **Hosting** | Vercel (website, auto-deploy from `main`), Render with Docker (API, deployed from the dashboard), Neon (database) |
 
 ## Database structure
 
-PostgreSQL with **72 tables**, all created and updated by EF Core migrations in
+PostgreSQL with **87 tables**, all created and updated by EF Core migrations in
 [`backend/Data/Migrations`](../backend/Data/Migrations). Table and column names are `snake_case`; every table has a
 UUID primary key. The diagram shows the core tables and how they connect.
 
@@ -224,30 +253,36 @@ UUID primary key. The diagram shows the core tables and how they connect.
 | `bus_stops` | `id` PK, `bus_id` FK, `order`, `name`, `lat`, `lng` |
 | `individual_buses` (vehicles) | `id` PK, `bus_id` FK, `bus_code`, `total_passenger_capacity`, `status` |
 | `trips` | `id` PK, `user_id` FK, `individual_bus_id` FK, `source`, `destination`, `fare`, `status` |
-| `wallets` | `id` PK, `user_id` FK, `balance`, `gems` |
 | `reviews` | `id` PK, `bus_id` FK, `user_id` FK, `rating`, `comment` |
 | `ride_posts` | `id` PK, `user_id` FK, `source`, `destination`, `departure_at`, `status` |
 | `driver_trips` | `id` PK, `driver_id` FK, `bus_id` FK, `assignment_id` FK, `status` |
 | `live_locations` | `id` PK, `trip_id` FK, `latitude`, `longitude`, `is_sharing` |
+| `bus_bookings` | `id` PK, `passenger_id` FK, `bus_id` FK, `individual_bus_id` FK, `driver_id` FK, `fare`, `status`, `payment_status` |
+| `transport_owners` | `id` PK, `user_id` FK, `organization_name`, `organization_type`, `verification_status` |
+| `owner_buses` | `id` PK, `transport_owner_id` FK, `registration_number`, `model`, `capacity`, `status`, `assigned_driver_id` FK |
+| `fuel_expenses` | `id` PK, `transport_owner_id` FK, `owner_bus_id` FK, `trip_id` FK, `quantity`, `unit_price`, `total_amount` |
 
 </details>
 
 <details>
-<summary><b>All 72 tables, grouped by feature</b></summary>
+<summary><b>All 87 tables, grouped by feature</b></summary>
 
 | Area | Tables |
 | --- | --- |
-| **Accounts & social** | `users`, `user_sessions`, `user_blocks`, `friend_requests`, `friendships`, `chats`, `chat_messages`, `notifications`, `password_reset_requests`, `support_messages` |
+| **Accounts & social** | `users`, `user_sessions`, `user_blocks`, `friend_requests`, `friendships`, `chats`, `chat_messages`, `notifications`, `password_reset_requests`, `support_messages`, `stored_files` |
 | **Buses & routes** | `buses`, `bus_stops`, `individual_buses`, `bus_photos`, `bus_boardings`, `bus_fare_history`, `bus_crowd_reports`, `route_suggestions`, `route_suggestion_stops` |
 | **Trips & fares** | `trips`, `fares`, `travel_preferences` |
+| **Bookings, demand & boarding** | `bus_bookings`, `bus_location_points`, `boarding_sessions`, `boarding_reports`, `stop_boarding_stats` |
 | **Favourites & alerts** | `favorite_buses`, `favorite_collections`, `favorite_collection_buses`, `bus_watch_states`, `bus_availability_alerts`, `bus_reminders`, `recently_viewed_buses` |
 | **Reviews & ratings** | `reviews`, `review_replies`, `review_reactions`, `ratings` |
-| **Wallet & payments** | `wallets`, `wallet_transactions`, `gpay_accounts`, `gpay_transactions`, `offers`, `offer_transactions` |
+| **Wallet & payments** (no longer shown on the site) | `wallets`, `wallet_transactions`, `gpay_accounts`, `gpay_transactions`, `offers`, `offer_transactions` |
 | **Rewards & promotions** | `reward_settings`, `reward_campaigns`, `reward_audit_logs`, `membership_tiers`, `user_memberships`, `coupons`, `user_coupons`, `coupon_redemptions`, `trip_rewards`, `cashback_transactions`, `referrals` |
 | **Ride sharing** | `ride_posts`, `ride_requests`, `ride_messages`, `ride_reviews`, `ride_reports` |
 | **Lost & found, complaints** | `lost_found_reports`, `lost_found_conversations`, `lost_found_messages`, `lost_found_message_reactions`, `complaints`, `complaint_evidence`, `complaint_history` |
 | **Verification** | `verifications`, `verification_images` |
 | **Drivers** | `driver_profiles`, `driver_documents`, `driver_verification_history`, `driver_bus_assignments`, `driver_trips`, `driver_working_statuses`, `driver_status_history`, `live_locations` |
+| **Bus owners & fleet** | `transport_owners`, `transport_owner_documents`, `transport_owner_verification_history`, `owner_buses`, `owner_bus_documents`, `fleet_alerts` |
+| **Fuel & expenses** | `fuel_expenses`, `operating_expenses`, `revenue_entries` |
 
 </details>
 
@@ -272,7 +307,7 @@ Both halves of the project follow MVC. The project code lives in two folders, ea
 │   └── README.md                This file
 ├── render.yaml                  Render Blueprint for the API (see Deployment)
 ├── backend/                     ASP.NET Core MVC API
-│   ├── Models/                  M  Database entities (User, Bus, Trip, Wallet, RidePost, SupportMessage…)
+│   ├── Models/                  M  Database entities (User, Bus, Trip, BusBooking, OwnerBus, FuelExpense…)
 │   ├── Services/                M  Business rules and data access: every database query lives here
 │   ├── Data/                    M  EF Core DbContext, migrations and seed data (Dhaka bus routes)
 │   ├── ViewModels/              V  JSON response shapes and validated request bodies
@@ -400,8 +435,8 @@ with the link can use your local site and API while it runs, so keep the link to
 
 ## Tests
 
-399 frontend tests in 50 files (Vitest + Testing Library) and 582 backend tests (xUnit, including integration tests
-against PostgreSQL). A few frontend tests walk through several pages; on a heavily loaded machine (an emulator and
+About 470 frontend tests in 57 files (Vitest + Testing Library) and 440+ backend test methods (xUnit, including
+integration tests against PostgreSQL). A few frontend tests walk through several pages; on a heavily loaded machine (an emulator and
 browsers running) they can time out in a full run and pass when run on their own.
 
 ```sh
@@ -535,6 +570,63 @@ Settings (`LiveLocation` in `appsettings.json`): `LiveSeconds`, `DelayedSeconds`
 `MinUpdateIntervalSeconds`, `MaxAccuracyMeters`, `CacheSeconds`, and the Dhaka bounds (`MinLatitude`…`MaxLongitude`).
 Browsers only give GPS on secure pages: `http://localhost` works for development; deploy over HTTPS.
 
+## Bus owners: registration, buses and live fleet
+
+A bus owner (an individual owner, a transport company or a bus owners' association) registers at
+**/bus-owner/register** with the organisation's details and documents. The account starts as pending; an admin reviews
+it at **/admin/bus-owner-verification** and approves or rejects it with a reason, and the owner follows the review at
+**/bus-owner/status**. The NID number is encrypted and the documents are private: only admins can open them.
+
+Once approved, the owner gets the **Bus owner** section of the More menu:
+
+- **My buses** (`/bus-owner/buses`): add a bus (registration number, model, capacity, type, status, year, photos with
+  tips for good ones, and its papers), edit it, and link a driver to it by the driver's e-mail or mobile number. The
+  driver accepts the link before the bus counts as theirs.
+- **Live fleet tracking** (`/bus-owner/fleet`): every bus on one map with its status (running, stopped, delayed, GPS
+  offline, not out), whether it keeps to its route and schedule, its trail, and alerts that need attention. It works from
+  the linked driver's live location (F23).
+- **Fuel & expenses** (`/bus-owner/finance`): see below.
+
+## Fuel & expense management (bus owners)
+
+The owner opens **More → Bus owner → Fuel & expenses** and picks one of six sections: **Financial overview**, **Fuel
+expenses**, **Trip expenses**, **Revenue & profit**, **Expense analytics** and **Financial reports**. Nothing is open
+until a section is chosen, and no period is chosen until the owner picks one (Today, Last 7 days, This month, Last
+month or a custom range; tapping it again shows all records).
+
+- **Fuel:** bus, optional trip, fuel type (diesel, petrol / octane, CNG or other), unit (litres, or m³ for CNG),
+  quantity, price per unit, date and time, fuel station, notes (up to 250 characters) and an optional receipt photo. The
+  total is quantity × price, worked out on the server.
+- **Trip expenses:** driver, helper, toll, maintenance, parking, food or other, per trip or as a daily cost. Fuel is not
+  a category here, so it is never counted twice.
+- **Revenue:** paid, completed app bookings of the bus's linked driver are counted automatically. Cancelled, expired
+  and unpaid bookings never are. Cash fares and contract money are entered by hand and labelled as such.
+- **Profit** = revenue − all expenses, per bus, trip, route and month. **Margin** = profit ÷ revenue (shown as "—"
+  when there is no revenue).
+- **Overview:** revenue, expenses, net profit, fuel cost and completed trips, with charts of revenue vs expenses by
+  month, the expense breakdown, profit or loss by bus and fuel cost by month.
+- **Analytics:** the highest-expense bus, the most profitable bus and route, fuel per bus, and unusual expenses
+  compared with each bus's own history (hints to check, not proof).
+- **Reports:** summary, bus, trip, route, fuel, category and monthly reports; CSV download or print / save as PDF.
+
+Every form starts empty with hints, checks itself before sending, asks before saving what looks like a duplicate, and
+asks before deleting. On phones the forms are full-screen with Save always in view, and tables become one card per row.
+Money is stored as `numeric(12,2)`; every query is limited to the owner's own company; drivers and commuters are
+refused.
+
+| Method | Path | Who |
+| --- | --- | --- |
+| GET | `/api/finance/buses`, `/buses/{busId}/trips` | approved bus owner |
+| GET / POST | `/api/finance/fuel`, `/expenses`, `/revenue` (filters: `busId`, `tripId`, `fuelType` / `category` / `source`, `from`, `to`, `sort`, `page`, `pageSize`) | approved bus owner |
+| GET / PUT / DELETE | `/api/finance/fuel/{id}`, `/expenses/{id}` (PUT / DELETE only for `/revenue/{id}`) | approved bus owner |
+| GET | `/api/finance/fuel/{id}/receipt`, `/expenses/{id}/receipt` | approved bus owner |
+| GET | `/api/finance/summary` (`from`, `to`, `busId`; at most 3 × 366 days), `/trips/{tripId}` | approved bus owner |
+| GET | `/api/finance/export` (`kind` = summary, buses, trips, routes, categories, months, fuel, expenses or revenue) | approved bus owner |
+
+**Limits:** app revenue follows the bus's current driver link (earlier links are not kept); receipts are photos (JPG,
+PNG or WebP); mileage (km per litre) is not shown because trips do not record the odometer; PDF is the browser's print
+to PDF.
+
 ## Development notes
 
 - **Database changes:** after editing a model, run
@@ -557,29 +649,30 @@ Browsers only give GPS on secure pages: `http://localhost` works for development
 - **Performance:** check the live home page with Lighthouse (Chrome DevTools → Lighthouse) after visual changes. Things
   that cost the most were full-screen animations or filters, work done during the first render, and anything
   downloaded before the first screen that it does not need.
-- **Rewards and fares** (gems per trip, welcome offers, fare per km, GPay starting balance) are set in the
-  `Rewards` section of `backend/appsettings.json`.
-- **Uploads:** verification images are saved under `backend/wwwroot/uploads`. Use cloud storage in
-  production if the host's disk is wiped on deploy.
+- **Fares** (fare per km and the reward settings the backend still keeps) are set in the `Rewards` section of
+  `backend/appsettings.json`.
+- **Uploads:** every uploaded file is written to the server's disk and also to the `stored_files` table, and is read
+  back from the database when the disk copy is missing, so uploads survive a redeploy.
 - **Secrets:** `appsettings.Local.json` and `.env` files are git-ignored. Never put real secrets in
   `appsettings.json`.
 
 ## Deployment
 
-The live site is the website on **Vercel**, the API on **Render** and the database on **Neon**. Both hosts deploy from
-GitHub: pushing to `main` updates the live site.
+The live site is the website on **Vercel**, the API on **Render** and the database on **Neon**. Pushing to `main`
+updates the website; the API goes live when it is deployed from Render's dashboard.
 
 ```
 git push origin main
    ├─► Vercel builds frontend/          → https://smartcommute-dhaka.vercel.app
-   └─► Render builds backend/Dockerfile → https://smartcommute-dhaka-api.onrender.com  (applies migrations on start)
+   └─► Render (Manual Deploy → Deploy latest commit) builds backend/Dockerfile
+                                        → https://smartcommute-dhaka-api.onrender.com  (applies migrations on start)
 ```
 
 ### API on Render
 
 The API is the `smartcommute-dhaka-api` web service in the Render project **Bus_find** (environment *Production*):
-Docker from `backend/Dockerfile` (root directory `backend`), Singapore, free plan, health check `/health`, auto-deploy
-on every push to `main`. Render passes the port in `PORT`, which the app listens on. Migrations are applied when the
+Docker from `backend/Dockerfile` (root directory `backend`), Singapore, free plan, health check `/health`. Deploy it
+from the dashboard with **Manual Deploy → Deploy latest commit** after pushing backend changes. Render passes the port in `PORT`, which the app listens on. Migrations are applied when the
 service starts.
 
 `render.yaml` describes the same service as a Render Blueprint, for setting it up again (**New → Blueprint**, pick
@@ -606,7 +699,7 @@ caches `/assets/*` (file names carry a content hash) for a year and `/fonts/*` f
 
 - **Same database:** a local backend pointed at the same Neon database shares its data with the live site and applies
   new migrations to it on start. Use a separate Neon branch for local development to keep them apart.
-- **Uploads:** pictures (complaint evidence, suggestion photos, verification and driver documents, bus photos) are saved
-  on the server's disk, which Render's free plan wipes on every deploy. Add a persistent disk or cloud storage to keep
-  them.
+- **Uploads:** pictures (complaint evidence, suggestion photos, verification, driver and bus owner documents, bus
+  photos, fuel receipts) are kept in the database as well as on the server's disk, which Render's free plan wipes on
+  every deploy, so they survive it.
 - **Sign-in tokens:** a new `Jwt__Secret` signs everyone out once.
