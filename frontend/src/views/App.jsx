@@ -187,8 +187,8 @@ export function App() {
     else if (role === 'driver') navigate('Driver dashboard')
     // Bus owners land on their status page, which is also the bus owner area once they are approved.
     else if (role === 'bus_owner') navigate('Bus owner status')
-    // A new commuter who signed up on the Create account page goes on to the home page.
-    else if (signup && page === 'Register') navigate('Home')
+    // A commuter who signed up or signed in on the Create account page goes on to the home page.
+    else if (page === 'Register') navigate('Home')
     if (!nextUser.mustChangePassword) notify(nextUser.name ? t('Welcome, {name}!', { name: nextUser.name.split(' ')[0] }) : t('Welcome!'))
   }
   // The temporary password just used to sign in, kept in memory only so the new-password form can use it.
@@ -453,7 +453,7 @@ export function App() {
         {page === 'Map' && <MapPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} navigate={navigate} />}
         {page === 'Verification' && <VerificationPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} />}
         {page === 'Admin' && <AdminPage user={user} token={token} signedIn={signedIn} isAdmin={isAdmin} navigate={navigate} openAuth={() => setAuthMode('admin')} notify={notify} />}
-        {page === 'Register' && <RegistrationTypeSelectionPage key={signupRole} initialRole={signupRole} signedIn={signedIn} openSignIn={() => setAuthMode('login')} onSuccess={onAuthSuccess} />}
+        {page === 'Register' && <RegistrationTypeSelectionPage key={signupRole} initialRole={signupRole} signedIn={signedIn} user={user} navigate={navigate} onSignOutAndRegister={() => { signOut(); navigate('Register') }} openSignIn={() => setAuthMode('login')} onSuccess={onAuthSuccess} />}
         {page === 'Driver registration' && <DriverRegistrationPage signedIn={signedIn} user={user} token={token} navigate={navigate} notify={notify} openSignup={openSignup} openSignIn={() => setAuthMode('login')} onRegistered={(nextUser, nextToken) => {
           startSession(nextToken, nextUser)
           setToken(nextToken)

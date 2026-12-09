@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { ArrowLeft, BadgeCheck, Check, ChevronRight, Building2, BusFront, ClipboardCheck, FileCheck2, Map, Route, ShieldCheck, Ticket, Users } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, ChevronRight, Building2, BusFront, ClipboardCheck, FileCheck2, LogOut, Map, Route, ShieldCheck, Ticket, UserRound, Users } from 'lucide-react'
 import { t } from '../../models/i18n'
 import { AuthModal } from '../components/AuthModal'
 import commuterPhoto from '../../assets/register/commuter-dhaka-bus-passengers.jpg'
@@ -34,6 +34,36 @@ const OPTIONS = [
   },
 ]
 
+// Where a signed-in account goes from here, by role.
+const SIGNED_IN = {
+  commuter: { label: 'Commuter', page: 'Home', go: 'Go to home', icon: Users },
+  driver: { label: 'Driver', page: 'Driver dashboard', go: 'Go to driver dashboard', icon: BusFront },
+  bus_owner: { label: 'Bus owner', page: 'Bus owner status', go: 'Go to bus owner area', icon: Building2 },
+  admin: { label: 'Admin', page: 'Admin', go: 'Go to admin panel', icon: ShieldCheck },
+}
+
+// Shown instead of the sign-up form while an account is already open in this browser: who is signed in, where to go
+// next, and how to make a different account.
+function SignedInCard({ user, navigate, onSignOutAndRegister }) {
+  const role = (user?.role || 'commuter').toLowerCase()
+  const info = SIGNED_IN[role] || SIGNED_IN.commuter
+  const RoleIcon = info.icon
+  const name = user?.name || t('Your account')
+  return <section className={`rg-signed is-${role}`} aria-labelledby="rg-signed-title">
+    <span className="rg-signed-badge"><BadgeCheck size={15} /> {t('You are signed in')}</span>
+    <span className="rg-signed-avatar" aria-hidden="true">{(name.trim()[0] || 'U').toUpperCase()}<i><Check size={13} strokeWidth={3} /></i></span>
+    <h2 id="rg-signed-title">{name}</h2>
+    {user?.email && <p className="rg-signed-email">{user.email}</p>}
+    <span className="rg-signed-role"><RoleIcon size={15} /> {t(`${info.label} account`)}</span>
+    <p className="rg-signed-text">{t('Your account is ready to use. To create a different account, sign out first.')}</p>
+    <div className="rg-signed-actions">
+      <button type="button" className="button button-green" onClick={() => navigate?.(info.page)}>{t(info.go)} <ArrowRight size={16} /></button>
+      <button type="button" className="rg-signed-secondary" onClick={() => navigate?.('Profile')}><UserRound size={16} /> {t('View profile')}</button>
+    </div>
+    <button type="button" className="rg-signed-out" onClick={onSignOutAndRegister}><LogOut size={15} /> {t('Sign out and create another account')}</button>
+  </section>
+}
+
 // Phones and narrow windows, where the account types and the form do not fit side by side (same width as register.css).
 const MOBILE_QUERY = '(max-width: 980px)'
 function useMobile() {
@@ -53,7 +83,7 @@ function useMobile() {
 // steps: first only the account types, then (after tapping one) only the form, with a way back.
 // Everyone fills in the same form (name, email, password); drivers and bus owners complete their verification details
 // from their profile afterwards. onSuccess(user, token, info) is the same handler the sign-in dialog uses.
-export function RegistrationTypeSelectionPage({ openSignIn, signedIn, onSuccess, initialRole = 'commuter' }) {
+export function RegistrationTypeSelectionPage({ openSignIn, signedIn, onSuccess, initialRole = 'commuter', user, navigate, onSignOutAndRegister }) {
   const [role, setRole] = useState(initialRole === 'bus_owner' ? 'owner' : OPTIONS.some((o) => o.id === initialRole) ? initialRole : 'commuter')
   const signupRole = role === 'owner' ? 'bus_owner' : role || ''
   const mobile = useMobile()
@@ -65,16 +95,20 @@ export function RegistrationTypeSelectionPage({ openSignIn, signedIn, onSuccess,
     if (mobile) { setRole(id); showStep('form'); return }
     setRole(checked ? id : null)
   }
-  const stepClass = mobile ? (step === 'form' && role ? ' is-form-step' : ' is-choose-step') : ''
+  const stepClass = signedIn ? ' is-signed-in' : mobile ? (step === 'form' && role ? ' is-form-step' : ' is-choose-step') : ''
   const picked = OPTIONS.find((o) => o.id === role)
   return <div className={`page inner-page dv-page rg-page${stepClass}`}>
     <header className="rg-head">
-      <span className="dv-eyebrow"><BadgeCheck size={14} /> {t('CREATE YOUR ACCOUNT')}</span>
-      <h1>{t('How will you use SmartCommute?')}</h1>
-      <p>{t('Choose your account type, then fill in the form. Drivers and bus owners add their verification details from their profile after signing up.')}</p>
+      <span className="dv-eyebrow"><BadgeCheck size={14} /> {t(signedIn ? 'YOUR ACCOUNT' : 'CREATE YOUR ACCOUNT')}</span>
+      {signedIn ? <>
+        <h1>{user?.name ? t('Welcome back, {name}!', { name: user.name.trim().split(/\s+/)[0] }) : t('Welcome back!')}</h1>
+        <p>{t('You are already signed in on this browser. Carry on where you left off.')}</p>
+      </> : <>
+        <h1>{t('How will you use SmartCommute?')}</h1>
+        <p>{t('Choose your account type, then fill in the form. Drivers and bus owners add their verification details from their profile after signing up.')}</p>
+      </>}
     </header>
-    {signedIn && <div className="dv-alert info" role="status"><ShieldCheck size={18} /><span>{t('You are already signed in. Sign out first to create another account.')}</span></div>}
-    <div className="rg-layout">
+    {signedIn ? <SignedInCard user={user} navigate={navigate} onSignOutAndRegister={onSignOutAndRegister} /> : <div className="rg-layout">
       <div className="rg-options" role="group" aria-label={t('Account type')}>
         {OPTIONS.map(({ id, icon: Icon, photo, eyebrow, title, text, points, note }) => <label key={id} className={`rg-option is-${id}${role === id ? ' is-selected' : ''}`}>
           <input type="checkbox" value={id} checked={role === id} onChange={(e) => pick(id, e.target.checked)} aria-label={t(title)} />
@@ -94,8 +128,8 @@ export function RegistrationTypeSelectionPage({ openSignIn, signedIn, onSuccess,
       <div className="rg-form">
         {mobile && picked && <button type="button" className="rg-back" onClick={() => showStep('choose')}>
           <ArrowLeft size={16} /> {t('Choose account type')}<span className={`rg-back-chip is-${picked.id}`}>{t(picked.title)}</span></button>}
-        {signedIn ? null : <AuthModal inline mode="signup" signupRole={signupRole} onMode={() => {}} onClose={() => {}} onSignIn={openSignIn} onSuccess={onSuccess} />}
+        <AuthModal inline mode="signup" signupRole={signupRole} onMode={() => {}} onClose={() => {}} onSignIn={openSignIn} onSuccess={onSuccess} />
       </div>
-    </div>
+    </div>}
   </div>
 }

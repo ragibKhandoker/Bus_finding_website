@@ -129,3 +129,38 @@
   .rg-page.is-form-step .auth-rules{display:none}
   .rg-page.is-form-step .google-auth-or{display:none}
 }
+
+/* Already signed in: one centred card in place of the account types and the form. */
+.rg-page.is-signed-in{max-width:620px}
+.rg-signed{--rg-accent:var(--dv-green);position:relative;display:grid;justify-items:center;gap:10px;margin:6px auto 0;width:100%;padding:34px 32px 26px;
+  text-align:center;border:2px solid var(--dv-border-strong);border-radius:24px;background:var(--surface);box-shadow:var(--dv-shadow);overflow:hidden}
+.rg-signed.is-driver{--rg-accent:var(--dv-amber)}
+.rg-signed.is-bus_owner{--rg-accent:var(--dv-blue)}
+.rg-signed:before{content:"";position:absolute;inset:0 0 auto;height:96px;pointer-events:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--rg-accent) 26%,transparent),transparent)}
+.rg-signed>*{position:relative}
+.rg-signed-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.04em;
+  background:color-mix(in srgb,var(--dv-green) 18%,transparent);color:var(--dv-green);border:1px solid color-mix(in srgb,var(--dv-green) 40%,transparent)}
+.rg-signed-avatar{position:relative;display:grid;place-items:center;width:78px;height:78px;margin-top:6px;border-radius:50%;font:800 32px/1 var(--font-head);color:#fff;
+  background:linear-gradient(140deg,var(--rg-accent),color-mix(in srgb,var(--rg-accent) 55%,#000));
+  box-shadow:0 0 0 4px var(--surface),0 0 0 6px color-mix(in srgb,var(--rg-accent) 55%,transparent),0 14px 28px -12px rgba(0,0,0,.6)}
+.rg-signed-avatar i{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;
+  background:var(--dv-green);color:#fff;border:3px solid var(--surface)}
+.rg-signed h2{margin:6px 0 0;font:800 26px/1.2 var(--font-head);letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere}
+.rg-signed-email{margin:-4px 0 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.rg-signed-role{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;
+  color:var(--ink);background:color-mix(in srgb,var(--rg-accent) 16%,transparent);border:1px solid color-mix(in srgb,var(--rg-accent) 45%,transparent)}
+.rg-signed-role svg{color:var(--rg-accent)}
+.rg-signed-text{max-width:400px;margin:4px 0 0;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.rg-signed-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px;margin-top:8px}
+.rg-signed-actions .button{justify-content:center;min-height:46px}
+.rg-signed-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 16px;border-radius:12px;font:inherit;font-weight:700;
+  cursor:pointer;color:var(--ink);background:var(--dv-inset);border:1px solid var(--dv-border-strong);transition:border-color .15s,background .15s}
+.rg-signed-secondary:hover{border-color:var(--rg-accent)}
+.rg-signed-out{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:8px 12px;border:0;border-radius:10px;background:none;font:inherit;font-size:13.5px;font-weight:700;
+  color:var(--muted);cursor:pointer}
+.rg-signed-out:hover{color:#e5484d;background:color-mix(in srgb,#e5484d 10%,transparent)}
+@media(max-width:560px){
+  .rg-signed{padding:28px 18px 20px;border-radius:20px}
+  .rg-signed-actions{grid-template-columns:1fr}
+}
