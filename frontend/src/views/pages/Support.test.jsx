@@ -37,6 +37,7 @@ describe('forgot password', () => {
     routes['POST /auth/forgot-password/status'] = () => reply(200, { success: true, request: status })
     const onUsePassword = vi.fn()
     const { unmount } = render(<ForgotPasswordPanel initialEmail="rafi@test.local" onUsePassword={onUsePassword} onBack={() => {}} />)
+    await user.click(screen.getByRole('button', { name: /Ask the admin/ }))
 
     await user.type(screen.getByPlaceholderText(/I cannot remember/), 'New phone')
     await user.click(screen.getByRole('button', { name: /Send request to admin/ }))
@@ -76,9 +77,28 @@ describe('forgot password', () => {
   it('checks the email before sending', async () => {
     const user = userEvent.setup()
     render(<ForgotPasswordPanel onUsePassword={() => {}} onBack={() => {}} />)
+    await user.click(screen.getByRole('button', { name: /Ask the admin/ }))
     await user.click(screen.getByRole('button', { name: /Send request to admin/ }))
     expect(screen.getByRole('alert').textContent).toBe('Please enter a valid email address.')
     expect(calls).toHaveLength(0)
+  })
+})
+
+describe('ways to reset a password', () => {
+  it('offers a code by email or the admin, and each opens its own form with a way back', async () => {
+    const user = userEvent.setup()
+    render(<ForgotPasswordPanel initialEmail="rafi@test.local" onUsePassword={() => {}} onBack={() => {}} />)
+    expect([...document.querySelectorAll('.sp-method b')].map((b) => b.firstChild.textContent.trim())).toEqual(['Get a code by email', 'Ask the admin'])
+
+    await user.click(screen.getByRole('button', { name: /Get a code by email/ }))
+    expect(screen.getByPlaceholderText('you@example.com').value).toBe('rafi@test.local')
+    await user.click(screen.getByRole('button', { name: /Send code/ }))
+    expect(screen.getByRole('status').textContent).toContain('Email codes are almost ready')
+    expect(calls).toHaveLength(0)
+
+    await user.click(screen.getByRole('button', { name: /Other ways to reset/ }))
+    await user.click(screen.getByRole('button', { name: /Ask the admin/ }))
+    expect(screen.getByRole('button', { name: /Send request to admin/ })).toBeTruthy()
   })
 })
 

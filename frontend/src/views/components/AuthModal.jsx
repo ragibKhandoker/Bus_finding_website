@@ -184,7 +184,7 @@ export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegi
         <span className={`auth-mark${admin ? ' is-admin' : ''}`}>{admin ? <ShieldCheck size={22} /> : <BusFront size={22} />}</span>
         <div>
           <h2 id="auth-title">{signup ? t(SIGNUP_TITLES[form.role] || 'Create your account') : userForgot ? t('Reset your password') : admin ? t('Admin sign in') : t('Welcome back')}</h2>
-          <p>{signup ? (!form.role ? t('Choose an account type first.') : form.role === 'commuter' ? t('All fields are required.') : t('All fields are required. You will add your verification details from your profile next.')) : userForgot ? t('The admin will send you a temporary password.') : admin ? t('Sign in with an admin account to manage users.') : loginRole === 'driver' ? t('Sign in with your driver account.') : loginRole === 'bus_owner' ? t('Sign in with your bus owner account.') : t('Sign in with your commuter account.')}</p>
+          <p>{signup ? (!form.role ? t('Choose an account type first.') : form.role === 'commuter' ? t('All fields are required.') : t('All fields are required. You will add your verification details from your profile next.')) : userForgot ? t('Get a code by email, or ask the admin.') : admin ? t('Sign in with an admin account to manage users.') : loginRole === 'driver' ? t('Sign in with your driver account.') : loginRole === 'bus_owner' ? t('Sign in with your bus owner account.') : t('Sign in with your commuter account.')}</p>
         </div>
       </header>
 

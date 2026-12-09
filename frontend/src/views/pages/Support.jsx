@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, Check, CircleAlert, Clock3, Copy, Eye, EyeOff, Headset, Inbox, KeyRound, Lock, LogOut, Mail, RefreshCw, Send, ShieldAlert, ShieldCheck, Siren, UserRound, X } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, CircleAlert, Clock3, Copy, Eye, EyeOff, Headset, Inbox, KeyRound, Lock, LogOut, Mail, RefreshCw, Send, ShieldAlert, ShieldCheck, Siren, UserRound, X } from 'lucide-react'
 import { apiRequest } from '../../models/api'
 import { formatDate, formatDateTime, formatNumber, formatTime, t } from '../../models/i18n'
 import { usePersistentState } from '../../controllers/usePersistentState'
@@ -36,7 +36,56 @@ export async function copyText(text, notify) {
 // ---- Forgot password, inside the sign-in form ----
 
 // onUsePassword(email, password): fill the sign-in form with the temporary password.
+// Forgot password: first a choice of how to reset it, a code sent by email or a temporary password from the admin.
+// A request already sent to the admin from this browser opens straight on its status.
 export function ForgotPasswordPanel({ initialEmail = '', onUsePassword, onBack }) {
+  const [method, setMethod] = useState(() => (readSaved() ? 'admin' : ''))
+  const options = () => setMethod('')
+  if (method === 'admin') return <AdminResetPanel initialEmail={initialEmail} onUsePassword={onUsePassword} onBack={options} backLabel="Other ways to reset" />
+  if (method === 'email') return <EmailCodeResetPanel initialEmail={initialEmail} onBack={options} />
+  return <div className="sp-forgot">
+    <button type="button" className="sp-back" onClick={onBack}><ArrowLeft size={15} /> {t('Back to sign in')}</button>
+    <p className="sp-choose-intro">{t('How would you like to reset your password?')}</p>
+    <div className="sp-methods">
+      <button type="button" className="sp-method is-email" onClick={() => setMethod('email')}>
+        <span className="sp-method-icon"><Mail size={20} /></span>
+        <span className="sp-method-body"><b>{t('Get a code by email')} <small className="sp-method-tag">{t('Fastest')}</small></b>
+          <span>{t('We email you a 6-digit code. Enter it here and choose a new password.')}</span></span>
+        <ChevronRight size={18} className="sp-method-arrow" aria-hidden="true" />
+      </button>
+      <button type="button" className="sp-method is-admin" onClick={() => setMethod('admin')}>
+        <span className="sp-method-icon"><Headset size={20} /></span>
+        <span className="sp-method-body"><b>{t('Ask the admin')}</b>
+          <span>{t('An admin sends you a temporary password. This can take a little longer.')}</span></span>
+        <ChevronRight size={18} className="sp-method-arrow" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+}
+
+// Reset with a code sent to the account's email. The screen is in place; sending the code comes next.
+function EmailCodeResetPanel({ initialEmail = '', onBack }) {
+  const [email, setEmail] = useState(initialEmail)
+  const [note, setNote] = useState('')
+  const [error, setError] = useState('')
+  const submit = (event) => {
+    event.preventDefault()
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { setNote(''); setError(t('Please enter a valid email address.')); return }
+    setError(''); setNote(t('Email codes are almost ready. For now, please use Ask the admin.'))
+  }
+  return <form className="sp-forgot" onSubmit={submit} noValidate>
+    <button type="button" className="sp-back" onClick={onBack}><ArrowLeft size={15} /> {t('Other ways to reset')}</button>
+    <div className="sp-intro"><Mail size={18} /><p>{t('Enter the email of your account. We will send a 6-digit code to it, then you choose a new password.')}</p></div>
+    <label className="auth-field"><span className="auth-label">{t('Email address')}</span>
+      <span className="auth-input"><Mail size={17} aria-hidden="true" /><input type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setNote(''); setError('') }} placeholder="you@example.com" /></span></label>
+    {error && <div className="auth-error" role="alert"><CircleAlert size={17} /><span>{error}</span></div>}
+    {note && <div className="sp-note" role="status"><Clock3 size={16} /><span>{note}</span></div>}
+    <button className="button button-green auth-submit">{t('Send code')} <Send size={15} /></button>
+  </form>
+}
+
+// Reset through the admin: a request, then a temporary password the user collects here.
+function AdminResetPanel({ initialEmail = '', onUsePassword, onBack, backLabel = 'Back to sign in' }) {
   const [saved, setSaved] = useState(readSaved)
   const [form, setForm] = useState({ email: initialEmail, message: '' })
   const [status, setStatus] = useState(null) // the request as the server reports it
@@ -90,7 +139,7 @@ export function ForgotPasswordPanel({ initialEmail = '', onUsePassword, onBack }
     } catch (e) { setError(errorText(e)) } finally { setLoading(false) }
   }
 
-  const back = <button type="button" className="sp-back" onClick={onBack}><ArrowLeft size={15} /> {t('Back to sign in')}</button>
+  const back = <button type="button" className="sp-back" onClick={onBack}><ArrowLeft size={15} /> {t(backLabel)}</button>
 
   if (saved) {
     const state = status?.status || 'pending'
