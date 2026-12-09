@@ -20,8 +20,8 @@ window.addEventListener('vite:preloadError', (event) => { if (reloadForNewVersio
 // up until it has shown for SPLASH_MIN_MS, so the opening animation plays through instead of flickering, then
 // fades out (SPLASH_FADE_MS, matching the transition in index.html) and is removed. A splash that never appeared
 // (a quick reload) is removed in the same commit that draws the app, so the first frame is the page itself.
-const SPLASH_MIN_MS = 1600
-const SPLASH_FADE_MS = 450
+const SPLASH_MIN_MS = 3000
+const SPLASH_FADE_MS = 700
 function SplashRemover() {
   useLayoutEffect(() => {
     const splash = document.getElementById('splash')
