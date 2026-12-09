@@ -34,6 +34,8 @@ const lazyPage = (load, name) => lazy(() => Promise.all([load(), loadFullStyles(
 const MapPage = lazyPage(() => import('./pages/MorePages'), 'MapPage')
 const NotificationsPage = lazyPage(() => import('./pages/Notifications'), 'NotificationsPage')
 const SupportPage = lazyPage(() => import('./pages/Support'), 'SupportPage')
+const PrivacyPolicyPage = lazyPage(() => import('./pages/LegalPages'), 'PrivacyPolicyPage')
+const TermsOfServicePage = lazyPage(() => import('./pages/LegalPages'), 'TermsOfServicePage')
 // Dialogs that only some visitors ever open: downloaded when they are first needed, not with the first screen.
 const AuthModal = lazy(() => import('./components/AuthModal').then((module) => ({ default: module.AuthModal })))
 const ForcePasswordModal = lazy(() => import('./pages/Support').then((module) => ({ default: module.ForcePasswordModal })))
@@ -488,6 +490,8 @@ export function App() {
         {page === 'Driver operations' && <AdminDriverOperationsPage token={token} signedIn={signedIn} isAdmin={isAdmin} openAuth={() => setAuthMode('admin')} navigate={navigate} notify={notify} />}
         {page === 'Driver verification' && <AdminDriverVerificationPage token={token} signedIn={signedIn} isAdmin={isAdmin} openAuth={() => setAuthMode('admin')} navigate={navigate} />}
         {page === 'Driver application' && <AdminDriverApplicationDetailsPage key={routeNumber} driverId={routeNumber} token={token} signedIn={signedIn} isAdmin={isAdmin} openAuth={() => setAuthMode('admin')} navigate={navigate} notify={notify} />}
+        {page === 'Privacy' && <PrivacyPolicyPage navigate={navigate} />}
+        {page === 'Terms' && <TermsOfServicePage navigate={navigate} />}
         {page === 'Support' && <SupportPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} navigate={navigate} />}
         </Suspense>
         </PageErrorBoundary>
@@ -516,7 +520,7 @@ export function App() {
             </nav>
           })}
         </div>
-        <div className="site-footer-bottom"><span>© {formatNumber(new Date().getFullYear(), { useGrouping: false })} {t('SmartCommute Dhaka')}</span><span>{t('Making every trip a little simpler.')}</span></div>
+        <div className="site-footer-bottom"><span>© {formatNumber(new Date().getFullYear(), { useGrouping: false })} {t('SmartCommute Dhaka')}</span><span className="site-footer-legal"><button type="button" onClick={() => navigate('Privacy')}>{t('Privacy Policy')}</button><button type="button" onClick={() => navigate('Terms')}>{t('Terms of Service')}</button></span><span>{t('Making every trip a little simpler.')}</span></div>
       </footer>
       {/* Phones only (app-feel.css): a fixed bottom tab bar, as in a mobile app. Each tab opens its group's main page and
           is highlighted while any page of that group is open. */}

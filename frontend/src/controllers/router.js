@@ -34,6 +34,8 @@ export const PAGE_PATHS = {
   'Fleet tracking': '/bus-owner/fleet',
   // Fuel & expense management: fuel, running costs, revenue and profit per bus, trip and route.
   'Finance': '/bus-owner/finance',
+  // Public legal pages, also linked from the Google sign-in consent screen.
+  'Privacy': '/privacy', 'Terms': '/terms',
 }
 
 // The pages of the driver console (F22), all shown inside its sidebar layout.
@@ -139,6 +141,7 @@ export const PAGE_LOADER_MS = 550
 // The name shown while a page loads, using the wording from the menus.
 export const PAGE_LOADER_NAMES = {
   'Bus details': 'Bus routes', 'Ride details': 'Ride share', 'Profile': 'Account', 'Map': 'Map & fare calculator',
+  'Privacy': 'Privacy Policy', 'Terms': 'Terms of Service',
   'Favourites': 'Favourite buses', 'Verification': 'Account verification', 'Admin': 'Admin · Users', 'Support': 'Contact admin', 'Complaints': 'Complaint & Feedback',
   'Travel preferences': 'Travel preferences',
   'Route suggestions': 'Suggest a route or stop',

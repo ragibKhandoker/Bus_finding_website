@@ -4420,4 +4420,8 @@ export default {
   'Role must be commuter, driver or bus_owner.': 'ভূমিকা হতে হবে যাত্রী, চালক বা বাস মালিক।',
   'Choose your account type, then fill in the form. Drivers and bus owners add their verification details from their profile after signing up.': 'অ্যাকাউন্টের ধরন বেছে নিয়ে ফর্মটি পূরণ করুন। চালক ও বাস মালিকরা সাইন আপের পর প্রোফাইল থেকে যাচাইয়ের তথ্য দেবেন।',
   'Choose an account type first.': 'আগে অ্যাকাউন্টের ধরন বেছে নিন।',
+  'Privacy Policy': 'গোপনীয়তা নীতি',
+  'Terms of Service': 'ব্যবহারের শর্তাবলি',
+  'PRIVACY POLICY': 'গোপনীয়তা নীতি',
+  'TERMS OF SERVICE': 'ব্যবহারের শর্তাবলি',
 }
