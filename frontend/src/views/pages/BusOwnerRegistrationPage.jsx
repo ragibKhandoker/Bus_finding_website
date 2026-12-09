@@ -10,6 +10,7 @@ import {
   requiredDocuments, toOwnerRegistrationBody,
 } from '../../models/busOwner'
 import { DvField, SectionCard } from '../components/driver/DriverFormSections'
+import { GoogleContinueButton } from '../components/GoogleContinueButton'
 import { DocumentUploadField } from '../components/driver/DocumentUploadField'
 
 const bind = (form, set, key) => ({ value: form[key] ?? '', onChange: (e) => set(key, e.target.value) })
@@ -170,6 +171,7 @@ export function BusOwnerRegistrationForm({ onSubmit }) {
   const uploaded = OWNER_DOCUMENTS.filter((d) => form.documents[d.type] && (requiredDocuments(form).includes(d.type) || d.type === 'organization_logo'))
 
   return <form className="dv-form" noValidate onSubmit={submit} ref={top}>
+    {step === 0 && <GoogleContinueButton orText="or fill in the form" />}
     <ol className="dv-steps" aria-label={t('Registration progress')}>
       {OWNER_STEPS.map((s, index) => {
         const state = index < step ? 'done' : index === step ? 'current' : index <= visited ? 'seen' : 'todo'

@@ -72,7 +72,7 @@ describe('driver registration form', () => {
   it('does not move on until the step is complete', async () => {
     const user = userEvent.setup()
     render(<DriverRegistrationForm onSubmit={vi.fn()} />)
-    await user.click(screen.getByRole('button', { name: /Continue/ }))
+    await user.click(screen.getByRole('button', { name: /^Continue$/ }))
     expect(screen.getByText('Enter your full name.')).toBeTruthy()
     expect(screen.getByText(/Step 1 of 6/)).toBeTruthy()
 
@@ -83,7 +83,7 @@ describe('driver registration form', () => {
     await user.type(screen.getByLabelText('Confirm password'), 'Drive2026')
     await user.type(screen.getByLabelText('Date of birth'), '1990-05-01')
     await user.selectOptions(screen.getByLabelText('Gender'), 'Male')
-    await user.click(screen.getByRole('button', { name: /Continue/ }))
+    await user.click(screen.getByRole('button', { name: /^Continue$/ }))
     expect(screen.getByText(/Step 2 of 6/)).toBeTruthy()
     expect(screen.getByLabelText('Driving licence number')).toBeTruthy()
   })

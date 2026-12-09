@@ -6,6 +6,7 @@ import { t } from '../../models/i18n'
 import { lastSession } from '../../models/session'
 import { errorText } from '../../models/messages'
 import { GENDERS, signupProblem } from '../../models/user'
+import { GoogleContinueButton } from './GoogleContinueButton'
 
 // Label, icon-led input box and an optional hint line, shared by every field in the sign-in / sign-up form.
 export function AuthField({ label, icon: Icon, hint, tone, children, action }) {
@@ -153,7 +154,7 @@ export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegi
   const confirmEye = <button type="button" className="auth-eye" onClick={() => setShowConfirm(!showConfirm)} aria-label={showConfirm ? t('Hide confirm password') : t('Show confirm password')}>{showConfirm ? <EyeOff size={17} /> : <Eye size={17} />}</button>
 
   return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-    <section className="auth-modal panel" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <section className={`auth-modal panel${signup ? ' is-signup' : ''}`} role="dialog" aria-modal="true" aria-labelledby="auth-title">
       <button className="modal-close icon-button" onClick={onClose} aria-label={t('Close')}><X size={19} /></button>
       <header className="auth-header">
         <span className={`auth-mark${admin ? ' is-admin' : ''}`}>{admin ? <ShieldCheck size={22} /> : <BusFront size={22} />}</span>
@@ -218,6 +219,7 @@ export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegi
         {error && <div className="auth-error" role="alert"><CircleAlert size={17} /><span>{error}</span></div>}
         <button className={`button ${admin ? 'button-dark' : 'button-green'} auth-submit`} disabled={loading}>{loading ? t('Please wait…') : signup ? t('Create account') : admin ? t('Sign in as admin') : t('Sign in')} {!loading && <ArrowRight size={16} />}</button>
       </form>
+      {signup && <GoogleContinueButton below orText="or" />}
 
       {admin
         ? <div className="auth-switch">{t('Not an admin?')} <button onClick={() => changeMode('login')}>{t('Sign in as a user')}</button></div>

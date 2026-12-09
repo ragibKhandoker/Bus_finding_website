@@ -94,7 +94,7 @@ describe('bus owner registration page', () => {
     render(<BusOwnerRegistrationPage signedIn={false} user={null} navigate={navigate} onRegistered={onRegistered} notify={notify} />)
 
     // Step 1: organisation. Continue is refused until it is complete.
-    await user.click(screen.getByRole('button', { name: /Continue/ }))
+    await user.click(screen.getByRole('button', { name: /^Continue$/ }))
     expect(screen.getByText('Enter the organisation name.')).toBeTruthy()
     await user.type(screen.getByLabelText(/^Organisation name/), 'Dhaka Metro Transport')
     await user.click(screen.getByRole('radio', { name: /Transport Company/ }))
@@ -102,7 +102,7 @@ describe('bus owner registration page', () => {
     await user.type(screen.getByLabelText(/^Office address/), 'House 5, Motijheel')
     await user.type(screen.getByLabelText(/^Organisation phone number/), '01712-345678')
     await user.type(screen.getByLabelText(/^Organisation email/), 'office@metro.test')
-    await user.click(screen.getByRole('button', { name: /Continue/ }))
+    await user.click(screen.getByRole('button', { name: /^Continue$/ }))
 
     // Step 2: representative.
     await user.type(await screen.findByLabelText(/^Full name/), 'Rahim Ahmed')
@@ -110,18 +110,18 @@ describe('bus owner registration page', () => {
     await user.type(screen.getByLabelText(/^Email address/), 'rahim@metro.test')
     await user.type(screen.getByLabelText(/^Designation/), 'Owner')
     await user.type(screen.getByLabelText(/^NID number/), '1990123456789')
-    await user.click(screen.getByRole('button', { name: /Continue/ }))
+    await user.click(screen.getByRole('button', { name: /^Continue$/ }))
 
     // Step 3: documents. The registration certificate is not asked for (no registration number was given).
     await screen.findByText(/Not needed because you left the number empty/)
-    await user.click(screen.getByRole('button', { name: /Continue/ }))
+    await user.click(screen.getByRole('button', { name: /^Continue$/ }))
     expect(screen.getByText(/Upload the trade licence document/)).toBeTruthy()
     const png = () => new File([new Uint8Array([137, 80, 78, 71])], 'doc.png', { type: 'image/png' })
     await user.upload(screen.getByLabelText(/^Trade licence document/), png())
     await user.upload(screen.getByLabelText(/^Representative identification document/), png())
     await screen.findAllByText('Ready to upload')
     await waitFor(() => expect(screen.getAllByText('Ready to upload')).toHaveLength(2))
-    await user.click(screen.getByRole('button', { name: /Continue/ }))
+    await user.click(screen.getByRole('button', { name: /^Continue$/ }))
 
     // Step 4: account and declarations, then submit.
     await user.type(await screen.findByLabelText(/^Sign-in email/), 'owner@metro.test')
@@ -151,16 +151,16 @@ describe('bus owner registration page', () => {
     await user.type(screen.getByLabelText(/^Office address/), 'Road 1, Mirpur')
     await user.type(screen.getByLabelText(/^Organisation phone number/), '01712345678')
     await user.type(screen.getByLabelText(/^Organisation email/), 'solo@x.test')
-    await user.click(screen.getByRole('button', { name: /Continue/ }))
+    await user.click(screen.getByRole('button', { name: /^Continue$/ }))
     await user.type(await screen.findByLabelText(/^Full name/), 'Solo Owner')
     await user.type(screen.getByLabelText(/^Phone number/), '01812345678')
     await user.type(screen.getByLabelText(/^Email address/), 'solo@x.test')
     await user.type(screen.getByLabelText(/^Designation/), 'Owner')
     await user.type(screen.getByLabelText(/^NID number/), '1234567890')
-    await user.click(screen.getByRole('button', { name: /Continue/ }))
+    await user.click(screen.getByRole('button', { name: /^Continue$/ }))
     await user.upload(await screen.findByLabelText(/^Representative identification document/), new File([new Uint8Array([1])], 'id.png', { type: 'image/png' }))
     await screen.findByText('Ready to upload')
-    await user.click(screen.getByRole('button', { name: /Continue/ }))
+    await user.click(screen.getByRole('button', { name: /^Continue$/ }))
     await user.type(await screen.findByLabelText(/^Sign-in email/), 'solo@x.test')
     await user.type(screen.getByLabelText(/^Password\s*$/), 'Owner2026')
     await user.type(screen.getByLabelText(/^Confirm password/), 'Owner2026')

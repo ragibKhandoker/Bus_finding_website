@@ -1,0 +1,34 @@
+/* "Continue with Google" on the registration forms (GoogleContinueButton.jsx). */
+.google-auth{display:grid;gap:10px}
+.google-auth-button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;padding:10px 16px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;
+  cursor:pointer;box-shadow:0 1px 2px rgb(0 0 0 / .06);transition:background .15s,border-color .15s,box-shadow .15s}
+.google-auth-button:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line));box-shadow:0 4px 12px rgb(0 0 0 / .08)}
+.google-auth-button:focus-visible{outline:3px solid color-mix(in srgb,#19865e 45%,transparent);outline-offset:2px}
+.google-auth-logo{flex:none}
+.google-auth-note{margin:0;font-size:13px;font-weight:600;color:var(--muted);text-align:center}
+.google-auth-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;font-weight:600}
+.google-auth-or:before,.google-auth-or:after{content:"";flex:1;height:1px;background:var(--line)}
+.google-auth.is-below{margin-top:10px}
+
+/* The commuter sign-up popup (AuthModal with is-signup) in a smaller, tighter size. */
+.modal-backdrop .auth-modal.is-signup{width:min(390px,100%);padding:16px 20px 12px}
+.modal-backdrop .auth-modal.is-signup .auth-header{gap:10px;margin-bottom:10px}
+.modal-backdrop .auth-modal.is-signup .auth-header .auth-mark{width:32px;height:32px}
+.modal-backdrop .auth-modal.is-signup .auth-header h2{font-size:18px;line-height:1.2}
+.modal-backdrop .auth-modal.is-signup .auth-header p{font-size:12.5px}
+.modal-backdrop .auth-modal.is-signup .auth-form{gap:7px}
+.modal-backdrop .auth-modal.is-signup .auth-row{gap:7px}
+.modal-backdrop .auth-modal.is-signup .auth-field{gap:3px}
+.modal-backdrop .auth-modal.is-signup .auth-label{font-size:12.5px}
+.modal-backdrop .auth-modal.is-signup .auth-input{height:38px}
+.modal-backdrop .auth-modal.is-signup .auth-input input{font-size:14px}
+.modal-backdrop .auth-modal.is-signup .auth-rules{margin-top:-2px;gap:0 10px}
+.modal-backdrop .auth-modal.is-signup :is(.auth-rules li,.auth-hint){font-size:11.5px}
+.modal-backdrop .auth-modal.is-signup :is(.auth-submit,button[type="submit"]){height:40px;margin-top:2px;font-size:14.5px}
+.modal-backdrop .auth-modal.is-signup .google-auth{gap:7px;margin-top:8px}
+.modal-backdrop .auth-modal.is-signup .google-auth-button{min-height:40px;font-size:14px}
+.modal-backdrop .auth-modal.is-signup .auth-switch{margin-top:8px;font-size:13px}
+.modal-backdrop .auth-modal.is-signup .auth-api{display:none}
+/* Phones: 16px text so the browser does not zoom into a field when it is tapped. */
+@media(max-width:700px){.modal-backdrop .auth-modal.is-signup .auth-input input{font-size:16px}}
