@@ -259,6 +259,8 @@ export function App() {
     const { token: current, owned } = endSession()
     // Work kept on pages (searches, drafts, forms) belongs to this account; the next person on this tab starts clean.
     clearPersistentState()
+    // Google should not pick the last account on its own after signing out (its script is loaded with the sign-in form).
+    try { window.google?.accounts?.id?.disableAutoSelect?.() } catch { /* not loaded */ }
     if (revoke && owned && current) {
       request('/auth/logout', { token: current, method: 'POST', ignoreUnauthorized: true }).catch(() => {})
     }

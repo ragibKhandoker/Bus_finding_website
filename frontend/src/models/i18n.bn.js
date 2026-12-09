@@ -745,6 +745,7 @@ export default {
   'Already have an account?': 'আগে থেকেই অ্যাকাউন্ট আছে?',
   'Continue with Google': 'গুগল দিয়ে চালিয়ে যান',
   'Sign in with Google': 'গুগল দিয়ে সাইন ইন করুন',
+  'Google sign-in is not available on the server yet. Please use email and password for now.': 'সার্ভারে গুগল সাইন-ইন এখনও চালু হয়নি। আপাতত ইমেইল ও পাসওয়ার্ড দিয়ে চেষ্টা করুন।',
   'Google sign-in could not load. Check your connection and reload the page.': 'গুগল সাইন-ইন লোড হয়নি। ইন্টারনেট সংযোগ দেখে পেজটি আবার লোড করুন।',
   'or': 'অথবা',
   "Don't have an account?": 'অ্যাকাউন্ট নেই?',

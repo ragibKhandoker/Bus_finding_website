@@ -102,7 +102,8 @@
   .rg-page.is-form-step .auth-submit{height:40px;margin-top:2px;font-size:14px}
   .rg-page.is-form-step .google-auth{gap:5px;margin-top:6px}
   .rg-page.is-form-step .google-auth-or{font-size:11.5px}
-  .rg-page.is-form-step .google-auth-button{min-height:38px;padding:6px 14px;font-size:14px}
+  .rg-page.is-form-step .google-auth-face{height:40px}
+  .rg-page.is-form-step .google-auth-button{padding:6px 14px;font-size:14px}
   .rg-page.is-form-step .auth-switch{margin-top:6px;font-size:12.5px}
   .rg-page.is-form-step .auth-switch button{padding:2px}
   .rg-page.is-form-step .auth-api{display:none}

@@ -160,7 +160,7 @@ export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegi
     try {
       const data = await request('/auth/google', { method: 'POST', body: JSON.stringify({ credential, role }) })
       onSuccess(data.user, data.token, { admin: false, signup: Boolean(data.created), password: '' })
-    } catch (e) { setError(errorText(e)) } finally { setLoading(false) }
+    } catch (e) { setError(e.status === 404 || e.status === 503 ? t('Google sign-in is not available on the server yet. Please use email and password for now.') : errorText(e)) } finally { setLoading(false) }
   }
   const changeMode = (next) => { setError(''); setShowPassword(false); setShowConfirm(false); setForgot(false); onMode(next) }
   const chooseRole = (role) => { if (role === 'admin') { changeMode('admin'); return } setLoginRole(role); changeMode('login') }
