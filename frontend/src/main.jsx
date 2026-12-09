@@ -16,13 +16,27 @@ import { reloadForNewVersion } from './models/staleBuild'
 // Vite reports a code file that failed to load (usually: a new version went live while this tab was open).
 window.addEventListener('vite:preloadError', (event) => { if (reloadForNewVersion()) event.preventDefault() })
 
-// Removes the splash screen from index.html in the same commit that puts the app on screen (a layout effect runs
-// before the browser paints), so the first frame people see is the page itself. The splash used to fade out over
-// half a second after the app had drawn, hiding the finished page (and its main photo) the whole time.
+// Hides the splash screen from index.html once the app is on screen. A splash that has only just appeared stays
+// up until it has shown for SPLASH_MIN_MS, so the opening animation plays through instead of flickering, then
+// fades out (SPLASH_FADE_MS, matching the transition in index.html) and is removed. A splash that never appeared
+// (a quick reload) is removed in the same commit that draws the app, so the first frame is the page itself.
+const SPLASH_MIN_MS = 1600
+const SPLASH_FADE_MS = 450
 function SplashRemover() {
   useLayoutEffect(() => {
-    performance.mark?.('sc:splash-hidden') // shows in performance tools (Lighthouse "User Timing marks")
-    document.getElementById('splash')?.remove()
+    const splash = document.getElementById('splash')
+    if (!splash) return
+    if (!splash.classList.contains('splash-show')) {
+      performance.mark?.('sc:splash-hidden') // shows in performance tools (Lighthouse "User Timing marks")
+      splash.remove()
+      return
+    }
+    const shownFor = performance.now() - (window.__scSplashShownAt ?? 0)
+    setTimeout(() => {
+      performance.mark?.('sc:splash-hidden')
+      splash.classList.add('splash-hide')
+      setTimeout(() => splash.remove(), SPLASH_FADE_MS)
+    }, Math.max(0, SPLASH_MIN_MS - shownFor))
   }, [])
   return null
 }
