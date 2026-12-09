@@ -58,6 +58,8 @@ builder.Services.Configure<LostFoundOptions>(builder.Configuration.GetSection("L
 builder.Services.Configure<ComplaintOptions>(builder.Configuration.GetSection("Complaints"));
 builder.Services.Configure<RouteSuggestionOptions>(builder.Configuration.GetSection("RouteSuggestions"));
 builder.Services.Configure<GeoOptions>(builder.Configuration.GetSection("Geo"));
+builder.Services.Configure<GoogleSignInOptions>(builder.Configuration.GetSection("GoogleSignIn"));
+builder.Services.AddSingleton<IGoogleTokenVerifier, GoogleTokenVerifier>();
 builder.Services.Configure<RideShareOptions>(builder.Configuration.GetSection("RideShare"));
 builder.Services.Configure<VerificationOptions>(builder.Configuration.GetSection("Verification"));
 builder.Services.Configure<BusPhotoOptions>(builder.Configuration.GetSection("BusPhotos"));

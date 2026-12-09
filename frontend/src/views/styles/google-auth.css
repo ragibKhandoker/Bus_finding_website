@@ -10,6 +10,10 @@
 .google-auth-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;font-weight:600}
 .google-auth-or:before,.google-auth-or:after{content:"";flex:1;height:1px;background:var(--line)}
 .google-auth.is-below{margin-top:10px}
+/* Google's own button (rendered by Google into the slot), centred, with room kept while it loads. */
+.google-auth-slot{display:flex;justify-content:center;min-height:44px;width:100%;overflow:hidden}
+.google-auth-slot iframe{color-scheme:light}
+.google-auth.is-busy .google-auth-slot{opacity:.55;pointer-events:none}
 
 /* The commuter sign-up popup (AuthModal with is-signup) in a smaller, tighter size. */
 .modal-backdrop .auth-modal.is-signup{width:min(390px,100%);padding:16px 20px 12px}

@@ -88,6 +88,17 @@ public class PersonViewModel : EntityViewModel
     };
 }
 
+// "Continue with Google": the ID token Google gave the browser, and the account type (optional).
+public class GoogleSignInRequest
+{
+    [Required(ErrorMessage = "Google sign-in failed. Please try again.")]
+    [StringLength(4096)]
+    public string Credential { get; set; } = "";
+
+    [StringLength(20)]
+    public string? Role { get; set; }
+}
+
 public class SignupRequest
 {
     [Required(ErrorMessage = "Please enter your name.")]

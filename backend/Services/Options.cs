@@ -139,6 +139,13 @@ public class GeoOptions
     public string UserAgent { get; set; } = "SmartCommuteDhaka/1.0";
 }
 
+// "Continue with Google": the OAuth client ID from Google Cloud (Google Auth Platform → Clients). Not a secret; the
+// frontend uses the same one (VITE_GOOGLE_CLIENT_ID). Empty turns Google sign-in off.
+public class GoogleSignInOptions
+{
+    public string ClientId { get; set; } = "";
+}
+
 // Google Maps settings for the server. ServerApiKey is secret: set it in appsettings.Local.json or the
 // GoogleMaps__ServerApiKey environment variable, never in the frontend.
 public class GoogleMapsOptions

@@ -100,3 +100,54 @@ describe('sign up password fields', () => {
     expect(password.type).toBe('text')
   })
 })
+
+describe('Continue with Google', () => {
+  // Google Identity Services stood in for: renderButton draws a plain button that "picks" a Google account.
+  let pick
+  beforeEach(() => {
+    pick = null
+    vi.stubGlobal('google', { accounts: { id: {
+      initialize: ({ callback }) => { pick = callback },
+      renderButton: (holder) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Google'; holder.appendChild(b) },
+    } } })
+  })
+
+  it('creates the account with the chosen role from the sign-up form', async () => {
+    const onSuccess = vi.fn()
+    routes['POST /auth/google'] = ({ body }) => reply(200, { success: true, created: true, token: 'tok', user: { _id: 'u1', name: 'Rahim', role: body.role } })
+    render(<AuthModal inline mode="signup" signupRole="driver" onMode={() => {}} onClose={() => {}} onSuccess={onSuccess} />)
+    await screen.findByRole('button', { name: 'Google' })
+    await pick({ credential: 'id-token' })
+    await vi.waitFor(() => expect(onSuccess).toHaveBeenCalled())
+    expect(calls.find((c) => c.path === '/auth/google').body).toEqual({ credential: 'id-token', role: 'driver' })
+    expect(onSuccess.mock.calls[0][2]).toMatchObject({ signup: true, admin: false })
+  })
+
+  it('asks for an account type before creating one', async () => {
+    render(<AuthModal inline mode="signup" signupRole="" onMode={() => {}} onClose={() => {}} onSuccess={vi.fn()} />)
+    await screen.findByRole('button', { name: 'Google' })
+    await pick({ credential: 'id-token' })
+    expect((await screen.findByRole('alert')).textContent).toContain('Choose an account type first.')
+    expect(calls.some((c) => c.path === '/auth/google')).toBe(false)
+  })
+
+  it('signs in through the chosen tab, shows the server refusal, and is not offered to admins', async () => {
+    const user = userEvent.setup()
+    const onSuccess = vi.fn()
+    routes['POST /auth/google'] = ({ body }) => body.role === 'commuter'
+      ? reply(403, { success: false, message: 'This is a driver account. Choose Driver to sign in.' })
+      : reply(200, { success: true, created: false, token: 'tok', user: { _id: 'u1', name: 'Rahim', role: body.role } })
+    render(<Harness onSuccess={onSuccess} />)
+    await screen.findByRole('button', { name: 'Google' })
+    await pick({ credential: 'id-token' })
+    expect((await screen.findByRole('alert')).textContent).toContain('This is a driver account.')
+
+    await user.click(screen.getByRole('tab', { name: /Driver/ }))
+    await pick({ credential: 'id-token' })
+    await vi.waitFor(() => expect(onSuccess).toHaveBeenCalled())
+    expect(onSuccess.mock.calls[0][2]).toMatchObject({ signup: false })
+
+    await user.click(screen.getByRole('tab', { name: /Admin/ }))
+    expect(screen.queryByRole('button', { name: 'Google' })).toBeNull()
+  })
+})

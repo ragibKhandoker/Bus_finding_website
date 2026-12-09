@@ -24,6 +24,29 @@ public class AuthController(
         return result.Succeeded ? SignedInResponse(result.Value!, result.Message) : Error(result.StatusCode, result.Message);
     }
 
+    // "Continue with Google": the ID token from Google's button, and the account type chosen on the form (for a new
+    // account) or the sign-in tab (for an existing one). Signs in, or makes the account first; created says which.
+    [EnableRateLimiting("strict")]
+    [HttpPost("google")]
+    public async Task<IActionResult> Google(GoogleSignInRequest request, [FromServices] IGoogleTokenVerifier google)
+    {
+        if (!google.Configured)
+        {
+            return Error(StatusCodes.Status503ServiceUnavailable, "Google sign-in is not set up on this server yet.");
+        }
+        if (await google.VerifyAsync(request.Credential) is not { } identity)
+        {
+            return Error(StatusCodes.Status401Unauthorized, "Google sign-in failed. Please try again.");
+        }
+        var result = await accounts.GoogleSignInAsync(identity, request.Role, Client);
+        if (!result.Succeeded)
+        {
+            return Error(result.StatusCode, result.Message);
+        }
+        var (signedIn, created) = result.Value!;
+        return Ok(new { success = true, message = result.Message, created, token = signedIn.Token, expiresAt = signedIn.ExpiresAt, user = UserViewModel.From(signedIn.User) });
+    }
+
     [EnableRateLimiting("strict")]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)

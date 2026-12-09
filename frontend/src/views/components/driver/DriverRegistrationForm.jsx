@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, CircleAlert, Loader2, Send } from 'lucide-react'
 import { t } from '../../../models/i18n'
-import { GoogleContinueButton } from '../GoogleContinueButton'
 import { DOCUMENTS, GENDERS, STEPS, dhakaToday, emptyApplication, stepProblems, toRegistrationBody } from '../../../models/driver'
 import {
   AddressInformationSection, BusEmploymentSection, ConsentSection, DrivingInformationSection, IdentityVerificationSection, PersonalInformationSection,
@@ -77,7 +76,6 @@ export function DriverRegistrationForm({ onSubmit, account = null }) {
   const uploaded = DOCUMENTS.filter((d) => form.documents[d.type])
 
   return <form className="dv-form" noValidate onSubmit={submit} ref={top}>
-    {step === 0 && withAccount && <GoogleContinueButton orText="or fill in the form" />}
     <ol className="dv-steps" aria-label={t('Registration progress')}>
       {STEPS.map((s, index) => {
         const state = index < step ? 'done' : index === step ? 'current' : index <= visited ? 'seen' : 'todo'

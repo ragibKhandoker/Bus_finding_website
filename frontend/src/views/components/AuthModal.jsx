@@ -151,6 +151,17 @@ export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegi
       onSuccess(data.user, data.token, { admin, signup, password: data.user?.mustChangePassword ? form.password : '' })
     } catch (e) { setError(errorText(e)) } finally { setLoading(false) }
   }
+  // "Continue with Google": Google hands back an ID token for the account the person picked; the server checks it and
+  // signs that account in, or creates it with the chosen role the first time.
+  const google = async (credential) => {
+    const role = signup ? form.role : signInRole
+    if (signup && !role) { setError(t('Choose an account type first.')); return }
+    setLoading(true); setError('')
+    try {
+      const data = await request('/auth/google', { method: 'POST', body: JSON.stringify({ credential, role }) })
+      onSuccess(data.user, data.token, { admin: false, signup: Boolean(data.created), password: '' })
+    } catch (e) { setError(errorText(e)) } finally { setLoading(false) }
+  }
   const changeMode = (next) => { setError(''); setShowPassword(false); setShowConfirm(false); setForgot(false); onMode(next) }
   const chooseRole = (role) => { if (role === 'admin') { changeMode('admin'); return } setLoginRole(role); changeMode('login') }
   // "Create one" opens the account-type choice (commuter or driver) when the app provides it.
@@ -232,7 +243,7 @@ export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegi
         {error && <div className="auth-error" role="alert"><CircleAlert size={17} /><span>{error}</span></div>}
         <button className={`button ${admin ? 'button-dark' : 'button-green'} auth-submit`} disabled={loading}>{loading ? t('Please wait…') : signup ? t('Create account') : admin ? t('Sign in as admin') : t('Sign in')} {!loading && <ArrowRight size={16} />}</button>
       </form>
-      {signup && <GoogleContinueButton below orText="or" />}
+      {!admin && !userForgot && <GoogleContinueButton below orText="or" signIn={!signup} disabled={loading} onCredential={google} />}
 
       {admin
         ? <div className="auth-switch">{t('Not an admin?')} <button onClick={() => changeMode('login')}>{t('Sign in as a user')}</button></div>

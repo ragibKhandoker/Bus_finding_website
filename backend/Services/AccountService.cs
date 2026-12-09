@@ -13,6 +13,9 @@ public record ClientInfo(string? IpAddress, string UserAgent);
 // A signed-in session: the user and the token their client sends from now on.
 public record SignedIn(User User, string Token, DateTime ExpiresAt);
 
+// A Google sign-in: the session, and whether it made a new account.
+public record GoogleSignedIn(SignedIn SignedIn, bool Created);
+
 // Accounts: sign-up, sign-in and sessions, profile and password changes. AuthController calls this.
 public class AccountService(
     AppDbContext db,
@@ -68,6 +71,22 @@ public class AccountService(
             referrerId = referrer;
         }
 
+        var created = await CreateAccountAsync(name, email, gender, role, request.Password, referrerId, request.ReferralCode);
+        if (created is null)
+        {
+            // Another sign-up with the same email won the race between the check above and the insert.
+            return ServiceResult<SignedIn>.Conflict("An account with this email already exists.");
+        }
+
+        // Sign the new user straight in so the client does not need a second login call.
+        return ServiceResult<SignedIn>.Ok(await StartSessionAsync(created, client), "Account created successfully.");
+    }
+
+    // Saves a new account with its wallet, welcome offers, coupons and referral, all in one transaction. Null when an
+    // account with this email was saved first by a simultaneous sign-up.
+    private async Task<User?> CreateAccountAsync(string name, string email, string gender, string role, string password,
+        Guid? referrerId = null, string? referralCode = null)
+    {
         var user = new User
         {
             Name = name,
@@ -76,7 +95,7 @@ public class AccountService(
             Role = role,
             FriendCode = await friendCodes.GenerateUniqueAsync(),
         };
-        user.PasswordHash = PasswordHashing.Hash(request.Password);
+        user.PasswordHash = PasswordHashing.Hash(password);
         db.Users.Add(user);
         var wallet = new Wallet { User = user };
         db.Wallets.Add(wallet);
@@ -89,7 +108,7 @@ public class AccountService(
         }
         if (referrals is not null && referrerId is { } inviter)
         {
-            referrals.AddForNewUser(user, inviter, request.ReferralCode!);
+            referrals.AddForNewUser(user, inviter, referralCode!);
         }
         // The user, wallet, offers and friend code are saved together. If a simultaneous sign-up took the same friend
         // code first, the unique index rejects the insert and it is retried with a new code.
@@ -102,17 +121,70 @@ public class AccountService(
             }
             catch (DbUpdateException ex) when (IsEmailClash(ex))
             {
-                // Another sign-up with the same email won the race between the check above and the insert.
-                return ServiceResult<SignedIn>.Conflict("An account with this email already exists.");
+                db.ChangeTracker.Clear();
+                return null;
             }
             catch (DbUpdateException ex) when (FriendCodeGenerator.IsCodeClash(ex) && attempt < 5)
             {
                 user.FriendCode = await friendCodes.GenerateUniqueAsync();
             }
         }
+        return user;
+    }
 
-        // Sign the new user straight in so the client does not need a second login call.
-        return ServiceResult<SignedIn>.Ok(await StartSessionAsync(user, client), "Account created successfully.");
+    // "Continue with Google": google is the person Google vouched for (the ID token was already checked against our
+    // client ID). An account with that email signs in; without one, a new account is made with role (commuter,
+    // driver or bus_owner; commuter when not given), just like the basic sign-up form. Created tells the two apart.
+    // role, when given, must match an existing account's role, as on the password sign-in. Admin accounts never sign
+    // in this way.
+    public async Task<ServiceResult<GoogleSignedIn>> GoogleSignInAsync(GoogleIdentity google, string? role, ClientInfo client)
+    {
+        var email = google.Email.Trim().ToLowerInvariant();
+        if (!google.EmailVerified || email.Length == 0)
+        {
+            return ServiceResult<GoogleSignedIn>.BadRequest("Your Google account's email address is not verified, so it cannot be used to sign in.");
+        }
+        var wanted = string.IsNullOrWhiteSpace(role) ? null : role.Trim().ToLowerInvariant();
+
+        var existing = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
+        if (existing is not null)
+        {
+            if (existing.Role == UserRoles.Admin)
+            {
+                return ServiceResult<GoogleSignedIn>.Forbidden("Admin accounts sign in with their password.");
+            }
+            if (wanted is not null && wanted != existing.Role)
+            {
+                return ServiceResult<GoogleSignedIn>.Forbidden(WrongRoleMessage(existing.Role));
+            }
+            return ServiceResult<GoogleSignedIn>.Ok(new GoogleSignedIn(await StartSessionAsync(existing, client), false));
+        }
+
+        var newRole = wanted ?? UserRoles.Commuter;
+        if (!UserRoles.SelfAssignable.Contains(newRole))
+        {
+            return ServiceResult<GoogleSignedIn>.BadRequest("Role must be commuter, driver or bus_owner.");
+        }
+        var name = (google.Name ?? "").Trim();
+        if (name.Length < 2)
+        {
+            name = email.Split('@')[0];
+        }
+        if (name.Length > 100)
+        {
+            name = name[..100];
+        }
+        // The account has no password of its own: a long random one nobody knows. The person can still set one later
+        // with Forgot password.
+        var password = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(24)) + "a1";
+        var created = await CreateAccountAsync(name, email, UserGenders.Unspecified, newRole, password);
+        if (created is null)
+        {
+            // Made a moment ago by another request (a double click): sign in to that one.
+            var raced = await db.Users.FirstAsync(u => u.Email == email);
+            return ServiceResult<GoogleSignedIn>.Ok(new GoogleSignedIn(await StartSessionAsync(raced, client), false));
+        }
+        return ServiceResult<GoogleSignedIn>.Ok(new GoogleSignedIn(await StartSessionAsync(created, client), true), "Account created successfully.");
     }
 
     // role: the role chosen on the sign-in form. The account must have exactly that role, or no session is made.
