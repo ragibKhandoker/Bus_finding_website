@@ -40,6 +40,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Verification> Verifications => Set<Verification>();
     public DbSet<VerificationImage> VerificationImages => Set<VerificationImage>();
     public DbSet<PasswordResetRequest> PasswordResetRequests => Set<PasswordResetRequest>();
+    public DbSet<PasswordResetCode> PasswordResetCodes => Set<PasswordResetCode>();
     public DbSet<SupportMessage> SupportMessages => Set<SupportMessage>();
     public DbSet<FavoriteCollection> FavoriteCollections => Set<FavoriteCollection>();
     public DbSet<FavoriteCollectionBus> FavoriteCollectionBuses => Set<FavoriteCollectionBus>();
@@ -575,6 +576,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(x => x.UserId).IsUnique().HasFilter("status = 'pending'").HasDatabaseName("ix_password_reset_requests_one_pending_per_user");
             e.ToTable(t => t.HasCheckConstraint("ck_password_reset_requests_status",
                 "status IN ('pending', 'sent', 'completed', 'dismissed')"));
+        });
+
+        b.Entity<PasswordResetCode>(e =>
+        {
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.UserId, x.CreatedAt });
+            e.HasIndex(x => new { x.RequestIp, x.CreatedAt });
         });
 
         b.Entity<SupportMessage>(e =>

@@ -189,6 +189,7 @@ export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegi
       </header>
 
       {userForgot ? <ForgotPasswordPanel initialEmail={form.email.trim()} onBack={() => setForgot(false)}
+        onSignedIn={(user, token) => onSuccess(user, token, { admin: false, signup: false, password: '' })}
         onUsePassword={(email, password) => { setForm((current) => ({ ...current, email, password })); setShowPassword(false); setError(''); setForgot(false) }} /> : <>
       {!signup && <div className="auth-tabs" role="tablist" aria-label={t('Sign in as')}>
         {SIGN_IN_ROLES.map(({ value, label, icon: Icon }) => <button key={value} type="button" role="tab" aria-selected={signInRole === value}

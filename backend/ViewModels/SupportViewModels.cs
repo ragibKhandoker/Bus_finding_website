@@ -17,6 +17,35 @@ public class ForgotPasswordRequest
     public string? Message { get; set; }
 }
 
+// ---- Forgot password: a code by email ----
+
+public class EmailCodeRequest
+{
+    [Required(ErrorMessage = "Please enter your email address.")]
+    [RegularExpression(@"^\s*[^@\s]+@[^@\s]+\.[^@\s]+\s*$", ErrorMessage = "Please enter a valid email address.")]
+    [StringLength(255)]
+    public string Email { get; set; } = "";
+}
+
+public class EmailCodeCheckRequest : EmailCodeRequest
+{
+    [Required(ErrorMessage = "Please enter the 6-digit code from the email.")]
+    [RegularExpression(@"^\s*\d{6}\s*$", ErrorMessage = "The code is the 6 digits in the email.")]
+    public string Code { get; set; } = "";
+}
+
+public class EmailCodeResetRequest : EmailCodeCheckRequest
+{
+    [Required(ErrorMessage = "Please choose a password.")]
+    [StringLength(128, MinimumLength = 6, ErrorMessage = "Password must be at least 6 characters.")]
+    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d).+$", ErrorMessage = "Password must contain at least one letter and one number.")]
+    public string Password { get; set; } = "";
+
+    [Required(ErrorMessage = "Please type the password again.")]
+    [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
+    public string ConfirmPassword { get; set; } = "";
+}
+
 public class ResetStatusRequest
 {
     [Required]

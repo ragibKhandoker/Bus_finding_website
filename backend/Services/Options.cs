@@ -139,6 +139,21 @@ public class GeoOptions
     public string UserAgent { get; set; } = "SmartCommuteDhaka/1.0";
 }
 
+// Outgoing email (password reset codes), sent from a Gmail account through the Gmail API over HTTPS: Render's free
+// plan blocks SMTP. The client ID and secret are an OAuth client of the Google Cloud project; the refresh token comes
+// from the OAuth Playground with the gmail.send scope, signed in as the sender. Secrets: put them in
+// appsettings.Local.json or Render environment variables (Email__GmailClientSecret ...), never in appsettings.json.
+// Any of them empty turns email codes off.
+public class EmailOptions
+{
+    // The sender's Gmail address, the same account the refresh token was made with.
+    public string From { get; set; } = "";
+    public string FromName { get; set; } = "SmartCommute";
+    public string GmailClientId { get; set; } = "";
+    public string GmailClientSecret { get; set; } = "";
+    public string GmailRefreshToken { get; set; } = "";
+}
+
 // "Continue with Google": the OAuth client ID from Google Cloud (Google Auth Platform → Clients). Not a secret; the
 // frontend uses the same one (VITE_GOOGLE_CLIENT_ID). Empty turns Google sign-in off.
 public class GoogleSignInOptions

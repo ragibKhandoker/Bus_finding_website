@@ -92,13 +92,46 @@ describe('ways to reset a password', () => {
 
     await user.click(screen.getByRole('button', { name: /Get a code by email/ }))
     expect(screen.getByPlaceholderText('you@example.com').value).toBe('rafi@test.local')
-    await user.click(screen.getByRole('button', { name: /Send code/ }))
-    expect(screen.getByRole('status').textContent).toContain('Email codes are almost ready')
-    expect(calls).toHaveLength(0)
 
     await user.click(screen.getByRole('button', { name: /Other ways to reset/ }))
     await user.click(screen.getByRole('button', { name: /Ask the admin/ }))
     expect(screen.getByRole('button', { name: /Send request to admin/ })).toBeTruthy()
+  })
+})
+
+describe('reset with a code by email', () => {
+  it('sends a code, checks it, saves the new password and signs in', async () => {
+    const user = userEvent.setup()
+    routes['POST /auth/forgot-password/email-code'] = () => reply(200, { success: true, message: 'If an account uses this email, we have sent a 6-digit code to it. It works for 10 minutes.', resendAfterSeconds: 60 })
+    routes['POST /auth/forgot-password/email-code/check'] = ({ body }) => body.code === '482913'
+      ? reply(200, { success: true }) : reply(400, { success: false, message: 'That code is not right. 4 tries left.' })
+    routes['POST /auth/forgot-password/email-code/reset'] = () => reply(200, { success: true, token: 'tok', user: { _id: 'u1', name: 'Rafi', role: 'commuter' } })
+    const onSignedIn = vi.fn()
+    render(<ForgotPasswordPanel initialEmail="rafi@test.local" onUsePassword={() => {}} onBack={() => {}} onSignedIn={onSignedIn} />)
+    await user.click(screen.getByRole('button', { name: /Get a code by email/ }))
+    await user.click(screen.getByRole('button', { name: /Send code/ }))
+    expect(calls.find((c) => c.path === '/auth/forgot-password/email-code').body).toEqual({ email: 'rafi@test.local' })
+
+    const box = await screen.findByLabelText('6-digit code')
+    expect(screen.getByRole('button', { name: /Send a new code in 60s/ }).disabled).toBe(true)
+    await user.type(box, '11-1111')
+    expect(box.value).toBe('111111')
+    await user.click(screen.getByRole('button', { name: /Continue/ }))
+    expect((await screen.findByRole('alert')).textContent).toContain('4 tries left')
+
+    await user.clear(box); await user.type(box, '482913')
+    await user.click(screen.getByRole('button', { name: /Continue/ }))
+    expect(await screen.findByText('Code accepted')).toBeTruthy()
+    await user.type(screen.getByPlaceholderText('Create a password'), 'fresh123')
+    await user.type(screen.getByPlaceholderText('Type the same password again'), 'fresh124')
+    await user.click(screen.getByRole('button', { name: /Save and sign in/ }))
+    expect(screen.getByRole('alert').textContent).toBe('Passwords do not match')
+
+    await user.clear(screen.getByPlaceholderText('Type the same password again'))
+    await user.type(screen.getByPlaceholderText('Type the same password again'), 'fresh123')
+    await user.click(screen.getByRole('button', { name: /Save and sign in/ }))
+    await vi.waitFor(() => expect(onSignedIn).toHaveBeenCalledWith({ _id: 'u1', name: 'Rafi', role: 'commuter' }, 'tok'))
+    expect(calls.find((c) => c.path === '/auth/forgot-password/email-code/reset').body).toEqual({ email: 'rafi@test.local', code: '482913', password: 'fresh123', confirmPassword: 'fresh123' })
   })
 })
 

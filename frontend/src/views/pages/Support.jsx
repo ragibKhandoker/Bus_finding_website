@@ -38,11 +38,11 @@ export async function copyText(text, notify) {
 // onUsePassword(email, password): fill the sign-in form with the temporary password.
 // Forgot password: first a choice of how to reset it, a code sent by email or a temporary password from the admin.
 // A request already sent to the admin from this browser opens straight on its status.
-export function ForgotPasswordPanel({ initialEmail = '', onUsePassword, onBack }) {
+export function ForgotPasswordPanel({ initialEmail = '', onUsePassword, onBack, onSignedIn }) {
   const [method, setMethod] = useState(() => (readSaved() ? 'admin' : ''))
   const options = () => setMethod('')
   if (method === 'admin') return <AdminResetPanel initialEmail={initialEmail} onUsePassword={onUsePassword} onBack={options} backLabel="Other ways to reset" />
-  if (method === 'email') return <EmailCodeResetPanel initialEmail={initialEmail} onBack={options} />
+  if (method === 'email') return <EmailCodeResetPanel initialEmail={initialEmail} onBack={options} onSignedIn={onSignedIn} />
   return <div className="sp-forgot">
     <button type="button" className="sp-back" onClick={onBack}><ArrowLeft size={15} /> {t('Back to sign in')}</button>
     <p className="sp-choose-intro">{t('How would you like to reset your password?')}</p>
@@ -63,24 +63,118 @@ export function ForgotPasswordPanel({ initialEmail = '', onUsePassword, onBack }
   </div>
 }
 
-// Reset with a code sent to the account's email. The screen is in place; sending the code comes next.
-function EmailCodeResetPanel({ initialEmail = '', onBack }) {
+// Reset with a code sent to the account's email, in three steps: the email, the 6-digit code from it, then the new
+// password. The last step signs the person in (onSignedIn).
+const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+function EmailCodeResetPanel({ initialEmail = '', onBack, onSignedIn }) {
+  const [step, setStep] = useState('email') // 'email', 'code', 'password'
   const [email, setEmail] = useState(initialEmail)
-  const [note, setNote] = useState('')
+  const [code, setCode] = useState('')
+  const [form, setForm] = useState({ password: '', confirm: '' })
+  const [show, setShow] = useState(false)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const submit = (event) => {
-    event.preventDefault()
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { setNote(''); setError(t('Please enter a valid email address.')); return }
-    setError(''); setNote(t('Email codes are almost ready. For now, please use Ask the admin.'))
+  const [info, setInfo] = useState('')
+  // Seconds until another code can be asked for.
+  const [wait, setWait] = useState(0)
+  useEffect(() => {
+    if (wait <= 0) return undefined
+    const timer = window.setTimeout(() => setWait((left) => left - 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [wait])
+
+  const send = async (event) => {
+    event?.preventDefault()
+    const address = email.trim()
+    if (!EMAIL_PATTERN.test(address)) { setError(t('Please enter a valid email address.')); return }
+    setLoading(true); setError(''); setInfo('')
+    try {
+      const data = await post('/auth/forgot-password/email-code', null, { email: address })
+      setWait(data.resendAfterSeconds || 60)
+      setInfo(t(data.message || 'If an account uses this email, we have sent a 6-digit code to it. It works for 10 minutes.'))
+      setCode(''); setStep('code')
+    } catch (e) { setError(errorText(e)) } finally { setLoading(false) }
   }
-  return <form className="sp-forgot" onSubmit={submit} noValidate>
+  const check = async (event) => {
+    event.preventDefault()
+    if (!/^\d{6}$/.test(code)) { setError(t('Enter the 6-digit code from the email.')); return }
+    setLoading(true); setError('')
+    try {
+      await post('/auth/forgot-password/email-code/check', null, { email: email.trim(), code })
+      setInfo(''); setStep('password')
+    } catch (e) { setError(errorText(e)) } finally { setLoading(false) }
+  }
+  const rules = [
+    { ok: form.password.length >= 6, text: 'At least 6 characters' },
+    { ok: /[A-Za-z]/.test(form.password), text: 'At least one letter' },
+    { ok: /\d/.test(form.password), text: 'At least one number' },
+  ]
+  const reset = async (event) => {
+    event.preventDefault()
+    if (!rules.every((rule) => rule.ok)) { setError(t('Please choose a password that meets every rule.')); return }
+    if (form.password !== form.confirm) { setError(t('Passwords do not match')); return }
+    setLoading(true); setError('')
+    try {
+      const data = await post('/auth/forgot-password/email-code/reset', null, { email: email.trim(), code, password: form.password, confirmPassword: form.confirm })
+      onSignedIn?.(data.user, data.token)
+    } catch (e) {
+      setError(errorText(e))
+      // The code stopped working (expired, replaced or too many tries): start again from a new code.
+      if (/new code/i.test(e.message || '')) setStep('code')
+    } finally { setLoading(false) }
+  }
+
+  const steps = ['email', 'code', 'password']
+  const progress = <ol className="sp-steps" aria-label={t('Steps')}>
+    {[['email', 'Email'], ['code', 'Code'], ['password', 'New password', 'Password']].map(([id, label, short], index) => {
+      const done = steps.indexOf(step) > index
+      return <li key={id} className={step === id ? 'is-current' : done ? 'is-done' : ''} aria-current={step === id ? 'step' : undefined}>
+        <span>{done ? <Check size={12} strokeWidth={3} /> : index + 1}</span>{short ? <><em className="sp-step-full">{t(label)}</em><em className="sp-step-short">{t(short)}</em></> : t(label)}</li>
+    })}
+  </ol>
+  const alert = error && <div className="auth-error" role="alert"><CircleAlert size={17} /><span>{error}</span></div>
+
+  if (step === 'code') return <form className="sp-forgot" onSubmit={check} noValidate>
+    <button type="button" className="sp-back" onClick={() => { setStep('email'); setError('') }}><ArrowLeft size={15} /> {t('Change email')}</button>
+    {progress}
+    <div className="sp-intro"><Mail size={18} /><p>{info || t('We sent a 6-digit code to your email.')} <b className="sp-email">{email.trim()}</b></p></div>
+    <label className="auth-field"><span className="auth-label">{t('6-digit code')}</span>
+      <input className="sp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} autoFocus
+        onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setError('') }} placeholder="••••••" aria-describedby="sp-code-help" /></label>
+    <p className="sp-muted" id="sp-code-help"><Clock3 size={14} /> {t('The code works for 10 minutes. Check your spam folder if you cannot find it.')}</p>
+    {alert}
+    <button className="button button-green auth-submit" disabled={loading}>{loading ? t('Checking…') : t('Continue')} {!loading && <ChevronRight size={16} />}</button>
+    <button type="button" className="sp-link sp-resend" onClick={send} disabled={wait > 0 || loading}>
+      <RefreshCw size={14} /> {wait > 0 ? t('Send a new code in {seconds}s', { seconds: wait }) : t('Send a new code')}</button>
+  </form>
+
+  if (step === 'password') {
+    const type = show ? 'text' : 'password'
+    const eye = <button type="button" className="auth-eye" onClick={() => setShow(!show)} aria-label={show ? t('Hide password') : t('Show password')}>{show ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+    return <form className="sp-forgot" onSubmit={reset} noValidate>
+      <button type="button" className="sp-back" onClick={() => { setStep('code'); setError('') }}><ArrowLeft size={15} /> {t('Back')}</button>
+      {progress}
+      <div className="sp-state ok"><span><ShieldCheck size={20} /></span><div><b>{t('Code accepted')}</b><p>{t('Choose a new password for {email}.', { email: email.trim() })}</p></div></div>
+      <label className="auth-field"><span className="auth-label">{t('New password')}</span>
+        <span className="auth-input"><Lock size={17} aria-hidden="true" /><input type={type} autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder={t('Create a password')} />{eye}</span></label>
+      <ul className="auth-rules" aria-label={t('Password requirements')}>
+        {rules.map((rule) => <li key={rule.text} className={rule.ok ? 'ok' : ''}>{rule.ok ? <Check size={14} /> : <span className="auth-rule-dot" />}{t(rule.text)}</li>)}
+      </ul>
+      <label className="auth-field"><span className="auth-label">{t('Confirm password')}</span>
+        <span className="auth-input"><Lock size={17} aria-hidden="true" /><input type={type} autoComplete="new-password" value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} placeholder={t('Type the same password again')} /></span></label>
+      {alert}
+      <button className="button button-green auth-submit" disabled={loading}>{loading ? t('Please wait…') : t('Save and sign in')} {!loading && <Check size={16} />}</button>
+    </form>
+  }
+
+  return <form className="sp-forgot" onSubmit={send} noValidate>
     <button type="button" className="sp-back" onClick={onBack}><ArrowLeft size={15} /> {t('Other ways to reset')}</button>
+    {progress}
     <div className="sp-intro"><Mail size={18} /><p>{t('Enter the email of your account. We will send a 6-digit code to it, then you choose a new password.')}</p></div>
     <label className="auth-field"><span className="auth-label">{t('Email address')}</span>
-      <span className="auth-input"><Mail size={17} aria-hidden="true" /><input type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setNote(''); setError('') }} placeholder="you@example.com" /></span></label>
-    {error && <div className="auth-error" role="alert"><CircleAlert size={17} /><span>{error}</span></div>}
-    {note && <div className="sp-note" role="status"><Clock3 size={16} /><span>{note}</span></div>}
-    <button className="button button-green auth-submit">{t('Send code')} <Send size={15} /></button>
+      <span className="auth-input"><Mail size={17} aria-hidden="true" /><input type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setError('') }} placeholder="you@example.com" /></span></label>
+    {alert}
+    <button className="button button-green auth-submit" disabled={loading}>{loading ? t('Sending…') : t('Send code')} {!loading && <Send size={15} />}</button>
   </form>
 }
 

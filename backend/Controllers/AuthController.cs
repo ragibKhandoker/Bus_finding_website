@@ -14,7 +14,8 @@ namespace SmartCommute.Server.Controllers;
 public class AuthController(
     AccountService accounts,
     FriendService friends,
-    PasswordResetService passwordResets) : ApiControllerBase
+    PasswordResetService passwordResets,
+    EmailCodeResetService emailCodes) : ApiControllerBase
 {
     [EnableRateLimiting("strict")]
     [HttpPost("signup")]
@@ -149,6 +150,37 @@ public class AuthController(
         // Never cache a response that contains a password.
         Response.Headers.CacheControl = "no-store";
         return Ok(new { success = true, message = result.Message, temporaryPassword = password, expiresAt });
+    }
+
+    // ---- Forgot password: a 6-digit code by email (no sign-in needed) ----
+
+    // Emails a code if the address has an account. The answer is the same either way.
+    [EnableRateLimiting("strict")]
+    [HttpPost("forgot-password/email-code")]
+    public async Task<IActionResult> SendEmailCode(EmailCodeRequest request)
+    {
+        var result = await emailCodes.RequestAsync(request.Email, Client.IpAddress);
+        return result.Succeeded
+            ? Ok(new { success = true, message = result.Message, resendAfterSeconds = (int)EmailCodeResetService.ResendAfter.TotalSeconds, expiresInMinutes = (int)EmailCodeResetService.Lifetime.TotalMinutes })
+            : Error(result.StatusCode, result.Message);
+    }
+
+    // Checks the code before the new password is chosen. A wrong code uses up one of its tries.
+    [EnableRateLimiting("strict")]
+    [HttpPost("forgot-password/email-code/check")]
+    public async Task<IActionResult> CheckEmailCode(EmailCodeCheckRequest request)
+    {
+        var result = await emailCodes.CheckAsync(request.Email, request.Code);
+        return result.Succeeded ? Ok(new { success = true, message = result.Message }) : Error(result.StatusCode, result.Message);
+    }
+
+    // Sets the new password with the code, signs out every other session and signs this one in.
+    [EnableRateLimiting("strict")]
+    [HttpPost("forgot-password/email-code/reset")]
+    public async Task<IActionResult> ResetWithEmailCode(EmailCodeResetRequest request)
+    {
+        var result = await emailCodes.ResetAsync(request.Email, request.Code, request.Password, Client);
+        return result.Succeeded ? SignedInResponse(result.Value!, result.Message) : Error(result.StatusCode, result.Message);
     }
 
     // The code is created once at sign-up and never changes; this only reads it.

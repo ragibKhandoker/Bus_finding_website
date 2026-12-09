@@ -59,6 +59,7 @@ builder.Services.Configure<ComplaintOptions>(builder.Configuration.GetSection("C
 builder.Services.Configure<RouteSuggestionOptions>(builder.Configuration.GetSection("RouteSuggestions"));
 builder.Services.Configure<GeoOptions>(builder.Configuration.GetSection("Geo"));
 builder.Services.Configure<GoogleSignInOptions>(builder.Configuration.GetSection("GoogleSignIn"));
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
 builder.Services.AddSingleton<IGoogleTokenVerifier, GoogleTokenVerifier>();
 builder.Services.Configure<RideShareOptions>(builder.Configuration.GetSection("RideShare"));
 builder.Services.Configure<VerificationOptions>(builder.Configuration.GetSection("Verification"));
@@ -285,6 +286,10 @@ builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<ImageStorageService>();
 builder.Services.AddScoped<BusPhotoService>();
 builder.Services.AddScoped<PasswordResetService>();
+builder.Services.AddScoped<EmailCodeResetService>();
+// Password reset codes go out through the Gmail API (HTTPS); one sender keeps its access token between messages.
+builder.Services.AddHttpClient(nameof(GmailEmailSender), client => client.Timeout = TimeSpan.FromSeconds(15));
+builder.Services.AddSingleton<IEmailSender, GmailEmailSender>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<AdminService>();
 builder.Services.AddScoped<StatusService>();
