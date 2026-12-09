@@ -58,6 +58,20 @@ public class DriverRegistrationController(DriverRegistrationService drivers) : A
         });
     }
 
+    // The rest of the application, from a driver whose account was made with the basic sign-up form. Allowed once,
+    // while the account has no application; it then waits for an administrator like any other.
+    [Authorize(Roles = UserRoles.Driver)]
+    [EnableRateLimiting("driver-register")]
+    [HttpPost("complete")]
+    [RequestSizeLimit(40 * 1024 * 1024)]
+    public async Task<IActionResult> Complete(DriverCompletionRequest request)
+    {
+        var result = await drivers.CompleteAsync(CurrentUserId, request);
+        return result.Succeeded
+            ? Created201(new { success = true, message = result.Message, data = await View(result.Value!) })
+            : Error(result.StatusCode, result.Message);
+    }
+
     [Authorize(Roles = UserRoles.Driver)]
     [HttpGet("status")]
     public async Task<IActionResult> Status()

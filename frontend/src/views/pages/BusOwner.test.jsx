@@ -72,14 +72,13 @@ describe('bus owner form rules', () => {
 })
 
 describe('account type selection', () => {
-  it('offers bus owner registration beside commuter and driver', async () => {
+  it('shows bus owner beside commuter and driver, with the basic sign-up form on the same page', async () => {
     const user = userEvent.setup()
-    const navigate = vi.fn()
-    render(<RegistrationTypeSelectionPage navigate={navigate} openCommuterSignup={() => {}} openSignIn={() => {}} signedIn={false} />)
-    await user.click(screen.getByRole('button', { name: /Register as Bus Owner/ }))
-    expect(navigate).toHaveBeenCalledWith('Bus owner registration')
-    expect(screen.getByRole('button', { name: /Register as Driver/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Register as Commuter/ })).toBeTruthy()
+    render(<RegistrationTypeSelectionPage openSignIn={() => {}} onSuccess={() => {}} signedIn={false} />)
+    expect(screen.getByRole('checkbox', { name: /Register as Commuter/ })).toBeTruthy()
+    expect(screen.getByRole('checkbox', { name: /Register as Driver/ })).toBeTruthy()
+    await user.click(screen.getByRole('checkbox', { name: /Register as Bus Owner/ }))
+    expect(screen.getByRole('heading', { name: 'Create your bus owner account' })).toBeTruthy()
   })
 })
 

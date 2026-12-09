@@ -2,15 +2,20 @@ import React, { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, CircleAlert, Loader2, Send } from 'lucide-react'
 import { t } from '../../../models/i18n'
 import { GoogleContinueButton } from '../GoogleContinueButton'
-import { DOCUMENTS, STEPS, dhakaToday, emptyApplication, stepProblems, toRegistrationBody } from '../../../models/driver'
+import { DOCUMENTS, GENDERS, STEPS, dhakaToday, emptyApplication, stepProblems, toRegistrationBody } from '../../../models/driver'
 import {
   AddressInformationSection, BusEmploymentSection, ConsentSection, DrivingInformationSection, IdentityVerificationSection, PersonalInformationSection,
 } from './DriverFormSections'
 
 // The six-step driver registration form with a progress indicator. Each step is checked before moving on; the
 // last step shows a summary and the declarations. onSubmit(body) sends it; errors from the server are shown here.
-export function DriverRegistrationForm({ onSubmit }) {
-  const [form, setForm] = useState(emptyApplication)
+// account: the signed-in driver who made their account with the basic sign-up form. Their name and gender start
+// filled in, and the form asks for no email or password.
+export function DriverRegistrationForm({ onSubmit, account = null }) {
+  const [form, setForm] = useState(() => (account
+    ? { ...emptyApplication(), fullName: account.name || '', email: account.email || '', gender: GENDERS.includes(account.gender) ? account.gender : '' }
+    : emptyApplication()))
+  const withAccount = !account
   const [step, setStep] = useState(0)
   const [errors, setErrors] = useState({})
   const [visited, setVisited] = useState(0)
@@ -40,7 +45,7 @@ export function DriverRegistrationForm({ onSubmit }) {
   }, [step])
 
   const check = (index) => {
-    const problems = stepProblems(STEPS[index].id, form, today)
+    const problems = stepProblems(STEPS[index].id, form, today, withAccount)
     setErrors(problems)
     return Object.keys(problems).length === 0
   }
@@ -63,14 +68,16 @@ export function DriverRegistrationForm({ onSubmit }) {
       if (!check(i)) { setStep(i); return }
     }
     setBusy(true); setServerError('')
-    try { await onSubmit(toRegistrationBody(form)) } catch (e) { setServerError(t(e.message || 'Something went wrong. Please try again.')) } finally { setBusy(false) }
+    const body = toRegistrationBody(form)
+    if (!withAccount) { delete body.email; delete body.password; delete body.confirmPassword }
+    try { await onSubmit(body) } catch (e) { setServerError(t(e.message || 'Something went wrong. Please try again.')) } finally { setBusy(false) }
   }
 
   const props = { form, set, errors, today }
   const uploaded = DOCUMENTS.filter((d) => form.documents[d.type])
 
   return <form className="dv-form" noValidate onSubmit={submit} ref={top}>
-    {step === 0 && <GoogleContinueButton orText="or fill in the form" />}
+    {step === 0 && withAccount && <GoogleContinueButton orText="or fill in the form" />}
     <ol className="dv-steps" aria-label={t('Registration progress')}>
       {STEPS.map((s, index) => {
         const state = index < step ? 'done' : index === step ? 'current' : index <= visited ? 'seen' : 'todo'
@@ -86,7 +93,7 @@ export function DriverRegistrationForm({ onSubmit }) {
     <p className="dv-step-caption">{t('Step {n} of {total}', { n: step + 1, total: STEPS.length })} · <b>{t(current.long)}</b></p>
 
     <div className="dv-step-body" key={current.id}>
-      {current.id === 'personal' && <PersonalInformationSection {...props} />}
+      {current.id === 'personal' && <PersonalInformationSection {...props} includeAccount={withAccount} includePhoto />}
       {current.id === 'driving' && <DrivingInformationSection {...props} />}
       {current.id === 'identity' && <IdentityVerificationSection {...props} />}
       {current.id === 'bus' && <BusEmploymentSection {...props} setMany={setMany} />}

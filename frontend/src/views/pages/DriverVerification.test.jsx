@@ -57,18 +57,53 @@ describe('driver form rules', () => {
 })
 
 describe('account type selection', () => {
-  it('offers commuter and driver registration', async () => {
+  it('uses the same basic sign-up form for commuters and drivers, with the chosen role', async () => {
     const user = userEvent.setup()
-    const navigate = vi.fn(), openCommuterSignup = vi.fn()
-    render(<RegistrationTypeSelectionPage navigate={navigate} openCommuterSignup={openCommuterSignup} openSignIn={() => {}} signedIn={false} />)
-    await user.click(screen.getByRole('button', { name: /Register as Commuter/ }))
-    expect(openCommuterSignup).toHaveBeenCalled()
-    await user.click(screen.getByRole('button', { name: /Register as Driver/ }))
-    expect(navigate).toHaveBeenCalledWith('Driver registration')
+    render(<RegistrationTypeSelectionPage openSignIn={() => {}} onSuccess={() => {}} signedIn={false} />)
+    expect(screen.getByRole('heading', { name: 'Create your commuter account' })).toBeTruthy()
+    await user.click(screen.getByRole('checkbox', { name: /Register as Driver/ }))
+    expect(screen.getByRole('heading', { name: 'Create your driver account' })).toBeTruthy()
+    expect(screen.getByPlaceholderText('e.g. Rahim Ahmed')).toBeTruthy()
+    // Clicking the picked account type again clears it, and the form waits for a choice.
+    await user.click(screen.getByRole('checkbox', { name: /Register as Driver/ }))
+    expect(screen.getByRole('checkbox', { name: /Register as Driver/ }).checked).toBe(false)
+    expect(screen.getByRole('heading', { name: 'Create your account' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: /Create account/ }))
+    expect(screen.getByRole('alert').textContent).toMatch('Choose an account type first.')
+  })
+})
+
+describe('account type selection on a phone', () => {
+  it('shows the account types first, then only the form, with a way back', async () => {
+    const original = window.matchMedia
+    window.matchMedia = (query) => ({ matches: true, media: query, addEventListener: () => {}, removeEventListener: () => {} })
+    try {
+      const user = userEvent.setup()
+      const { container } = render(<RegistrationTypeSelectionPage openSignIn={() => {}} onSuccess={() => {}} signedIn={false} />)
+      const page = container.querySelector('.rg-page')
+      expect(page.classList.contains('is-choose-step')).toBe(true)
+      await user.click(screen.getByRole('checkbox', { name: /Register as Driver/ }))
+      expect(page.classList.contains('is-form-step')).toBe(true)
+      expect(screen.getByRole('heading', { name: 'Create your driver account' })).toBeTruthy()
+      // Tapping the same account type again (after going back) still opens the form instead of clearing it.
+      await user.click(screen.getByRole('button', { name: /Choose account type/ }))
+      expect(page.classList.contains('is-choose-step')).toBe(true)
+      await user.click(screen.getByRole('checkbox', { name: /Register as Driver/ }))
+      expect(page.classList.contains('is-form-step')).toBe(true)
+      expect(screen.getByRole('heading', { name: 'Create your driver account' })).toBeTruthy()
+    } finally { window.matchMedia = original }
   })
 })
 
 describe('driver registration form', () => {
+  it('asks a driver who signed up with the basic form for no email or password', () => {
+    render(<DriverRegistrationForm onSubmit={vi.fn()} account={{ name: 'Karim Uddin', email: 'karim@test.local', gender: 'Male' }} />)
+    expect(screen.getByLabelText('Full name').value).toBe('Karim Uddin')
+    expect(screen.queryByLabelText('Email address')).toBeNull()
+    expect(screen.queryByLabelText('Password')).toBeNull()
+    expect(screen.queryByText(/Continue with Google/)).toBeNull()
+  })
+
   it('does not move on until the step is complete', async () => {
     const user = userEvent.setup()
     render(<DriverRegistrationForm onSubmit={vi.fn()} />)

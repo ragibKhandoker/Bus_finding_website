@@ -46,7 +46,9 @@ export function BusOwnerStatusPage({ token, user, signedIn, openAuth, navigate }
     <button type="button" className="dv-chip" onClick={load}><RefreshCw size={13} /> {t('Try again')}</button></div>)
 
   const s = state.s
-  if (!s.registered) return wrap(<div className="dv-panel dv-empty"><span><CircleAlert size={24} /></span><b>{t('No bus owner registration on file')}</b><small>{t(s.nextStep)}</small>
+  // Signed up with the basic form but the organisation details are not filled in yet: that comes before verification.
+  if (!s.registered) return wrap(<div className="dv-panel dv-empty"><span><CircleAlert size={24} /></span><b>{t('Complete your bus owner profile')}</b><small>{t(s.nextStep)}</small>
+    <button type="button" className="button button-green" onClick={() => navigate('Bus owner registration')}>{t('Complete your profile')} <ArrowRight size={15} /></button>
     <button type="button" className="button button-outline" onClick={() => navigate('Support')}><Headset size={15} /> {t('Contact support')}</button></div>)
 
   const view = VIEW[s.verificationStatus] || VIEW.PENDING

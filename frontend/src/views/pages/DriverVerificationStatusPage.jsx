@@ -36,7 +36,9 @@ export function DriverVerificationStatusPage({ token, user, signedIn, openAuth, 
     <button type="button" className="dv-chip" onClick={load}><RefreshCw size={13} /> {t('Try again')}</button></div>)
 
   const s = state.s
-  if (!s.registered) return wrap(<div className="dv-panel dv-empty"><span><FileWarning size={24} /></span><b>{t('No driver registration on file')}</b><small>{t(s.nextStep)}</small>
+  // Signed up with the basic form but the driver profile is not filled in yet: that comes before verification.
+  if (!s.registered) return wrap(<div className="dv-panel dv-empty"><span><FileWarning size={24} /></span><b>{t('Complete your driver profile')}</b><small>{t(s.nextStep)}</small>
+    <button type="button" className="button button-green" onClick={() => navigate('Driver registration')}>{t('Complete your profile')} <ArrowRight size={15} /></button>
     <button type="button" className="button button-outline" onClick={() => navigate('Support')}><Headset size={15} /> {t('Contact support')}</button></div>)
 
   const view = VIEW[s.verificationStatus] || VIEW.PENDING

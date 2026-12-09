@@ -130,9 +130,11 @@ public class BusOwnerRuleTests
     }
 
     [Fact]
-    public void Bus_owners_cannot_be_created_through_the_quick_signup_role_list()
+    public void Bus_owners_and_drivers_sign_up_with_the_basic_form_but_admins_cannot()
     {
-        Assert.DoesNotContain(UserRoles.BusOwner, UserRoles.SelfAssignable);
+        Assert.Contains(UserRoles.BusOwner, UserRoles.SelfAssignable);
+        Assert.Contains(UserRoles.Driver, UserRoles.SelfAssignable);
+        Assert.DoesNotContain(UserRoles.Admin, UserRoles.SelfAssignable);
         Assert.Contains(UserRoles.BusOwner, UserRoles.All);
         Assert.Equal("This is a bus owner account. Choose Bus owner to sign in.", AccountService.WrongRoleMessage(UserRoles.BusOwner));
     }

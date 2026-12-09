@@ -44,12 +44,7 @@ public class AccountService(
         var role = string.IsNullOrWhiteSpace(request.Role) ? UserRoles.Commuter : request.Role.Trim().ToLowerInvariant();
         if (!UserRoles.SelfAssignable.Contains(role))
         {
-            return ServiceResult<SignedIn>.BadRequest(role switch
-            {
-                UserRoles.Driver => "Drivers register through the driver registration form, which includes document verification.",
-                UserRoles.BusOwner => "Bus owners register through the bus owner registration form, which includes document verification.",
-                _ => "Role must be commuter.",
-            });
+            return ServiceResult<SignedIn>.BadRequest("Role must be commuter, driver or bus_owner.");
         }
         if (UserGenders.Normalize(request.Gender) is not { } gender)
         {

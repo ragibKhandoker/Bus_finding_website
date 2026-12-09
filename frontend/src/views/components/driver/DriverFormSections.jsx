@@ -33,8 +33,9 @@ export function SectionCard({ number, icon: Icon, title, text, children }) {
 
 const bind = (form, set, key) => ({ value: form[key] ?? '', onChange: (e) => set(key, e.target.value) })
 
-// includeAccount: email and password (only when first registering).
-export function PersonalInformationSection({ form, set, errors, today, includeAccount = true }) {
+// includeAccount: email and password (only when registering without an account). includePhoto: the profile picture
+// (part of a first application, not of a resubmission).
+export function PersonalInformationSection({ form, set, errors, today, includeAccount = true, includePhoto = includeAccount }) {
   const [show, setShow] = useState(false)
   const rules = passwordRules(form.password || '')
   return <SectionCard number="A" icon={UserRound} title="Personal information" text="As it appears on your NID and driving licence.">
@@ -68,7 +69,7 @@ export function PersonalInformationSection({ form, set, errors, today, includeAc
         {GENDERS.map((g) => <option key={g} value={g}>{t(g)}</option>)}
       </select>
     </DvField>
-    {includeAccount && <div className="dv-field wide">
+    {includePhoto && <div className="dv-field wide">
       <DocumentUploadField label="Profile picture" hint="A clear photo of your face helps the admin match your documents." compact
         value={form.documents.profile_photo} onChange={(v) => set('documents', { ...form.documents, profile_photo: v })} />
     </div>}

@@ -52,6 +52,20 @@ public class BusOwnerRegistrationController(BusOwnerService owners) : ApiControl
         });
     }
 
+    // The application from a bus owner whose account was made with the basic sign-up form. Allowed once, while the
+    // account has no application; it then waits for an administrator like any other.
+    [Authorize(Roles = UserRoles.BusOwner)]
+    [EnableRateLimiting("owner-register")]
+    [HttpPost("complete")]
+    [RequestSizeLimit(40 * 1024 * 1024)]
+    public async Task<IActionResult> Complete(BusOwnerCompletionRequest request)
+    {
+        var result = await owners.CompleteAsync(CurrentUserId, request);
+        return result.Succeeded
+            ? Created201(new { success = true, message = result.Message, data = BusOwnerApplicationViewModel.From(result.Value!, forAdmin: false) })
+            : Error(result.StatusCode, result.Message);
+    }
+
     [Authorize(Roles = UserRoles.BusOwner)]
     [HttpGet("status")]
     public async Task<IActionResult> Status()

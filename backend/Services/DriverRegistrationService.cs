@@ -37,57 +37,23 @@ public class DriverRegistrationService(
     public async Task<ServiceResult<DriverRegistered>> RegisterAsync(DriverRegistrationRequest r, ClientInfo client, DateTime? nowUtc = null)
     {
         var now = nowUtc ?? DateTime.UtcNow;
-        var today = DriverRules.Today(now);
 
         // Every check first, so nothing is stored for a form that cannot be accepted.
         if (!r.ConfirmAccuracy || !r.AuthorizeVerification || !r.AcceptTerms)
         {
-            return ServiceResult<DriverRegistered>.BadRequest("Please tick all three declarations to submit your application.");
+            return ServiceResult<DriverRegistered>.BadRequest(DeclarationsMessage);
         }
-        var (personal, problem) = DriverRules.CheckPersonal(r, today, Options.MinimumAge);
+        var email = r.Email.Trim().ToLowerInvariant();
+        var (application, problem) = await CheckApplicationAsync(r, now, () => DriverRules.PasswordProblem(r.Password, r.ConfirmPassword ?? ""));
         if (problem is not null)
         {
             return ServiceResult<DriverRegistered>.BadRequest(problem);
         }
-        var email = r.Email.Trim().ToLowerInvariant();
-        if (DriverRules.PasswordProblem(r.Password, r.ConfirmPassword ?? "") is { } passwordProblem)
-        {
-            return ServiceResult<DriverRegistered>.BadRequest(passwordProblem);
-        }
-        var (driving, drivingProblem) = DriverRules.CheckDriving(r, today, Options.LicensePattern, personal!.DateOfBirth);
-        if (drivingProblem is not null)
-        {
-            return ServiceResult<DriverRegistered>.BadRequest(drivingProblem);
-        }
-        var (nid, nidProblem) = DriverRules.CheckNid(r, Options.NidPattern);
-        if (nidProblem is not null)
-        {
-            return ServiceResult<DriverRegistered>.BadRequest(nidProblem);
-        }
-        var bus = r.BusId is { } busId ? await db.Buses.Include(b => b.Stops).AsNoTracking().FirstOrDefaultAsync(b => b.Id == busId) : null;
-        var (employment, employmentProblem) = DriverRules.CheckEmployment(r, bus);
-        if (employmentProblem is not null)
-        {
-            return ServiceResult<DriverRegistered>.BadRequest(employmentProblem);
-        }
-        var (address, addressProblem) = DriverRules.CheckAddress(r);
-        if (addressProblem is not null)
-        {
-            return ServiceResult<DriverRegistered>.BadRequest(addressProblem);
-        }
-        var (documents, documentProblem) = DriverRules.CheckDocuments(r.Documents, DriverDocumentTypes.All, DriverDocumentTypes.Required, Options.MaxImageBytes);
-        if (documentProblem is not null)
-        {
-            return ServiceResult<DriverRegistered>.BadRequest(documentProblem);
-        }
-
         if (await db.Users.AnyAsync(u => u.Email == email))
         {
             return ServiceResult<DriverRegistered>.Conflict("An account with this email already exists.");
         }
-        var licenseHash = protector.Hash(LicensePurpose, driving!.LicenseNumber);
-        var nidHash = protector.Hash(NidPurpose, nid!);
-        if (await db.DriverProfiles.AnyAsync(p => p.LicenseNumberHash == licenseHash || p.NidNumberHash == nidHash))
+        if (await DocumentsTakenAsync(application!))
         {
             return ServiceResult<DriverRegistered>.Conflict(DuplicateDocumentMessage);
         }
@@ -95,33 +61,148 @@ public class DriverRegistrationService(
         var user = new User
         {
             Id = Guid.NewGuid(),
-            Name = personal.Name,
+            Name = application!.Personal.Name,
             Email = email,
-            Phone = personal.Phone,
-            Gender = personal.Gender,
+            Phone = application.Personal.Phone,
+            Gender = application.Personal.Gender,
             Role = UserRoles.Driver,
             PasswordHash = PasswordHashing.Hash(r.Password),
             FriendCode = await friendCodes.GenerateUniqueAsync(),
             CreatedAt = now,
             UpdatedAt = now,
         };
+        db.Users.Add(user);
+        db.Wallets.Add(new Wallet { User = user });
+        var saved = await SaveApplicationAsync(user, application, now);
+        if (!saved.Succeeded)
+        {
+            return saved.As<DriverRegistered>();
+        }
+
+        // Signed straight in, so the driver lands on their verification status page.
+        var signedIn = await accounts.StartSessionAsync(user, client);
+        return ServiceResult<DriverRegistered>.Created(new DriverRegistered(signedIn, saved.Value!),
+            "Your driver registration has been submitted. An administrator will review your documents.");
+    }
+
+    // The second step for a driver who made their account with the basic sign-up form (name, email, password): the
+    // rest of the application, from their profile. Allowed once, while the account has no application yet; after
+    // that, changes go through a resubmission.
+    public async Task<ServiceResult<DriverProfile>> CompleteAsync(Guid userId, DriverCompletionRequest r, DateTime? nowUtc = null)
+    {
+        var now = nowUtc ?? DateTime.UtcNow;
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user is null || user.Role != UserRoles.Driver)
+        {
+            return ServiceResult<DriverProfile>.Forbidden("Only a driver account can submit a driver application.");
+        }
+        if (await db.DriverProfiles.AnyAsync(p => p.UserId == userId))
+        {
+            return ServiceResult<DriverProfile>.Conflict("Your driver application has already been submitted.");
+        }
+        if (!r.ConfirmAccuracy || !r.AuthorizeVerification || !r.AcceptTerms)
+        {
+            return ServiceResult<DriverProfile>.BadRequest(DeclarationsMessage);
+        }
+        var (application, problem) = await CheckApplicationAsync(r, now);
+        if (problem is not null)
+        {
+            return ServiceResult<DriverProfile>.BadRequest(problem);
+        }
+        if (await DocumentsTakenAsync(application!))
+        {
+            return ServiceResult<DriverProfile>.Conflict(DuplicateDocumentMessage);
+        }
+
+        // The verified name, phone and gender replace what the basic sign-up form had.
+        user.Name = application!.Personal.Name;
+        user.Phone = application.Personal.Phone;
+        user.Gender = application.Personal.Gender;
+        user.UpdatedAt = now;
+        var saved = await SaveApplicationAsync(user, application, now);
+        return saved.Succeeded
+            ? ServiceResult<DriverProfile>.Created((await ProfileOfAsync(userId))!,
+                "Your driver application has been submitted. An administrator will review your documents.")
+            : saved;
+    }
+
+    public const string DeclarationsMessage = "Please tick all three declarations to submit your application.";
+
+    private record CheckedApplication(
+        DriverRules.Personal Personal, DriverRules.Driving Driving, string Nid, DriverRules.Employment Employment,
+        DriverRules.Address Address, List<(string Type, DecodedImage Image)> Documents);
+
+    // Every rule of the application, in the order the form shows them. afterPersonal is an extra check (the
+    // password on a full registration) reported right after the personal details.
+    private async Task<(CheckedApplication? Value, string? Problem)> CheckApplicationAsync(DriverApplicationInput r, DateTime now, Func<string?>? afterPersonal = null)
+    {
+        var today = DriverRules.Today(now);
+        var (personal, problem) = DriverRules.CheckPersonal(r, today, Options.MinimumAge);
+        if (problem is not null)
+        {
+            return (null, problem);
+        }
+        if (afterPersonal?.Invoke() is { } extraProblem)
+        {
+            return (null, extraProblem);
+        }
+        var (driving, drivingProblem) = DriverRules.CheckDriving(r, today, Options.LicensePattern, personal!.DateOfBirth);
+        if (drivingProblem is not null)
+        {
+            return (null, drivingProblem);
+        }
+        var (nid, nidProblem) = DriverRules.CheckNid(r, Options.NidPattern);
+        if (nidProblem is not null)
+        {
+            return (null, nidProblem);
+        }
+        var bus = r.BusId is { } busId ? await db.Buses.Include(b => b.Stops).AsNoTracking().FirstOrDefaultAsync(b => b.Id == busId) : null;
+        var (employment, employmentProblem) = DriverRules.CheckEmployment(r, bus);
+        if (employmentProblem is not null)
+        {
+            return (null, employmentProblem);
+        }
+        var (address, addressProblem) = DriverRules.CheckAddress(r);
+        if (addressProblem is not null)
+        {
+            return (null, addressProblem);
+        }
+        var (documents, documentProblem) = DriverRules.CheckDocuments(r.Documents, DriverDocumentTypes.All, DriverDocumentTypes.Required, Options.MaxImageBytes);
+        if (documentProblem is not null)
+        {
+            return (null, documentProblem);
+        }
+        return (new CheckedApplication(personal, driving!, nid!, employment!, address!, documents!), null);
+    }
+
+    private Task<bool> DocumentsTakenAsync(CheckedApplication a)
+    {
+        var licenseHash = protector.Hash(LicensePurpose, a.Driving.LicenseNumber);
+        var nidHash = protector.Hash(NidPurpose, a.Nid);
+        return db.DriverProfiles.AnyAsync(p => p.LicenseNumberHash == licenseHash || p.NidNumberHash == nidHash);
+    }
+
+    // Writes the documents and saves the PENDING application for user (new, or already in the database) together
+    // with anything else the caller added to the context. On failure the written files are removed again.
+    private async Task<ServiceResult<DriverProfile>> SaveApplicationAsync(User user, CheckedApplication a, DateTime now)
+    {
         var profile = new DriverProfile
         {
             Id = Guid.NewGuid(),
             UserId = user.Id,
             User = user,
-            DateOfBirth = personal.DateOfBirth,
-            Gender = personal.Gender,
+            DateOfBirth = a.Personal.DateOfBirth,
+            Gender = a.Personal.Gender,
             VerificationStatus = DriverVerificationStatus.Pending,
             AccountStatus = DriverAccountStatus.PendingVerification,
             SubmittedAt = now,
             CreatedAt = now,
             UpdatedAt = now,
         };
-        ApplyDriving(profile, driving);
-        ApplyNid(profile, nid!);
-        ApplyEmployment(profile, employment!);
-        ApplyAddress(profile, address!);
+        ApplyDriving(profile, a.Driving);
+        ApplyNid(profile, a.Nid);
+        ApplyEmployment(profile, a.Employment);
+        ApplyAddress(profile, a.Address);
         profile.History.Add(new DriverVerificationHistory
         {
             PreviousStatus = null,
@@ -133,7 +214,7 @@ public class DriverRegistrationService(
         var written = new List<string>();
         try
         {
-            foreach (var (type, image) in documents!)
+            foreach (var (type, image) in a.Documents)
             {
                 var key = await store.SaveAsync(image.Bytes.AsMemory(0, image.Length), image.Extension);
                 written.Add(key);
@@ -147,8 +228,6 @@ public class DriverRegistrationService(
                 });
             }
 
-            db.Users.Add(user);
-            db.Wallets.Add(new Wallet { User = user });
             db.DriverProfiles.Add(profile);
             await NotifyAdminsAsync("New driver application",
                 $"{user.Name} applied to drive with SmartCommute ({profile.ApplicationCode}). Review their documents.", user.Id, profile.Id);
@@ -175,20 +254,18 @@ public class DriverRegistrationService(
             // Another registration with the same email or documents won the race between the checks and the insert.
             Cleanup(written);
             db.ChangeTracker.Clear();
-            return ServiceResult<DriverRegistered>.Conflict(constraint.Contains("email")
+            return ServiceResult<DriverProfile>.Conflict(constraint.Contains("email")
                 ? "An account with this email already exists."
-                : DuplicateDocumentMessage);
+                : constraint.Contains("user", StringComparison.OrdinalIgnoreCase)
+                    ? "Your driver application has already been submitted."
+                    : DuplicateDocumentMessage);
         }
         catch
         {
             Cleanup(written);
             throw;
         }
-
-        // Signed straight in, so the driver lands on their verification status page.
-        var signedIn = await accounts.StartSessionAsync(user, client);
-        return ServiceResult<DriverRegistered>.Created(new DriverRegistered(signedIn, profile),
-            "Your driver registration has been submitted. An administrator will review your documents.");
+        return ServiceResult<DriverProfile>.Created(profile);
     }
 
     // ---- Reading ----

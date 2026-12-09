@@ -48,62 +48,142 @@ public class BusOwnerService(
         var now = nowUtc ?? DateTime.UtcNow;
         if (!r.ConfirmAccuracy || !r.AcceptTerms)
         {
-            return ServiceResult<BusOwnerRegistered>.BadRequest("Please tick both declarations to submit your application.");
+            return ServiceResult<BusOwnerRegistered>.BadRequest(DeclarationsMessage);
         }
-        var (organization, problem) = TransportOwnerRules.CheckOrganization(r);
+        var email = TransportOwnerRules.NormalizeEmail(r.Email);
+        var (application, problem) = CheckApplication(r, () => email is null
+            ? "Please enter a valid email address."
+            : DriverRules.PasswordProblem(r.Password, r.ConfirmPassword ?? ""));
         if (problem is not null)
         {
             return ServiceResult<BusOwnerRegistered>.BadRequest(problem);
         }
-        var (representative, representativeProblem) = TransportOwnerRules.CheckRepresentative(r, Options.NidPattern);
-        if (representativeProblem is not null)
-        {
-            return ServiceResult<BusOwnerRegistered>.BadRequest(representativeProblem);
-        }
-        if (TransportOwnerRules.NormalizeEmail(r.Email) is not { } email)
-        {
-            return ServiceResult<BusOwnerRegistered>.BadRequest("Please enter a valid email address.");
-        }
-        if (DriverRules.PasswordProblem(r.Password, r.ConfirmPassword ?? "") is { } passwordProblem)
-        {
-            return ServiceResult<BusOwnerRegistered>.BadRequest(passwordProblem);
-        }
-        var (documents, documentProblem) = TransportOwnerRules.CheckDocuments(r.Documents,
-            TransportOwnerRules.RequiredDocuments(organization!), Options.MaxImageBytes);
-        if (documentProblem is not null)
-        {
-            return ServiceResult<BusOwnerRegistered>.BadRequest(documentProblem);
-        }
-
         if (await db.Users.AnyAsync(u => u.Email == email))
         {
             return ServiceResult<BusOwnerRegistered>.Conflict("An account with this email already exists.");
         }
-        var registration = organization!.RegistrationNumber;
-        var tradeLicense = organization.TradeLicenseNumber;
-        if (await db.TransportOwners.AnyAsync(o => (registration != null && o.RegistrationNumber == registration)
-            || (tradeLicense != null && o.TradeLicenseNumber == tradeLicense)))
+        if (await DuplicateAsync(application!) is { } duplicate)
         {
-            return ServiceResult<BusOwnerRegistered>.Conflict(DuplicateOrganizationMessage);
-        }
-        var nidHash = protector.Hash(NidPurpose, representative!.Nid);
-        if (await db.TransportOwners.AnyAsync(o => o.NidNumberHash == nidHash))
-        {
-            return ServiceResult<BusOwnerRegistered>.Conflict(DuplicateNidMessage);
+            return ServiceResult<BusOwnerRegistered>.Conflict(duplicate);
         }
 
         var user = new User
         {
             Id = Guid.NewGuid(),
-            Name = representative.Name,
-            Email = email,
-            Phone = representative.Phone,
+            Name = application!.Representative.Name,
+            Email = email!,
+            Phone = application.Representative.Phone,
             Role = UserRoles.BusOwner,
             PasswordHash = PasswordHashing.Hash(r.Password),
             FriendCode = await friendCodes.GenerateUniqueAsync(),
             CreatedAt = now,
             UpdatedAt = now,
         };
+        db.Users.Add(user);
+        db.Wallets.Add(new Wallet { User = user });
+        var saved = await SaveApplicationAsync(user, application, now);
+        if (!saved.Succeeded)
+        {
+            return saved.As<BusOwnerRegistered>();
+        }
+
+        // Signed straight in with the ordinary session, so the owner lands on their verification status page.
+        var signedIn = await accounts.StartSessionAsync(user, client);
+        var owner = saved.Value!;
+        return ServiceResult<BusOwnerRegistered>.Created(new BusOwnerRegistered(signedIn, owner),
+            $"Registration submitted. Your application ID is {owner.ApplicationCode}. An administrator will verify your organisation.");
+    }
+
+    // The second step for a bus owner who made their account with the basic sign-up form (name, email, password):
+    // the organisation, representative and documents, from their profile. Allowed once, while the account has no
+    // application yet.
+    public async Task<ServiceResult<TransportOwner>> CompleteAsync(Guid userId, BusOwnerCompletionRequest r, DateTime? nowUtc = null)
+    {
+        var now = nowUtc ?? DateTime.UtcNow;
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user is null || user.Role != UserRoles.BusOwner)
+        {
+            return ServiceResult<TransportOwner>.Forbidden("Only a bus owner account can submit a bus owner application.");
+        }
+        if (await db.TransportOwners.AnyAsync(o => o.UserId == userId))
+        {
+            return ServiceResult<TransportOwner>.Conflict("Your bus owner application has already been submitted.");
+        }
+        if (!r.ConfirmAccuracy || !r.AcceptTerms)
+        {
+            return ServiceResult<TransportOwner>.BadRequest(DeclarationsMessage);
+        }
+        var (application, problem) = CheckApplication(r);
+        if (problem is not null)
+        {
+            return ServiceResult<TransportOwner>.BadRequest(problem);
+        }
+        if (await DuplicateAsync(application!) is { } duplicate)
+        {
+            return ServiceResult<TransportOwner>.Conflict(duplicate);
+        }
+        // The account's phone becomes the representative's; the name from the sign-up form stays.
+        user.Phone ??= application!.Representative.Phone;
+        user.UpdatedAt = now;
+        var saved = await SaveApplicationAsync(user, application!, now);
+        return saved.Succeeded
+            ? ServiceResult<TransportOwner>.Created((await OwnerOfAsync(userId))!,
+                $"Application submitted. Your application ID is {saved.Value!.ApplicationCode}. An administrator will verify your organisation.")
+            : saved;
+    }
+
+    public const string DeclarationsMessage = "Please tick both declarations to submit your application.";
+
+    private record CheckedApplication(
+        TransportOwnerRules.Organization Organization, TransportOwnerRules.Representative Representative,
+        List<(string Type, DecodedImage Image)> Documents);
+
+    // Every rule of the application, in the order the form shows them. afterRepresentative is an extra check (the
+    // email and password on a full registration) reported before the documents.
+    private (CheckedApplication? Value, string? Problem) CheckApplication(BusOwnerCompletionRequest r, Func<string?>? afterRepresentative = null)
+    {
+        var (organization, problem) = TransportOwnerRules.CheckOrganization(r);
+        if (problem is not null)
+        {
+            return (null, problem);
+        }
+        var (representative, representativeProblem) = TransportOwnerRules.CheckRepresentative(r, Options.NidPattern);
+        if (representativeProblem is not null)
+        {
+            return (null, representativeProblem);
+        }
+        if (afterRepresentative?.Invoke() is { } extraProblem)
+        {
+            return (null, extraProblem);
+        }
+        var (documents, documentProblem) = TransportOwnerRules.CheckDocuments(r.Documents,
+            TransportOwnerRules.RequiredDocuments(organization!), Options.MaxImageBytes);
+        if (documentProblem is not null)
+        {
+            return (null, documentProblem);
+        }
+        return (new CheckedApplication(organization!, representative!, documents!), null);
+    }
+
+    private async Task<string?> DuplicateAsync(CheckedApplication a)
+    {
+        var registration = a.Organization.RegistrationNumber;
+        var tradeLicense = a.Organization.TradeLicenseNumber;
+        if (await db.TransportOwners.AnyAsync(o => (registration != null && o.RegistrationNumber == registration)
+            || (tradeLicense != null && o.TradeLicenseNumber == tradeLicense)))
+        {
+            return DuplicateOrganizationMessage;
+        }
+        var nidHash = protector.Hash(NidPurpose, a.Representative.Nid);
+        return await db.TransportOwners.AnyAsync(o => o.NidNumberHash == nidHash) ? DuplicateNidMessage : null;
+    }
+
+    // Writes the documents and saves the PENDING application for user (new, or already in the database) together
+    // with anything else the caller added to the context. On failure the written files are removed again.
+    private async Task<ServiceResult<TransportOwner>> SaveApplicationAsync(User user, CheckedApplication a, DateTime now)
+    {
+        var organization = a.Organization;
+        var representative = a.Representative;
         var owner = new TransportOwner
         {
             Id = Guid.NewGuid(),
@@ -111,8 +191,8 @@ public class BusOwnerService(
             User = user,
             OrganizationName = organization.Name,
             OrganizationType = organization.Type,
-            RegistrationNumber = registration,
-            TradeLicenseNumber = tradeLicense,
+            RegistrationNumber = organization.RegistrationNumber,
+            TradeLicenseNumber = organization.TradeLicenseNumber,
             OfficeAddress = organization.OfficeAddress,
             OrganizationPhone = organization.Phone,
             OrganizationEmail = organization.Email,
@@ -121,7 +201,7 @@ public class BusOwnerService(
             RepresentativeEmail = representative.Email,
             RepresentativeDesignation = representative.Designation,
             NidNumberEncrypted = protector.Encrypt(representative.Nid),
-            NidNumberHash = nidHash,
+            NidNumberHash = protector.Hash(NidPurpose, representative.Nid),
             NidNumberLast4 = SensitiveDataProtector.Last4(representative.Nid),
             VerificationStatus = TransportOwnerStatus.Pending,
             SubmittedAt = now,
@@ -136,7 +216,7 @@ public class BusOwnerService(
         var written = new List<string>();
         try
         {
-            foreach (var (type, image) in documents!)
+            foreach (var (type, image) in a.Documents)
             {
                 var key = await store.SaveAsync(image.Bytes.AsMemory(0, image.Length), image.Extension);
                 written.Add(key);
@@ -146,8 +226,6 @@ public class BusOwnerService(
                 });
             }
 
-            db.Users.Add(user);
-            db.Wallets.Add(new Wallet { User = user });
             db.TransportOwners.Add(owner);
             var admins = await db.Users.AsNoTracking().Where(u => u.Role == UserRoles.Admin).Select(u => u.Id).ToListAsync();
             foreach (var admin in admins)
@@ -178,19 +256,17 @@ public class BusOwnerService(
             // Another registration with the same email, numbers or NID won the race between the checks and the insert.
             Cleanup(written);
             db.ChangeTracker.Clear();
-            return ServiceResult<BusOwnerRegistered>.Conflict(constraint.Contains("email") ? "An account with this email already exists."
-                : constraint.Contains("nid") ? DuplicateNidMessage : DuplicateOrganizationMessage);
+            return ServiceResult<TransportOwner>.Conflict(constraint.Contains("email") ? "An account with this email already exists."
+                : constraint.Contains("nid") ? DuplicateNidMessage
+                : constraint.Contains("user", StringComparison.OrdinalIgnoreCase) ? "Your bus owner application has already been submitted."
+                : DuplicateOrganizationMessage);
         }
         catch
         {
             Cleanup(written);
             throw;
         }
-
-        // Signed straight in with the ordinary session, so the owner lands on their verification status page.
-        var signedIn = await accounts.StartSessionAsync(user, client);
-        return ServiceResult<BusOwnerRegistered>.Created(new BusOwnerRegistered(signedIn, owner),
-            $"Registration submitted. Your application ID is {owner.ApplicationCode}. An administrator will verify your organisation.");
+        return ServiceResult<TransportOwner>.Created(owner);
     }
 
     // ---- Reading ----

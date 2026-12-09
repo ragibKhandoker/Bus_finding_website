@@ -4,9 +4,10 @@ using SmartCommute.Server.Services;
 
 namespace SmartCommute.Server.ViewModels;
 
-// Bus owner registration: one request with the organisation, the representative, the account and the documents
-// (as data URLs). The role, the status and the user id are never read from it.
-public class BusOwnerRegistrationRequest
+// A bus owner application: the organisation, the representative and the documents (as data URLs). Sent on its own
+// by an owner who already has an account (made with the basic sign-up form). The role, the status and the user id
+// are never read from it.
+public class BusOwnerCompletionRequest
 {
     // A. Organisation
     [StringLength(150)] public string? OrganizationName { get; set; }
@@ -27,6 +28,13 @@ public class BusOwnerRegistrationRequest
     // C. Documents: type → data URL (TransportOwnerDocumentTypes).
     public Dictionary<string, string>? Documents { get; set; }
 
+    public bool ConfirmAccuracy { get; set; }
+    public bool AcceptTerms { get; set; }
+}
+
+// The application and a new account in one request.
+public class BusOwnerRegistrationRequest : BusOwnerCompletionRequest
+{
     // D. Account: the same sign-in fields and password rules as every other account.
     [Required(ErrorMessage = "Please enter your email address.")]
     [StringLength(255, ErrorMessage = "Email must be at most 255 characters.")]
@@ -39,9 +47,6 @@ public class BusOwnerRegistrationRequest
     public string Password { get; set; } = "";
 
     public string? ConfirmPassword { get; set; }
-
-    public bool ConfirmAccuracy { get; set; }
-    public bool AcceptTerms { get; set; }
 }
 
 public class BusOwnerRejectRequest
@@ -60,7 +65,7 @@ public record BusOwnerStatusViewModel(
     string? RejectionReason, DateTime? SubmittedAt, DateTime? ReviewedAt, string NextStep, bool CanUseOwnerArea, string[] Documents)
 {
     public static readonly BusOwnerStatusViewModel NotRegistered = new(false, null, null, null, null, null, null, null, null,
-        "No bus owner registration was found for this account. Contact support if you think this is a mistake.", false, []);
+        "Your profile is not complete yet. Add your organisation details and documents so an administrator can verify you.", false, []);
 
     public static BusOwnerStatusViewModel From(TransportOwner o) => new(true, o.Id, o.ApplicationCode, o.OrganizationName, o.OrganizationType,
         o.VerificationStatus, o.VerificationStatus == TransportOwnerStatus.Rejected ? o.RejectionReason : null, o.SubmittedAt, o.ReviewedAt,

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft, ArrowRight, BadgeCheck, Briefcase, Building2, Check, CircleAlert, Clock3, Eye, EyeOff, FileText, Hash, IdCard, Loader2, Lock, Mail,
-  MapPin, Phone, Send, ShieldCheck, UserCheck, UserRound,
+  MapPin, Phone, Send, ShieldCheck, UserCheck, UserPlus, UserRound,
 } from 'lucide-react'
 import { t } from '../../models/i18n'
 import { passwordRules } from '../../models/driver'
@@ -86,11 +86,13 @@ function DocumentsSection({ form, set, errors }) {
   </SectionCard>
 }
 
-function AccountSection({ form, set, errors }) {
+// withAccount false: the owner already signed up with the basic form, so only the declarations are asked here.
+function AccountSection({ form, set, errors, withAccount = true }) {
   const [show, setShow] = useState(false)
   const rules = passwordRules(form.password || '')
-  return <SectionCard number="D" icon={Lock} title="Account information" text="You will sign in with this email and password, like any SmartCommute account.">
-    <DvField label="Sign-in email" icon={Mail} error={errors.email} wide hint="Can be the same as the representative’s email.">
+  return <SectionCard number="D" icon={Lock} title={withAccount ? 'Account information' : 'Declarations'}
+    text={withAccount ? 'You will sign in with this email and password, like any SmartCommute account.' : 'You already have an account. Confirm the declarations to send your application.'}>
+    {withAccount && <><DvField label="Sign-in email" icon={Mail} error={errors.email} wide hint="Can be the same as the representative’s email.">
       <input className="dv-input" type="email" autoComplete="email" placeholder="you@example.com" {...bind(form, set, 'email')} />
     </DvField>
     <DvField label="Password" icon={Lock} error={errors.password}>
@@ -102,7 +104,7 @@ function AccountSection({ form, set, errors }) {
     <div className="dv-pass-row wide">
       <ul className="dv-rules" aria-label={t('Password requirements')}>{rules.map((r) => <li key={r.text} className={r.ok ? 'ok' : ''}><BadgeCheck size={14} aria-hidden="true" /> {t(r.text)}</li>)}</ul>
       <button type="button" className="dv-chip" onClick={() => setShow(!show)} aria-pressed={show}>{show ? <EyeOff size={14} /> : <Eye size={14} />} {show ? t('Hide passwords') : t('Show passwords')}</button>
-    </div>
+    </div></>}
     <div className="dv-consents wide">
       {[['confirmAccuracy', 'I confirm that the information and documents provided are accurate and that I am authorised to act for this organisation.'],
         ['acceptTerms', 'I agree to the Terms and Conditions and Privacy Policy.']].map(([key, text]) => <label key={key} className={`dv-consent${form[key] ? ' checked' : ''}`}>
@@ -115,9 +117,14 @@ function AccountSection({ form, set, errors }) {
 }
 
 // The four-step bus owner form. Each step is checked before moving on; the last shows a summary. onSubmit(body)
-// sends it; errors from the server are shown here.
-export function BusOwnerRegistrationForm({ onSubmit }) {
-  const [form, setForm] = useState(emptyOwnerApplication)
+// sends it; errors from the server are shown here. account: the signed-in owner who made their account with the
+// basic sign-up form; the form then asks for no email or password, and starts with their name and email as the
+// representative's.
+export function BusOwnerRegistrationForm({ onSubmit, account = null }) {
+  const [form, setForm] = useState(() => (account
+    ? { ...emptyOwnerApplication(), representativeName: account.name || '', representativeEmail: account.email || '', email: account.email || '' }
+    : emptyOwnerApplication()))
+  const withAccount = !account
   const [step, setStep] = useState(0)
   const [visited, setVisited] = useState(0)
   const [errors, setErrors] = useState({})
@@ -142,7 +149,7 @@ export function BusOwnerRegistrationForm({ onSubmit }) {
   }, [step])
 
   const check = (index) => {
-    const problems = ownerStepProblems(OWNER_STEPS[index].id, form)
+    const problems = ownerStepProblems(OWNER_STEPS[index].id, form, withAccount)
     setErrors(problems)
     return Object.keys(problems).length === 0
   }
@@ -164,27 +171,29 @@ export function BusOwnerRegistrationForm({ onSubmit }) {
       if (!check(i)) { setStep(i); return }
     }
     setBusy(true); setServerError('')
-    try { await onSubmit(toOwnerRegistrationBody(form)) } catch (e) { setServerError(t(e.message || 'Something went wrong. Please try again.')) } finally { setBusy(false) }
+    const body = toOwnerRegistrationBody(form)
+    if (!withAccount) { delete body.email; delete body.password; delete body.confirmPassword }
+    try { await onSubmit(body) } catch (e) { setServerError(t(e.message || 'Something went wrong. Please try again.')) } finally { setBusy(false) }
   }
 
   const props = { form, set, errors }
   const uploaded = OWNER_DOCUMENTS.filter((d) => form.documents[d.type] && (requiredDocuments(form).includes(d.type) || d.type === 'organization_logo'))
 
   return <form className="dv-form" noValidate onSubmit={submit} ref={top}>
-    {step === 0 && <GoogleContinueButton orText="or fill in the form" />}
+    {step === 0 && withAccount && <GoogleContinueButton orText="or fill in the form" />}
     <ol className="dv-steps" aria-label={t('Registration progress')}>
       {OWNER_STEPS.map((s, index) => {
         const state = index < step ? 'done' : index === step ? 'current' : index <= visited ? 'seen' : 'todo'
         return <li key={s.id} className={`is-${state}`}>
           <button type="button" onClick={() => jump(index)} disabled={index > visited} aria-current={index === step ? 'step' : undefined}>
             <span className="dv-step-dot">{index < step ? <Check size={14} /> : index + 1}</span>
-            <span className="dv-step-text">{t(s.title)}</span>
+            <span className="dv-step-text">{t(s.id === 'account' && !withAccount ? 'Review' : s.title)}</span>
           </button>
         </li>
       })}
     </ol>
     <div className="dv-progress" aria-hidden="true"><i style={{ width: `${((step + 1) / OWNER_STEPS.length) * 100}%` }} /></div>
-    <p className="dv-step-caption">{t('Step {n} of {total}', { n: step + 1, total: OWNER_STEPS.length })} · <b>{t(current.long)}</b></p>
+    <p className="dv-step-caption">{t('Step {n} of {total}', { n: step + 1, total: OWNER_STEPS.length })} · <b>{t(current.id === 'account' && !withAccount ? 'Declaration & review' : current.long)}</b></p>
 
     <div className="dv-step-body" key={current.id}>
       {current.id === 'organization' && <OrganizationSection {...props} />}
@@ -205,7 +214,7 @@ export function BusOwnerRegistrationForm({ onSubmit }) {
           </dl>
           <button type="button" className="dv-link" onClick={() => jump(0)}>{t('Edit from the beginning')}</button>
         </section>
-        <AccountSection {...props} />
+        <AccountSection {...props} withAccount={withAccount} />
       </>}
     </div>
 
@@ -222,9 +231,28 @@ export function BusOwnerRegistrationForm({ onSubmit }) {
   </form>
 }
 
-// /bus-owner/register: what is needed and how verification works, beside the form. A successful registration signs
-// the new owner in (onRegistered) and opens their verification status.
-export function BusOwnerRegistrationPage({ signedIn, user, navigate, onRegistered, notify }) {
+// /bus-owner/register: the bus owner's profile application, beside what is needed and how verification works.
+// Everyone first makes an account with the basic sign-up form (name, email, password); a bus owner then completes
+// the rest here, and an administrator approves it. Not signed in: openSignup('bus_owner') opens that basic form.
+// The older one-step registration (account and application together) is still used when no account is given.
+export function BusOwnerRegistrationPage({ signedIn, user, token, navigate, onRegistered, notify, openSignup, openSignIn }) {
+  const isOwner = signedIn && user?.role === 'bus_owner'
+  // Whether this owner already has an application on file: 'loading', 'none' or 'filed'.
+  const [filed, setFiled] = useState(isOwner ? 'loading' : 'none')
+  useEffect(() => {
+    if (!isOwner) return undefined
+    let live = true
+    setFiled('loading')
+    busOwnerApi.status(token).then((data) => { if (live) setFiled(data?.data?.registered ? 'filed' : 'none') })
+      .catch(() => { if (live) setFiled('none') })
+    return () => { live = false }
+  }, [isOwner, token])
+
+  const complete = async (body) => {
+    const data = await busOwnerApi.complete(body, token)
+    notify(t('Profile completed! Your application ID is {code}.', { code: data?.data?.applicationCode || '' }))
+    navigate('Bus owner status')
+  }
   const submit = async (body) => {
     const data = await busOwnerApi.register(body)
     // The account now exists, so nothing below may surface as a failed submission.
@@ -237,30 +265,36 @@ export function BusOwnerRegistrationPage({ signedIn, user, navigate, onRegistere
     notify(t('Registration submitted! Your application ID is {code}.', { code: data.data?.applicationCode || '' }))
     navigate('Bus owner status')
   }
-  const isOwner = user?.role === 'bus_owner'
 
   return <div className="page inner-page dv-page">
     <section className="dv-hero">
       <div>
-        <button type="button" className="dv-back" onClick={() => navigate('Register')}><ArrowLeft size={15} /> {t('Choose account type')}</button>
-        <span className="dv-eyebrow"><Building2 size={14} /> {t('BUS OWNER REGISTRATION')}</span>
+        {!isOwner && <button type="button" className="dv-back" onClick={() => navigate('Register')}><ArrowLeft size={15} /> {t('Choose account type')}</button>}
+        <span className="dv-eyebrow"><Building2 size={14} /> {isOwner ? t('COMPLETE YOUR BUS OWNER PROFILE') : t('BUS OWNER REGISTRATION')}</span>
         <h1>{t('Register your buses with SmartCommute Dhaka.')}</h1>
         <p>{t('For individual bus owners, transport companies and bus owners’ associations. An administrator verifies your organisation before the bus owner area opens.')}</p>
       </div>
       <ol className="dv-hero-steps">
-        <li><b>1</b><span>{t('Submit organisation details & documents')}</span></li>
-        <li><b>2</b><span>{t('Admin verifies them')}</span></li>
-        <li><b>3</b><span>{t('Use the bus owner area')}</span></li>
+        <li><b>1</b><span>{t('Create your account')}</span></li>
+        <li><b>2</b><span>{t('Complete your organisation details & documents')}</span></li>
+        <li><b>3</b><span>{t('Admin verifies, then the bus owner area opens')}</span></li>
       </ol>
     </section>
 
-    {signedIn ? <div className="dv-panel dv-signed-in">
+    {!signedIn && openSignup ? <div className="dv-panel dv-signed-in">
+      <span className="dv-big-icon"><UserPlus size={26} /></span>
+      <div><h2>{t('First, create your bus owner account')}</h2>
+        <p>{t('Fill in the basic sign-up form: your name, email and a password. Then complete your organisation details here and send them for verification.')}</p></div>
+      <button type="button" className="button button-green" onClick={() => openSignup('bus_owner')}>{t('Create bus owner account')} <ArrowRight size={15} /></button>
+      {openSignIn && <button type="button" className="button button-outline" onClick={openSignIn}>{t('Sign in')}</button>}
+    </div> : signedIn && (!isOwner || filed === 'filed') ? <div className="dv-panel dv-signed-in">
       <span className="dv-big-icon"><UserCheck size={26} /></span>
       <div><h2>{t('You are signed in as {name}.', { name: user?.name || user?.email || '' })}</h2>
         <p>{isOwner ? t('Your bus owner application is already on file.') : t('Sign out first to register a separate bus owner account.')}</p></div>
       {isOwner && <button type="button" className="button button-green" onClick={() => navigate('Bus owner status')}>{t('See my application')}</button>}
-    </div> : <div className="dv-layout">
-      <BusOwnerRegistrationForm onSubmit={submit} />
+    </div> : isOwner && filed === 'loading' ? <div className="dv-panel dv-center"><Loader2 size={20} className="dv-spin" /> {t('Loading your application…')}</div>
+      : <div className="dv-layout">
+      {isOwner ? <BusOwnerRegistrationForm onSubmit={complete} account={user} /> : <BusOwnerRegistrationForm onSubmit={submit} />}
       <aside className="dv-aside" aria-label={t('What you need')}>
         <div className="dv-panel">
           <h3>{t('What you need')}</h3>

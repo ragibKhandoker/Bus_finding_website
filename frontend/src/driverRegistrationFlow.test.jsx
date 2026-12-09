@@ -6,7 +6,7 @@ import { PageErrorBoundary } from './views/components/PageErrorBoundary'
 
 // The six-step form has its own tests; here a stand-in sends the finished application straight away.
 vi.mock('./views/components/driver/DriverRegistrationForm', () => ({
-  DriverRegistrationForm: ({ onSubmit }) => <button type="button" onClick={() => onSubmit({})}>Send application</button>,
+  DriverRegistrationForm: ({ onSubmit, account }) => <button type="button" onClick={() => onSubmit({})}>{account ? 'Send profile' : 'Send application'}</button>,
 }))
 
 const reply = (status, body) => Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }))
@@ -14,40 +14,72 @@ const token = `a.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 36
 const driver = { _id: 'u1', id: 'u1', name: 'Karim Uddin', email: 'karim@test.local', role: 'driver' }
 const pending = { registered: true, applicationCode: 'DRV-1A2B3C4D', verificationStatus: 'PENDING', accountStatus: 'PENDING_VERIFICATION',
   submittedAt: '2026-11-10T08:00:00Z', requestedFields: [], assignments: [], nextStep: 'An administrator will review your documents.' }
-let registerReply
+const notFiled = { registered: false, requestedFields: [], assignments: [], nextStep: 'Your profile is not complete yet.' }
+let status
+let calls
 
 beforeEach(() => {
   sessionStorage.clear(); localStorage.clear()
-  window.history.replaceState({}, '', '/driver/register')
   Element.prototype.scrollIntoView = () => {}
   window.scrollTo = () => {}
-  registerReply = () => reply(201, { success: true, token, user: driver, data: pending })
+  status = notFiled
+  calls = []
   vi.stubGlobal('fetch', vi.fn((url, options = {}) => {
     const { pathname } = new URL(url)
-    if ((options.method || 'GET') === 'POST' && pathname === '/api/driver-registration/register') return registerReply()
-    if (pathname === '/api/driver-registration/status') return reply(200, { success: true, data: pending })
+    const method = options.method || 'GET'
+    calls.push(`${method} ${pathname}`)
+    if (method === 'POST' && pathname.endsWith('/auth/signup')) {
+      const body = JSON.parse(options.body)
+      return reply(200, { success: true, token, user: { ...driver, name: body.name, email: body.email, role: body.role } })
+    }
+    if (method === 'POST' && pathname === '/api/driver-registration/complete') { status = pending; return reply(201, { success: true, data: pending }) }
+    if (pathname.endsWith('/auth/validate')) return reply(200, { success: true, valid: true, user: driver })
+    if (pathname === '/api/driver-registration/status') return reply(200, { success: true, data: status })
     return reply(200, { success: true, data: [], count: 0 })
   }))
 })
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
-it('opens the status page with a please-wait message after registering', async () => {
+it('signs a driver up with the basic form, then the profile is completed and waits for the admin', async () => {
+  window.history.replaceState({}, '', '/register')
+  const user = userEvent.setup()
   const { App } = await import('./views/App')
   render(<App />)
-  await userEvent.click(await screen.findByText('Send application', {}, { timeout: 5000 })) // the page loads on demand
+  await user.click(await screen.findByRole('checkbox', { name: /Register as Driver/ }, { timeout: 5000 }))
+  expect(await screen.findByText('Create your driver account', {}, { timeout: 5000 })).toBeTruthy()
+  await user.type(screen.getByPlaceholderText('e.g. Rahim Ahmed'), 'Karim Uddin')
+  await user.type(screen.getByPlaceholderText('you@example.com'), 'karim@test.local')
+  await user.type(screen.getByPlaceholderText('Create a password'), 'Drive2026')
+  await user.type(screen.getByPlaceholderText('Type the same password again'), 'Drive2026')
+  await user.click(screen.getByRole('button', { name: /Create account/ }))
+
+  // Signed in as a driver with nothing on file: the rest of the profile comes next.
+  await user.click(await screen.findByText('Send profile', {}, { timeout: 5000 }))
+  expect(calls).toContain('POST /api/driver-registration/complete')
   expect(await screen.findByText('Please wait for admin verification', {}, { timeout: 3000 })).toBeTruthy()
-  expect(screen.getByText('DRV-1A2B3C4D')).toBeTruthy()
   expect(window.location.pathname).toBe('/driver/status')
-  expect(screen.getByText(/Please wait until an administrator verifies your account/, { selector: '.toast *, [class*=toast] *' })).toBeTruthy()
 })
 
-it('does not leave a blank page when the reply has no sign-in', async () => {
-  registerReply = () => reply(201, { success: true })
+it('sends a driver who has not completed the profile from the status page to the form', async () => {
+  // This tab's own sign-in (see session.js): the tab id in window.name matches the one in sessionStorage.
+  window.name = 'sc-tab-test'
+  sessionStorage.setItem('sc_tab_id', 'sc-tab-test')
+  sessionStorage.setItem('sc_token', token)
+  sessionStorage.setItem('sc_user', JSON.stringify(driver))
+  window.history.replaceState({}, '', '/driver/status')
+  const user = userEvent.setup()
   const { App } = await import('./views/App')
   render(<App />)
-  await userEvent.click(await screen.findByText('Send application', {}, { timeout: 5000 })) // the page loads on demand
-  expect(await screen.findByText(/Please sign in to follow the review/)).toBeTruthy()
-  expect(window.location.pathname).toBe('/')
+  await user.click(await screen.findByRole('button', { name: /Complete your profile/ }, { timeout: 5000 }))
+  expect(await screen.findByText('Send profile', {}, { timeout: 5000 })).toBeTruthy()
+})
+
+it('asks a visitor to create the account first', async () => {
+  window.history.replaceState({}, '', '/driver/register')
+  const { App } = await import('./views/App')
+  render(<App />)
+  expect(await screen.findByText('First, create your driver account', {}, { timeout: 5000 })).toBeTruthy()
+  expect(screen.queryByText('Send application')).toBeNull()
 })
 
 it('shows a message instead of a white screen when a page fails to draw', () => {

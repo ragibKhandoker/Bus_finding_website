@@ -1,12 +1,31 @@
-import React from 'react'
-import { ArrowLeft, BusFront, Clock3, CreditCard, IdCard, Lock, ShieldCheck, UserCheck } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { ArrowLeft, ArrowRight, BusFront, Clock3, CreditCard, IdCard, Loader2, Lock, ShieldCheck, UserCheck, UserPlus } from 'lucide-react'
 import { t } from '../../models/i18n'
 import { driverApi } from '../../models/driver'
 import { DriverRegistrationForm } from '../components/driver/DriverRegistrationForm'
 
-// The driver registration page: what is needed and how verification works, beside the six-step form.
-// A successful registration signs the new driver in (onRegistered) and opens their verification status.
-export function DriverRegistrationPage({ signedIn, user, navigate, onRegistered, notify }) {
+// The driver's profile application: what is needed and how verification works, beside the six-step form.
+// Everyone first makes an account with the basic sign-up form (name, email, password); a driver then completes the
+// rest here, and an administrator approves it. Not signed in: openSignup('driver') opens that basic form.
+// The older one-step registration (account and application together) is still used when no account is given.
+export function DriverRegistrationPage({ signedIn, user, token, navigate, onRegistered, notify, openSignup, openSignIn }) {
+  const isDriver = signedIn && user?.role === 'driver'
+  // Whether this driver already has an application on file: 'loading', 'none' or 'filed'.
+  const [filed, setFiled] = useState(isDriver ? 'loading' : 'none')
+  useEffect(() => {
+    if (!isDriver) return undefined
+    let live = true
+    setFiled('loading')
+    driverApi.status(token).then((data) => { if (live) setFiled(data?.data?.registered ? 'filed' : 'none') })
+      .catch(() => { if (live) setFiled('none') })
+    return () => { live = false }
+  }, [isDriver, token])
+
+  const complete = async (body) => {
+    await driverApi.complete(body, token)
+    notify(t('Profile completed! Please wait until an administrator verifies your account.'))
+    navigate('Driver status')
+  }
   const submit = async (body) => {
     const data = await driverApi.register(body)
     // The account now exists, so nothing below may surface as a failed submission (a retry would only hit
@@ -24,25 +43,32 @@ export function DriverRegistrationPage({ signedIn, user, navigate, onRegistered,
   return <div className="page inner-page dv-page">
     <section className="dv-hero">
       <div>
-        <button type="button" className="dv-back" onClick={() => navigate('Register')}><ArrowLeft size={15} /> {t('Choose account type')}</button>
-        <span className="dv-eyebrow"><BusFront size={14} /> {t('DRIVER REGISTRATION')}</span>
+        {!isDriver && <button type="button" className="dv-back" onClick={() => navigate('Register')}><ArrowLeft size={15} /> {t('Choose account type')}</button>}
+        <span className="dv-eyebrow"><BusFront size={14} /> {isDriver ? t('COMPLETE YOUR DRIVER PROFILE') : t('DRIVER REGISTRATION')}</span>
         <h1>{t('Drive with SmartCommute Dhaka.')}</h1>
         <p>{t('Register as a bus driver. An administrator verifies your licence and NID before your driver account is activated.')}</p>
       </div>
       <ol className="dv-hero-steps">
-        <li><b>1</b><span>{t('Submit details & documents')}</span></li>
-        <li><b>2</b><span>{t('Admin verifies them')}</span></li>
-        <li><b>3</b><span>{t('Get your driver dashboard')}</span></li>
+        <li><b>1</b><span>{t('Create your account')}</span></li>
+        <li><b>2</b><span>{t('Complete your profile & documents')}</span></li>
+        <li><b>3</b><span>{t('Admin verifies, then your dashboard opens')}</span></li>
       </ol>
     </section>
 
-    {signedIn ? <div className="dv-panel dv-signed-in">
+    {!signedIn && openSignup ? <div className="dv-panel dv-signed-in">
+      <span className="dv-big-icon"><UserPlus size={26} /></span>
+      <div><h2>{t('First, create your driver account')}</h2>
+        <p>{t('Fill in the basic sign-up form: your name, email and a password. Then complete your driver profile here and send it for verification.')}</p></div>
+      <button type="button" className="button button-green" onClick={() => openSignup('driver')}>{t('Create driver account')} <ArrowRight size={15} /></button>
+      {openSignIn && <button type="button" className="button button-outline" onClick={openSignIn}>{t('Sign in')}</button>}
+    </div> : signedIn && (!isDriver || filed === 'filed') ? <div className="dv-panel dv-signed-in">
       <span className="dv-big-icon"><UserCheck size={26} /></span>
       <div><h2>{t('You are signed in as {name}.', { name: user?.name || user?.email || '' })}</h2>
-        <p>{user?.role === 'driver' ? t('Your driver application is already on file.') : t('Sign out first to register a separate driver account.')}</p></div>
-      {user?.role === 'driver' && <button type="button" className="button button-green" onClick={() => navigate('Driver status')}>{t('See my application')}</button>}
-    </div> : <div className="dv-layout">
-      <DriverRegistrationForm onSubmit={submit} />
+        <p>{isDriver ? t('Your driver application is already on file.') : t('Sign out first to register a separate driver account.')}</p></div>
+      {isDriver && <button type="button" className="button button-green" onClick={() => navigate('Driver status')}>{t('See my application')}</button>}
+    </div> : isDriver && filed === 'loading' ? <div className="dv-panel dv-center"><Loader2 size={20} className="dv-spin" /> {t('Loading your application…')}</div>
+      : <div className="dv-layout">
+      {isDriver ? <DriverRegistrationForm onSubmit={complete} account={user} /> : <DriverRegistrationForm onSubmit={submit} />}
       <aside className="dv-aside" aria-label={t('What you need')}>
         <div className="dv-panel">
           <h3>{t('What you need')}</h3>

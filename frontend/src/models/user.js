@@ -35,8 +35,8 @@ export function signupProblem({ name, email, password, confirmPassword, role }) 
   if (password.length < 6) return 'Password must be at least 6 characters.'
   if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) return 'Password must contain at least one letter and one number.'
   if (password !== confirmPassword) return 'Passwords do not match.'
-  // Drivers register through the driver registration form (F21), never this one.
-  if (role !== 'commuter') return 'Role must be commuter.'
+  // Everyone starts with this basic form; drivers and bus owners complete their application from their profile.
+  if (!['commuter', 'driver', 'bus_owner'].includes(role)) return 'Role must be commuter, driver or bus_owner.'
   return ''
 }
 

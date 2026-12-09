@@ -41,7 +41,16 @@ public class DriverApplicationInput
     public Dictionary<string, string>? Documents { get; set; }
 }
 
-public class DriverRegistrationRequest : DriverApplicationInput
+// The application from a driver who already has an account (made with the basic sign-up form): the details and
+// the three declarations, without an email or password.
+public class DriverCompletionRequest : DriverApplicationInput
+{
+    public bool ConfirmAccuracy { get; set; }
+    public bool AuthorizeVerification { get; set; }
+    public bool AcceptTerms { get; set; }
+}
+
+public class DriverRegistrationRequest : DriverCompletionRequest
 {
     [Required(ErrorMessage = "Please enter your email address.")]
     [StringLength(255, ErrorMessage = "Email must be at most 255 characters.")]
@@ -54,10 +63,6 @@ public class DriverRegistrationRequest : DriverApplicationInput
     public string Password { get; set; } = "";
 
     public string? ConfirmPassword { get; set; }
-
-    public bool ConfirmAccuracy { get; set; }
-    public bool AuthorizeVerification { get; set; }
-    public bool AcceptTerms { get; set; }
 }
 
 // Contact details a driver may change at any time; everything that is verified goes through a resubmission.
@@ -104,7 +109,7 @@ public record DriverStatusViewModel(
     bool CanResubmit, bool CanAccessDashboard, bool HasBusAssignment, string NextStep, List<DriverAssignmentViewModel> Assignments)
 {
     public static DriverStatusViewModel NotRegistered => new(false, null, null, null, null, null, null, null, null, [], false, false, false,
-        "This driver account has no registration on file. Contact support to complete your driver verification.", []);
+        "Your profile is not complete yet. Add your licence, NID and bus details so an administrator can verify you.", []);
 
     public static DriverStatusViewModel From(DriverProfile p, List<DriverBusAssignment> assignments)
     {

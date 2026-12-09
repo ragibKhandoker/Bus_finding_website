@@ -8,6 +8,8 @@ const query = (params) => new URLSearchParams(Object.fromEntries(Object.entries(
 
 export const driverApi = {
   register: (body) => send('POST', '/api/driver-registration/register', undefined, body),
+  // The rest of the application, for a driver whose account was made with the basic sign-up form.
+  complete: (body, token) => send('POST', '/api/driver-registration/complete', token, body),
   status: (token) => apiRequest('/api/driver-registration/status', { token }),
   myProfile: (token) => apiRequest('/api/driver-registration/my-profile', { token }),
   update: (body, token) => send('PUT', '/api/driver-registration/update', token, body),
@@ -120,14 +122,16 @@ export const passwordRules = (password) => [
 ]
 
 // Problems in one step, by field name. Empty when the step is complete.
-export function stepProblems(step, f, today = dhakaToday()) {
+// withAccount: the email and password are part of the form (registering without an account). A driver who signed
+// up with the basic form already has them.
+export function stepProblems(step, f, today = dhakaToday(), withAccount = true) {
   const p = {}
   if (step === 'personal') {
     if (f.fullName.trim().length < 2) p.fullName = t('Enter your full name.')
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) p.email = t('Please enter a valid email address.')
+    if (withAccount && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) p.email = t('Please enter a valid email address.')
     if (!normalizePhone(f.phone)) p.phone = t('Enter a valid Bangladesh mobile number, like 01712-345678.')
-    if (passwordRules(f.password).some((r) => !r.ok)) p.password = t('Use at least 8 characters with a letter and a number.')
-    if (f.confirmPassword !== f.password || !f.confirmPassword) p.confirmPassword = t('Passwords do not match.')
+    if (withAccount && passwordRules(f.password).some((r) => !r.ok)) p.password = t('Use at least 8 characters with a letter and a number.')
+    if (withAccount && (f.confirmPassword !== f.password || !f.confirmPassword)) p.confirmPassword = t('Passwords do not match.')
     const age = ageOn(f.dateOfBirth, today)
     if (Number.isNaN(age)) p.dateOfBirth = t('Enter your date of birth.')
     else if (f.dateOfBirth > today) p.dateOfBirth = t('Date of birth cannot be in the future.')

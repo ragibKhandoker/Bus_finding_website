@@ -1,0 +1,130 @@
+/* Create account page: the three account types on the left, the basic sign-up form on the right (rg- prefix). */
+.rg-page{max-width:1180px;margin:0 auto;width:100%}
+.rg-head{display:grid;justify-items:center;gap:8px;text-align:center}
+.rg-head .dv-eyebrow{background:var(--dv-soft);color:var(--dv-green)}
+.rg-head h1{margin:0;font:800 34px/1.15 var(--font-head);letter-spacing:-.03em;color:var(--ink)}
+.rg-head p{max-width:640px;margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+
+.rg-layout{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:24px;align-items:start}
+.rg-options{display:grid;gap:14px}
+.rg-form{position:sticky;top:84px}
+.rg-form .auth-modal.is-inline{width:100%;max-height:none;overflow:visible;margin:0}
+
+/* One account type: a photo beside the description. The whole card picks the role. */
+.rg-option{--rg-accent:var(--dv-green);position:relative;display:grid;grid-template-columns:170px minmax(0,1fr);overflow:hidden;cursor:pointer;
+  border:2px solid var(--dv-border-strong);border-radius:20px;background:var(--surface);box-shadow:var(--dv-shadow);transition:border-color .2s,box-shadow .2s,transform .2s}
+.rg-option.is-driver{--rg-accent:var(--dv-amber)}
+.rg-option.is-owner{--rg-accent:var(--dv-blue)}
+.rg-option:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--rg-accent) 60%,transparent)}
+.rg-option.is-selected{border-color:var(--rg-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--rg-accent) 28%,transparent),var(--dv-shadow)}
+.rg-option:has(input:focus-visible){outline:3px solid var(--rg-accent);outline-offset:3px}
+.rg-option input{position:absolute;opacity:0;pointer-events:none}
+
+.rg-photo{position:relative;min-height:100%;background:var(--dv-inset)}
+.rg-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rg-icon{position:absolute;left:12px;bottom:12px;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:2px solid var(--surface);
+  background:var(--dv-green);color:#fff;box-shadow:0 8px 16px -8px rgba(0,0,0,.6)}
+.rg-option.is-driver .rg-icon{background:#e3a008;color:#1d1300}
+.rg-option.is-owner .rg-icon{background:#2459d6}
+
+.rg-body{display:grid;gap:6px;align-content:start;padding:16px 52px 14px 18px;min-width:0}
+.rg-eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--rg-accent)}
+.rg-title{font:800 21px/1.2 var(--font-head);letter-spacing:-.02em;color:var(--ink)}
+.rg-text{font-size:14px;line-height:1.5;color:var(--muted)}
+.rg-body ul{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 0;padding:0;list-style:none}
+.rg-body li{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink)}
+.rg-body li svg{color:var(--rg-accent);flex:none}
+.rg-note{font-size:12px;color:var(--muted);font-style:italic}
+.rg-credit{font-size:10.5px;color:var(--muted);opacity:.8;text-decoration:none;justify-self:start}
+.rg-credit:hover{text-decoration:underline}
+
+/* The tick in the corner: empty ring, filled when this account type is picked. */
+.rg-check{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+  border:2px solid var(--dv-border-strong);color:transparent;background:var(--surface)}
+.rg-option.is-selected .rg-check{border-color:var(--rg-accent);background:var(--rg-accent);color:#fff}
+.rg-option.is-driver.is-selected .rg-check{color:#1d1300}
+
+/* The arrow and the back button belong to the two-step phone layout only. */
+.rg-next,.rg-back{display:none}
+@media(max-width:980px){
+  .rg-layout{grid-template-columns:1fr}
+  .rg-form{position:static;max-width:520px;width:100%;justify-self:center}
+  /* Step 1: only the account types; tapping one moves on, so each card shows an arrow instead of a tick. */
+  .rg-page.is-choose-step .rg-form{display:none}
+  .rg-page.is-choose-step .rg-check{display:none}
+  .rg-page.is-choose-step .rg-next{display:grid;place-items:center;position:absolute;top:50%;right:12px;transform:translateY(-50%);
+    width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--rg-accent) 18%,transparent);color:var(--rg-accent)}
+  /* Step 2: only the form, with a way back to the account types. */
+  .rg-page.is-form-step .rg-head,.rg-page.is-form-step .rg-options{display:none}
+  .rg-page.is-form-step .rg-back{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 12px;padding:10px 12px;border:1px solid var(--dv-border-strong);
+    border-radius:12px;background:var(--surface);color:var(--ink);font:700 14px/1.2 var(--font-body,inherit);cursor:pointer}
+  .rg-back-chip{margin-left:auto;padding:4px 10px;border-radius:999px;font-size:12px;background:color-mix(in srgb,var(--dv-green) 20%,transparent);color:var(--dv-green)}
+  .rg-back-chip.is-driver{background:color-mix(in srgb,var(--dv-amber) 20%,transparent);color:var(--dv-amber)}
+  .rg-back-chip.is-owner{background:color-mix(in srgb,var(--dv-blue) 20%,transparent);color:var(--dv-blue)}
+}
+@media(max-width:620px){
+  main .page.rg-page{width:calc(100% - 24px);max-width:none}
+  .rg-head h1{font-size:25px}
+  .rg-head p{font-size:13.5px}
+  .rg-option{grid-template-columns:92px minmax(0,1fr);border-radius:16px}
+  .rg-icon{width:34px;height:34px;left:8px;bottom:8px;border-radius:10px}
+  .rg-icon svg{width:16px;height:16px}
+  .rg-body{padding:12px 44px 12px 13px;gap:4px}
+  .rg-title{font-size:17px}
+  .rg-text{font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .rg-body ul,.rg-note{display:none}
+  .rg-check{top:10px;right:10px;width:22px;height:22px}
+}
+
+/* Phone, form step: the whole sign-up form fits one screen without scrolling (Realme C25s: 360x~690 in Chrome). */
+@media(max-width:980px){
+  .rg-page .rg-layout>*{min-width:0}
+  main .page.rg-page.is-form-step{padding-top:6px;padding-bottom:0;min-height:0;gap:0}
+  .rg-page.is-form-step .rg-back{margin-bottom:6px;padding:6px 10px;font-size:13px;border-radius:10px}
+  .rg-page.is-form-step .rg-back-chip{padding:3px 8px;font-size:11px}
+  .rg-page.is-form-step .auth-modal.is-inline{padding:12px 14px 10px;border-radius:14px}
+  .rg-page.is-form-step .auth-header{gap:9px;margin:0 0 8px}
+  .rg-page.is-form-step .auth-header .auth-mark{width:30px;height:30px;border-radius:9px}
+  .rg-page.is-form-step .auth-header .auth-mark svg{width:17px;height:17px}
+  .rg-page.is-form-step .auth-header h2{font-size:17px;line-height:1.2;margin:0}
+  .rg-page.is-form-step .auth-header p{display:none}
+  .rg-page.is-form-step .auth-form{gap:6px}
+  .rg-page.is-form-step .auth-row{gap:6px}
+  .rg-page.is-form-step .auth-field{gap:2px}
+  .rg-page.is-form-step .auth-label{font-size:12px}
+  .rg-page.is-form-step .auth-input{height:36px;padding:0 10px;gap:8px}
+  .rg-page.is-form-step .auth-input svg{width:15px;height:15px}
+  .rg-page.is-form-step .auth-eye{width:28px;height:28px}
+  .rg-page.is-form-step .select-menu-button{height:36px;min-height:36px;padding-top:0;padding-bottom:0}
+  .rg-page.is-form-step .auth-rules{margin-top:-1px;gap:0 10px}
+  .rg-page.is-form-step .auth-rules .auth-rule-dot{margin:0 1px;width:5px;height:5px}
+  .rg-page.is-form-step :is(.auth-rules li,.auth-hint){font-size:10.5px;gap:3px}
+  .rg-page.is-form-step .auth-submit{height:40px;margin-top:2px;font-size:14px}
+  .rg-page.is-form-step .google-auth{gap:5px;margin-top:6px}
+  .rg-page.is-form-step .google-auth-or{font-size:11.5px}
+  .rg-page.is-form-step .google-auth-button{min-height:38px;padding:6px 14px;font-size:14px}
+  .rg-page.is-form-step .auth-switch{margin-top:6px;font-size:12.5px}
+  .rg-page.is-form-step .auth-switch button{padding:2px}
+  .rg-page.is-form-step .auth-api{display:none}
+}
+
+/* Phone: the Create account page shows no site footer (about text, Contact admin, copyright); the bottom tab bar stays. */
+@media(max-width:980px){
+  body:has(.rg-page) .site-footer{display:none}
+}
+
+/* Phone, form step: the form stays put. The page does not scroll at all (the form fits between the top bar and the
+   bottom tab bar), and on very short screens the "or Google" part tightens further. */
+@media(max-width:980px){
+  html:has(.rg-page.is-form-step),html:has(.rg-page.is-form-step) body{overflow:hidden;overscroll-behavior:none;height:100%}
+  html:has(.rg-page.is-form-step) main{min-height:0;padding-bottom:0}
+  /* body and the app root are min-height:100vh (the screen with the address bar hidden), taller than the visible screen:
+     use the visible height instead, so there is nothing to scroll to. */
+  html:has(.rg-page.is-form-step) :is(body,body>div){min-height:0;height:100dvh;max-height:100dvh}
+}
+@media(max-width:980px) and (max-height:660px){
+  .rg-page.is-form-step .auth-form{gap:4px}
+  .rg-page.is-form-step .auth-input,.rg-page.is-form-step .select-menu-button{height:34px;min-height:34px}
+  .rg-page.is-form-step .auth-rules{display:none}
+  .rg-page.is-form-step .google-auth-or{display:none}
+}

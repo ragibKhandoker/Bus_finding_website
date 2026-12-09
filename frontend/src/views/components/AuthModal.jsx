@@ -88,8 +88,18 @@ const WRONG_ROLE = {
   admin: 'This is an admin account. Choose Admin to sign in.',
 }
 
-export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegister }) {
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '', gender: 'Prefer not to say', role: 'commuter' })
+const SIGNUP_TITLES = {
+  commuter: 'Create your commuter account',
+  driver: 'Create your driver account',
+  bus_owner: 'Create your bus owner account',
+}
+
+// signupRole: the account type chosen before signing up (commuter, driver or bus_owner). Everyone fills in the same
+// basic form; drivers and bus owners then complete the rest of their application from their profile.
+// inline: the sign-up form drawn inside a page (the Create account page) instead of a dialog. It follows
+// signupRole as it changes, and "Sign in" calls onSignIn.
+export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegister, signupRole = 'commuter', inline = false, onSignIn }) {
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '', gender: 'Prefer not to say', role: SIGNUP_TITLES[signupRole] ? signupRole : 'commuter' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -102,8 +112,11 @@ export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegi
   const waitingRequest = useMemo(() => { try { return Boolean(localStorage.getItem(RESET_STORAGE_KEY)) } catch { return false } }, [forgot])
   // The most recent sign-in from another tab, offered with one click. Nothing is shared unless it is chosen.
   const lastAccount = useMemo(() => { const last = lastSession(); return last && !isTokenExpired(last.token) ? last.user : null }, [])
-  const signup = mode === 'signup'
-  const admin = mode === 'admin'
+  const signup = inline || mode === 'signup'
+  const admin = !inline && mode === 'admin'
+  // On the Create account page the role is picked beside the form, and can change while it is filled in.
+  // No account type picked there yet: the form waits for one.
+  useEffect(() => { if (inline) setForm((current) => ({ ...current, role: SIGNUP_TITLES[signupRole] ? signupRole : '' })) }, [inline, signupRole])
   // The role chosen on the sign-in form. An account can only sign in through the role it registered with
   // (the server refuses anything else): commuters as Commuter, drivers as Driver, admins as Admin.
   const [loginRole, setLoginRole] = useState('commuter')
@@ -119,7 +132,7 @@ export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegi
     event.preventDefault()
     const name = form.name.trim()
     const email = form.email.trim()
-    const problem = signup ? signupProblem({ ...form, name, email }) : (!email ? 'Please enter your email address.' : !form.password ? 'Please enter your password.' : '')
+    const problem = signup && !form.role ? 'Choose an account type first.' : signup ? signupProblem({ ...form, name, email }) : (!email ? 'Please enter your email address.' : !form.password ? 'Please enter your password.' : '')
     if (problem) { setError(t(problem)); return }
     setLoading(true); setError('')
     try {
@@ -135,32 +148,32 @@ export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegi
         return
       }
       // Signing in with a temporary password: pass it on so the new-password form does not ask for it again.
-      onSuccess(data.user, data.token, { admin, password: data.user?.mustChangePassword ? form.password : '' })
+      onSuccess(data.user, data.token, { admin, signup, password: data.user?.mustChangePassword ? form.password : '' })
     } catch (e) { setError(errorText(e)) } finally { setLoading(false) }
   }
   const changeMode = (next) => { setError(''); setShowPassword(false); setShowConfirm(false); setForgot(false); onMode(next) }
   const chooseRole = (role) => { if (role === 'admin') { changeMode('admin'); return } setLoginRole(role); changeMode('login') }
   // "Create one" opens the account-type choice (commuter or driver) when the app provides it.
-  const switchMode = () => (!signup && onRegister ? onRegister() : changeMode(signup ? 'login' : 'signup'))
+  const switchMode = () => (inline ? onSignIn?.() : !signup && onRegister ? onRegister() : changeMode(signup ? 'login' : 'signup'))
   // While the form is open the page behind it does not scroll, and Escape closes it.
   useEffect(() => {
+    if (inline) return undefined
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (event) => { if (event.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)
     return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', onKey) }
-  }, [onClose])
+  }, [onClose, inline])
   const eye = <button type="button" className="auth-eye" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? t('Hide password') : t('Show password')}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
   const confirmEye = <button type="button" className="auth-eye" onClick={() => setShowConfirm(!showConfirm)} aria-label={showConfirm ? t('Hide confirm password') : t('Show confirm password')}>{showConfirm ? <EyeOff size={17} /> : <Eye size={17} />}</button>
 
-  return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-    <section className={`auth-modal panel${signup ? ' is-signup' : ''}`} role="dialog" aria-modal="true" aria-labelledby="auth-title">
-      <button className="modal-close icon-button" onClick={onClose} aria-label={t('Close')}><X size={19} /></button>
+  const panel = <section className={`auth-modal panel${signup ? ' is-signup' : ''}${inline ? ' is-inline' : ''}`} {...(inline ? { 'aria-labelledby': 'auth-title' } : { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'auth-title' })}>
+      {!inline && <button className="modal-close icon-button" onClick={onClose} aria-label={t('Close')}><X size={19} /></button>}
       <header className="auth-header">
         <span className={`auth-mark${admin ? ' is-admin' : ''}`}>{admin ? <ShieldCheck size={22} /> : <BusFront size={22} />}</span>
         <div>
-          <h2 id="auth-title">{signup ? t('Create your commuter account') : userForgot ? t('Reset your password') : admin ? t('Admin sign in') : t('Welcome back')}</h2>
-          <p>{signup ? t('All fields are required.') : userForgot ? t('The admin will send you a temporary password.') : admin ? t('Sign in with an admin account to manage users.') : loginRole === 'driver' ? t('Sign in with your driver account.') : loginRole === 'bus_owner' ? t('Sign in with your bus owner account.') : t('Sign in with your commuter account.')}</p>
+          <h2 id="auth-title">{signup ? t(SIGNUP_TITLES[form.role] || 'Create your account') : userForgot ? t('Reset your password') : admin ? t('Admin sign in') : t('Welcome back')}</h2>
+          <p>{signup ? (!form.role ? t('Choose an account type first.') : form.role === 'commuter' ? t('All fields are required.') : t('All fields are required. You will add your verification details from your profile next.')) : userForgot ? t('The admin will send you a temporary password.') : admin ? t('Sign in with an admin account to manage users.') : loginRole === 'driver' ? t('Sign in with your driver account.') : loginRole === 'bus_owner' ? t('Sign in with your bus owner account.') : t('Sign in with your commuter account.')}</p>
         </div>
       </header>
 
@@ -227,5 +240,8 @@ export function AuthModal({ mode, onMode, onClose, onSuccess, onContinue, onRegi
       </>}
       <small className="auth-api">{t('Connected to')} {API_BASE}</small>
     </section>
+  if (inline) return panel
+  return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    {panel}
   </div>
 }

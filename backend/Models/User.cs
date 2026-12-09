@@ -8,13 +8,13 @@ public static class UserRoles
     public const string Driver = "driver";
     public const string Admin = "admin";
 
-    // A bus owner or transport organisation. Created only through the bus owner registration form, which needs
-    // organisation details, documents and an admin's approval.
+    // A bus owner or transport organisation. Nothing is unlocked until an admin approves their organisation.
     public const string BusOwner = "bus_owner";
 
-    // Roles a person may pick for themselves at /auth/signup. Driver accounts are only created through the driver
-    // registration form (F21), which needs documents and an admin's approval; admins are seeded from configuration.
-    public static readonly string[] SelfAssignable = [Commuter];
+    // Roles a person may pick for themselves at /auth/signup (the basic form: name, email, password). A driver or bus
+    // owner then completes their application from their profile, and an admin approves it before anything is
+    // unlocked. Admins are seeded from configuration.
+    public static readonly string[] SelfAssignable = [Commuter, Driver, BusOwner];
     public static readonly string[] All = [Commuter, Driver, Admin, BusOwner];
 }
 

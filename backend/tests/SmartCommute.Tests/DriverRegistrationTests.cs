@@ -551,7 +551,7 @@ public class DriverRegistrationFlowTests(TestServerFixture server)
     }
 
     [SkippableFact]
-    public async Task Commuter_signup_still_works_but_cannot_create_a_driver()
+    public async Task Basic_signup_makes_commuters_and_unverified_drivers()
     {
         RequireServer();
         var email = $"{Guid.NewGuid():N}@commuter.test";
@@ -564,8 +564,19 @@ public class DriverRegistrationFlowTests(TestServerFixture server)
         var me = Visitor(token);
         Assert.Equal(HttpStatusCode.OK, (await me.GetAsync("/auth/validate")).StatusCode);
 
-        // The old way of making a driver account without documents is closed.
-        var driver = await Visitor().PostAsJsonAsync("/auth/signup", new { name = "Sneaky", email = $"{Guid.NewGuid():N}@x.test", password = "Secret123", role = "driver" });
-        Assert.Equal(HttpStatusCode.BadRequest, driver.StatusCode);
+        // A driver starts with the same basic form. Until they complete their application from their profile and an
+        // admin approves it, there is no application on file and the driver area stays closed.
+        var driver = await Visitor().PostAsJsonAsync("/auth/signup", new { name = "New Driver", email = $"{Guid.NewGuid():N}@x.test", password = "Secret123", role = "driver" });
+        Assert.Equal(HttpStatusCode.OK, driver.StatusCode);
+        var driverJson = await JsonOf(driver);
+        Assert.Equal("driver", driverJson.GetProperty("user").GetProperty("role").GetString());
+        var driverClient = Visitor(driverJson.GetProperty("token").GetString());
+        var status = await JsonOf(await driverClient.GetAsync("/api/driver-registration/status"));
+        Assert.False(status.GetProperty("data").GetProperty("registered").GetBoolean());
+        Assert.Equal(HttpStatusCode.Forbidden, (await driverClient.GetAsync("/api/driver/dashboard")).StatusCode);
+
+        // Admin accounts can never be made here.
+        var admin = await Visitor().PostAsJsonAsync("/auth/signup", new { name = "Sneaky", email = $"{Guid.NewGuid():N}@x.test", password = "Secret123", role = "admin" });
+        Assert.Equal(HttpStatusCode.BadRequest, admin.StatusCode);
     }
 }

@@ -9,6 +9,8 @@ const query = (params) => new URLSearchParams(Object.fromEntries(Object.entries(
 
 export const busOwnerApi = {
   register: (body) => send('POST', '/api/bus-owner-registration/register', undefined, body),
+  // The application, for a bus owner whose account was made with the basic sign-up form.
+  complete: (body, token) => send('POST', '/api/bus-owner-registration/complete', token, body),
   status: (token) => apiRequest('/api/bus-owner-registration/status', { token }),
   myApplication: (token) => apiRequest('/api/bus-owner-registration/my-application', { token }),
   // Only for approved owners; pending and rejected owners get 403.
@@ -74,7 +76,8 @@ const NUMBER = /^[A-Z0-9][A-Z0-9/]{1,38}[A-Z0-9]$/
 const clean = (value) => String(value || '').replace(/[\s-]/g, '').toUpperCase()
 
 // Problems in one step, by field name. Empty when the step is complete.
-export function ownerStepProblems(step, f) {
+// withAccount: the sign-in email and password are part of the form (registering without an account).
+export function ownerStepProblems(step, f, withAccount = true) {
   const p = {}
   if (step === 'organization') {
     if (f.organizationName.trim().length < 2) p.organizationName = t('Enter the organisation name.')
@@ -100,9 +103,9 @@ export function ownerStepProblems(step, f) {
     requiredDocuments(f).forEach((type) => { if (!f.documents[type]) p[type] = t('Upload the {doc}.', { doc: t(OWNER_DOCUMENT_LABELS[type]).toLowerCase() }) })
   }
   if (step === 'account') {
-    if (!EMAIL.test(f.email.trim())) p.email = t('Please enter a valid email address.')
-    if (passwordRules(f.password).some((r) => !r.ok)) p.password = t('Use at least 8 characters with a letter and a number.')
-    if (f.confirmPassword !== f.password || !f.confirmPassword) p.confirmPassword = t('Passwords do not match.')
+    if (withAccount && !EMAIL.test(f.email.trim())) p.email = t('Please enter a valid email address.')
+    if (withAccount && passwordRules(f.password).some((r) => !r.ok)) p.password = t('Use at least 8 characters with a letter and a number.')
+    if (withAccount && (f.confirmPassword !== f.password || !f.confirmPassword)) p.confirmPassword = t('Passwords do not match.')
     if (!f.confirmAccuracy || !f.acceptTerms) p.consent = t('Tick both declarations to submit.')
   }
   return p

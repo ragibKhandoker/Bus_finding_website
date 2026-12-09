@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { Landmark, LifeBuoy, MapPinned, Radio, Hourglass, ArrowRight, BadgeCheck, Bell, Building2, BusFront, ChevronDown, CircleHelp, ClipboardList, Heart, Lightbulb, House, Languages, LayoutDashboard, LayoutGrid, Map as MapIcon, MessageCircle, Menu, PackageSearch, Route, Search, ShieldCheck, Ticket, UserPlus, Users, X, Flame } from 'lucide-react'
+import { Landmark, PhoneCall, MapPinned, Radio, Hourglass, ArrowRight, BadgeCheck, Bell, Building2, BusFront, ChevronDown, CircleHelp, ClipboardList, Heart, Lightbulb, House, Languages, LayoutDashboard, LayoutGrid, Map as MapIcon, MessageCircle, Menu, PackageSearch, Route, Search, ShieldCheck, Ticket, UserPlus, Users, X, Flame } from 'lucide-react'
 import { useUnreadCount } from '../controllers/useUnreadCount'
 import { ADMIN_FOCUS_EVENT, useAdminAlerts } from '../controllers/useAdminAlerts'
 import { AdminAlert } from './components/AdminAlert'
@@ -119,7 +119,7 @@ const NAV_ITEMS = [['Home', House], ['Find a bus', Search], ['Bus routes', Route
 // The phone bottom tab bar: three groups, each opening its main page and lit while any of its pages is open.
 const APP_TABS = [
   { label: 'Commute', icon: BusFront, target: 'Find a bus', pages: ['Book a bus', 'Demand heatmap', 'Boarding assistant','Find a bus', 'Bus routes', 'Bus details', 'Live tracking', 'Crowd reports', 'My crowd reports', 'Ride share', 'Ride details', 'My rides', 'Map', 'Favourites', 'Travel preferences', 'My trips'] },
-  { label: 'Help', icon: LifeBuoy, target: 'Support', pages: ['Support', 'Complaints', 'Route suggestions', 'Lost & found', 'Verification'] },
+  { label: 'Help', icon: PhoneCall, target: 'Support', pages: ['Support', 'Complaints', 'Route suggestions', 'Lost & found', 'Verification'] },
   { label: 'Community', icon: Users, target: 'Friends', pages: ['Friends', 'Messages', 'Notifications'] },
 ]
 
@@ -164,6 +164,31 @@ export function App() {
   }, [moreMenu])
   const { toasts, notify, dismiss: dismissToast, remove: removeToast } = useToasts()
   const [authMode, setAuthMode] = useState('')
+  // The account type chosen before the basic sign-up form: commuter, driver or bus_owner.
+  const [signupRole, setSignupRole] = useState('commuter')
+  // Sign-up happens on the Create account page, with this account type already picked.
+  const openSignup = (role = 'commuter') => { setSignupRole(role); navigate('Register') }
+  // After signing in or signing up, from the dialog or the Create account page. Changes only this tab; other tabs
+  // keep their own account.
+  const onAuthSuccess = (nextUser, nextToken, { admin = false, signup = false, password = '' } = {}) => {
+    startSession(nextToken, nextUser)
+    setToken(nextToken)
+    setUser(nextUser)
+    setTemporaryPassword(password)
+    setAuthMode('')
+    const role = nextUser.role?.toLowerCase()
+    if (admin) navigate('Admin')
+    // A new driver or bus owner made their account with the basic form; the rest of their application comes next.
+    else if (signup && role === 'driver') navigate('Driver registration')
+    else if (signup && role === 'bus_owner') navigate('Bus owner registration')
+    // Drivers land on their dashboard, which shows the verification status until they are approved.
+    else if (role === 'driver') navigate('Driver dashboard')
+    // Bus owners land on their status page, which is also the bus owner area once they are approved.
+    else if (role === 'bus_owner') navigate('Bus owner status')
+    // A new commuter who signed up on the Create account page goes on to the home page.
+    else if (signup && page === 'Register') navigate('Home')
+    if (!nextUser.mustChangePassword) notify(nextUser.name ? t('Welcome, {name}!', { name: nextUser.name.split(' ')[0] }) : t('Welcome!'))
+  }
   // The temporary password just used to sign in, kept in memory only so the new-password form can use it.
   const [temporaryPassword, setTemporaryPassword] = useState('')
   // Re-renders the whole app in the chosen language; t() reads the language set by setLang.
@@ -424,13 +449,13 @@ export function App() {
         {page === 'Map' && <MapPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} navigate={navigate} />}
         {page === 'Verification' && <VerificationPage token={token} user={user} signedIn={signedIn} openAuth={() => setAuthMode('login')} notify={notify} />}
         {page === 'Admin' && <AdminPage user={user} token={token} signedIn={signedIn} isAdmin={isAdmin} navigate={navigate} openAuth={() => setAuthMode('admin')} notify={notify} />}
-        {page === 'Register' && <RegistrationTypeSelectionPage navigate={navigate} signedIn={signedIn} openCommuterSignup={() => setAuthMode('signup')} openSignIn={() => setAuthMode('login')} />}
-        {page === 'Driver registration' && <DriverRegistrationPage signedIn={signedIn} user={user} navigate={navigate} notify={notify} onRegistered={(nextUser, nextToken) => {
+        {page === 'Register' && <RegistrationTypeSelectionPage key={signupRole} initialRole={signupRole} signedIn={signedIn} openSignIn={() => setAuthMode('login')} onSuccess={onAuthSuccess} />}
+        {page === 'Driver registration' && <DriverRegistrationPage signedIn={signedIn} user={user} token={token} navigate={navigate} notify={notify} openSignup={openSignup} openSignIn={() => setAuthMode('login')} onRegistered={(nextUser, nextToken) => {
           startSession(nextToken, nextUser)
           setToken(nextToken)
           setUser(nextUser)
         }} />}
-        {page === 'Bus owner registration' && <BusOwnerRegistrationPage signedIn={signedIn} user={user} navigate={navigate} notify={notify} onRegistered={(nextUser, nextToken) => {
+        {page === 'Bus owner registration' && <BusOwnerRegistrationPage signedIn={signedIn} user={user} token={token} navigate={navigate} notify={notify} openSignup={openSignup} openSignIn={() => setAuthMode('login')} onRegistered={(nextUser, nextToken) => {
           startSession(nextToken, nextUser)
           setToken(nextToken)
           setUser(nextUser)
@@ -506,21 +531,8 @@ export function App() {
       <UpdateBanner />
       {isAdmin && <AdminAlert alert={adminAlert} onView={openAdminAlert} onClose={dismissAdminAlert} />}
       <Suspense fallback={null}>
-      {authMode && <AuthModal mode={authMode} onMode={setAuthMode} onClose={() => setAuthMode('')} onContinue={continueAs}
-        onRegister={() => { setAuthMode(''); navigate('Register') }} onSuccess={(nextUser, nextToken, { admin = false, password = '' } = {}) => {
-        // Signing in here changes only this tab; other tabs keep their own account.
-        startSession(nextToken, nextUser)
-        setToken(nextToken)
-        setUser(nextUser)
-        setTemporaryPassword(password)
-        setAuthMode('')
-        if (admin) navigate('Admin')
-        // Drivers land on their dashboard, which shows the verification status until they are approved.
-        else if (nextUser.role?.toLowerCase() === 'driver') navigate('Driver dashboard')
-        // Bus owners land on their status page, which is also the bus owner area once they are approved.
-        else if (nextUser.role?.toLowerCase() === 'bus_owner') navigate('Bus owner status')
-        if (!nextUser.mustChangePassword) notify(nextUser.name ? t('Welcome, {name}!', { name: nextUser.name.split(' ')[0] }) : t('Welcome!'))
-      }} />}
+      {authMode && <AuthModal mode={authMode} onMode={setAuthMode} signupRole={signupRole} onClose={() => setAuthMode('')} onContinue={continueAs}
+        onRegister={() => { setAuthMode(''); navigate('Register') }} onSuccess={onAuthSuccess} />}
       {/* Signed in with a temporary password from an admin: a new password comes before anything else. */}
       {signedIn && user.mustChangePassword && <ForcePasswordModal token={token} user={user} initialPassword={temporaryPassword}
         onSignOut={() => { setTemporaryPassword(''); signOut() }}

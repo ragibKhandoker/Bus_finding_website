@@ -54,13 +54,14 @@ process.on('SIGINT', () => { stopAll(); console.log('\nBackend and frontend stop
 
 // The emulator resets its window to a size taller than a laptop screen when it closes, which pushes the frame (the part
 // you drag to move it) out of reach. Before opening it, put the window at the top-left, scaled so the whole phone fits.
-// Set EMULATOR_SCALE to make it bigger or smaller. The default 0.3633 (435x900 on a 1920x1080 screen at 125%) fits the
-// screen, and at that size the emulator draws no dark line across the frame's corners.
+// Set EMULATOR_SCALE to make it bigger or smaller. The default 0.4226 shows the Realme C25s frame (828x1770) at the real
+// phone's size, 16.45 cm tall: about 935 pixels on this 34x19 cm, 1920x1080 screen. Windows' 125% scaling multiplies the
+// scale, so 1770 x 0.4226 x 1.25 = 935.
 function keepWindowOnScreen() {
   const avdHome = process.env.ANDROID_AVD_HOME || join(process.env.USERPROFILE || process.env.HOME || '', '.android', 'avd')
   const file = join(avdHome, `${AVD}.avd`, 'emulator-user.ini')
   if (!existsSync(file)) return
-  const scale = Number(process.env.EMULATOR_SCALE) || 0.3633
+  const scale = Number(process.env.EMULATOR_SCALE) || 0.4226
   const text = readFileSync(file, 'utf8')
     .replace(/^window\.x = .*$/m, 'window.x = 40')
     .replace(/^window\.y = .*$/m, 'window.y = 0')

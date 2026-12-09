@@ -37,7 +37,7 @@ public static partial class TransportOwnerRules
     public record Organization(string Name, string Type, string? RegistrationNumber, string? TradeLicenseNumber, string OfficeAddress,
         string Phone, string Email);
 
-    public static (Organization? Value, string? Problem) CheckOrganization(BusOwnerRegistrationRequest r)
+    public static (Organization? Value, string? Problem) CheckOrganization(BusOwnerCompletionRequest r)
     {
         var name = r.OrganizationName?.Trim() ?? "";
         if (name.Length < 2)
@@ -84,7 +84,7 @@ public static partial class TransportOwnerRules
 
     public record Representative(string Name, string Phone, string Email, string Designation, string Nid);
 
-    public static (Representative? Value, string? Problem) CheckRepresentative(BusOwnerRegistrationRequest r, string nidPattern)
+    public static (Representative? Value, string? Problem) CheckRepresentative(BusOwnerCompletionRequest r, string nidPattern)
     {
         var name = r.RepresentativeName?.Trim() ?? "";
         if (name.Length is < 2 or > 100)
